@@ -46,6 +46,9 @@ ENV/
 .env
 .env.*
 
+# Generated binary dataset images (keep git repository lean)
+data_synthetic/*.png
+
 # IDE
 .vscode/
 .idea/
