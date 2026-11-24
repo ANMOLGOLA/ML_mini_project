@@ -1,0 +1,44 @@
+# Risk Engine Weights, Thresholds, and Policy Rules
+# Principle: Decision-support tool. It flags indicators; it never declares fraud.
+
+risk_scoring:
+  # Score thresholds (0-100 scale)
+  thresholds:
+    low_risk_max: 29       # Routine clearance candidate
+    medium_risk_max: 64    # Requires secondary officer verification
+    high_risk_min: 65      # Immediate senior supervisor escalation
+
+  # Weights contributed by amount discrepancy check
+  amount_validation:
+    status_weights:
+      MATCH: 0
+      MISMATCH: 45
+      UNABLE_TO_DETERMINE: 15
+      MISSING_CHECK: 10
+
+  # Weights contributed by signature verification
+  signature_verification:
+    baseline_similarity_threshold: 0.65  # SSIM threshold for baseline check
+    siamese_similarity_threshold: 0.75   # Cosine similarity for Siamese embeddings
+    weights:
+      PASS: 0
+      SUSPICIOUS_DIVERGENCE: 35
+      UNABLE_TO_DETERMINE: 15
+      NO_REFERENCE_PROVIDED: 10
+
+  # Weights contributed by digital image forensics & tamper indicators
+  image_forensics:
+    weights:
+      ela_high_variance: 20            # Error Level Analysis anomaly on payee/amount
+      copy_move_match_found: 25        # High concentration of duplicate keypoints
+      noise_variance_inconsistent: 15  # Inconsistent sensor noise across crops
+      edge_blur_discontinuity: 10      # Smudge/erasure artifact around text lines
+      max_forensics_cap: 45            # Maximum cumulative weight from forensic signals
+
+  # Metadata & input hygiene checks
+  input_validation:
+    weights:
+      low_resolution: 15
+      excessive_skew: 10
+      high_compression_artifacts: 10
+
