@@ -1,7 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Clock, ShieldCheck, Globe, Lock } from 'lucide-react';
+import { Clock, ShieldCheck, Globe, Home, ScanLine, FileText, BookOpen, Cpu } from 'lucide-react';
+import type { TabKey } from '../types';
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  activeTab: TabKey;
+  onSelectTab: (tab: TabKey) => void;
+}
+
+export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
   const [sessionSeconds, setSessionSeconds] = useState<number>(892);
   const [lang, setLang] = useState<'EN' | 'HI'>('EN');
 
@@ -18,6 +24,14 @@ export const Header: React.FC = () => {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
+  const navItems: Array<{ key: TabKey; label: string; icon: React.ReactNode; badge?: string }> = [
+    { key: 'landing', label: 'National Portal Home', icon: <Home className="w-4 h-4" /> },
+    { key: 'terminal', label: 'Live Cheque Audit Terminal', icon: <ScanLine className="w-4 h-4" />, badge: 'LIVE' },
+    { key: 'ledger', label: 'Clearing Analytics & Ledger', icon: <FileText className="w-4 h-4" /> },
+    { key: 'standards', label: 'CTS-2010 Regulatory Standards', icon: <BookOpen className="w-4 h-4" /> },
+    { key: 'architecture', label: 'AI & Pipeline Architecture', icon: <Cpu className="w-4 h-4" /> },
+  ];
+
   return (
     <header className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
       {/* 1. National Tricolor Top Stripe */}
@@ -26,19 +40,19 @@ export const Header: React.FC = () => {
       {/* 2. Official Gov.in Apex Utility Bar */}
       <div className="bg-[#071829] text-slate-300 text-xs px-4 md:px-8 py-1.5 flex justify-between items-center border-b border-slate-800">
         <div className="flex items-center space-x-3">
-          <div className="flex items-center space-x-1.5 font-bold text-white">
-            <span className="text-sm">🇮🇳</span>
+          <div className="flex items-center space-x-1.5 font-bold text-white text-xs">
+            <span>🇮🇳</span>
             <span>भारत सरकार &bull; Government of India</span>
           </div>
           <span className="text-slate-600 hidden sm:inline">|</span>
-          <span className="hidden sm:inline text-slate-300 font-medium text-[11px]">
-            वित्त मंत्रालय &bull; Ministry of Finance &bull; Reserve Bank of India
+          <span className="hidden sm:inline text-slate-300 text-xs">
+            Ministry of Finance &bull; Reserve Bank of India
           </span>
         </div>
 
-        <div className="flex items-center space-x-4 text-[11px]">
+        <div className="flex items-center space-x-4 text-xs">
           {/* Quick Gov Links */}
-          <div className="hidden lg:flex items-center space-x-3 text-slate-400">
+          <div className="hidden lg:flex items-center space-x-3 text-slate-400 text-[11px]">
             <a href="https://www.india.gov.in" target="_blank" rel="noreferrer" className="hover:text-amber-400 transition">
               India.gov.in
             </a>
@@ -55,7 +69,7 @@ export const Header: React.FC = () => {
           <span className="text-slate-600 hidden lg:inline">|</span>
 
           {/* Live Session Timer */}
-          <div className="flex items-center space-x-1 text-amber-300 font-mono font-bold">
+          <div className="flex items-center space-x-1 text-amber-300 font-mono font-bold text-xs">
             <Clock className="w-3.5 h-3.5" />
             <span>SESSION: {formatTimer(sessionSeconds)}</span>
           </div>
@@ -63,12 +77,12 @@ export const Header: React.FC = () => {
           <span className="text-slate-600">|</span>
 
           {/* Bilingual Language Selector */}
-          <div className="flex items-center space-x-1 font-bold">
+          <div className="flex items-center space-x-1 font-bold text-xs">
             <Globe className="w-3.5 h-3.5 text-slate-400" />
             <button
               onClick={() => setLang('EN')}
               className={`px-1.5 py-0.5 rounded text-[10px] ${
-                lang === 'EN' ? 'bg-[#FF9933] text-slate-950' : 'text-slate-300 hover:text-white'
+                lang === 'EN' ? 'bg-[#FF9933] text-slate-950 font-bold' : 'text-slate-300 hover:text-white'
               }`}
             >
               English
@@ -76,7 +90,7 @@ export const Header: React.FC = () => {
             <button
               onClick={() => setLang('HI')}
               className={`px-1.5 py-0.5 rounded text-[10px] ${
-                lang === 'HI' ? 'bg-[#FF9933] text-slate-950' : 'text-slate-300 hover:text-white'
+                lang === 'HI' ? 'bg-[#FF9933] text-slate-950 font-bold' : 'text-slate-300 hover:text-white'
               }`}
             >
               हिन्दी
@@ -85,12 +99,12 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Official Identity Header with Ashoka Lion Capital Emblem & Digital India Badge */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4">
+      {/* 3. Official Identity Banner (Cleaned up, no awkward subheading font clutter) */}
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex flex-wrap justify-between items-center gap-4">
         <div className="flex items-center space-x-4">
-          {/* Official High-Resolution Ashoka Lion Capital Vector Emblem */}
-          <div className="w-14 h-14 flex-shrink-0">
-            <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow">
+          {/* Ashoka Lion Capital Vector Emblem */}
+          <div className="w-12 h-12 flex-shrink-0 cursor-pointer" onClick={() => onSelectTab('landing')}>
+            <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm">
               <circle cx="50" cy="50" r="48" fill="#FFFFFF" stroke="#0A2540" strokeWidth="2.5" />
               <circle cx="50" cy="50" r="44" fill="#F8FAFC" stroke="#FF9933" strokeWidth="1.2" />
               <circle cx="50" cy="50" r="28" fill="none" stroke="#003366" strokeWidth="1.8" />
@@ -113,38 +127,59 @@ export const Header: React.FC = () => {
           </div>
 
           <div>
-            <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-              <span className="font-devanagari text-slate-800 font-bold">भारत सरकार &bull; राष्ट्रीय समाशोधन प्रणाली</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-emerald-700 font-bold text-[10px]">NPCI GRID LIVE</span>
-            </div>
-            <h1 className="text-lg sm:text-xl font-bold font-serif text-[#0A2540]">
+            <h1
+              onClick={() => onSelectTab('landing')}
+              className="text-lg sm:text-xl font-bold text-[#0A2540] tracking-tight cursor-pointer hover:text-[#003366] transition"
+            >
               National Cheque Truncation & Forensic Audit Portal
             </h1>
-            <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">
-              Reserve Bank of India &bull; CTS-2010 Clearing & Settlement Operations
+            <p className="text-xs text-slate-500 font-medium">
+              Reserve Bank of India &bull; CTS-2010 Interbank Clearing Operations
             </p>
           </div>
         </div>
 
-        {/* Official Trust Badges & Accreditations */}
+        {/* Security & Verification Badges */}
         <div className="flex items-center space-x-2.5">
-          <div className="hidden sm:flex flex-col items-end text-right">
-            <span className="text-[10px] font-mono text-slate-500">GRID: DEL-NORTH-01</span>
-            <span className="text-[10px] font-bold text-emerald-700 flex items-center gap-1">
-              <Lock className="w-3 h-3 text-emerald-600" /> CERT-In Cleared
-            </span>
-          </div>
-
-          <span className="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
-            <ShieldCheck className="w-4 h-4 mr-1.5 text-blue-600" />
+          <span className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">
+            <ShieldCheck className="w-3.5 h-3.5 mr-1 text-blue-600" />
             GOV.IN VERIFIED
           </span>
-
-          <span className="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-            <ShieldCheck className="w-4 h-4 mr-1.5 text-emerald-600" />
+          <span className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <ShieldCheck className="w-3.5 h-3.5 mr-1 text-emerald-600" />
             CTS-2010 SECURE
           </span>
+        </div>
+      </div>
+
+      {/* 4. Integrated Header Navigation Tabs (Accessible directly from the header on all pages) */}
+      <div className="bg-[#0A2540] border-t border-slate-800 shadow-inner">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 flex space-x-1 overflow-x-auto py-1">
+          {navItems.map((item) => {
+            const isActive = activeTab === item.key;
+            return (
+              <button
+                key={item.key}
+                onClick={() => onSelectTab(item.key)}
+                className={`flex items-center space-x-2 py-2.5 px-3.5 rounded-lg text-xs md:text-sm font-semibold transition-all duration-150 whitespace-nowrap relative ${
+                  isActive
+                    ? 'text-white bg-white/15 shadow-sm border border-white/20'
+                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <span className={isActive ? 'text-[#FF9933]' : 'text-slate-400'}>{item.icon}</span>
+                <span>{item.label}</span>
+                {item.badge && (
+                  <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[9px] font-bold uppercase bg-[#138808] text-white">
+                    {item.badge}
+                  </span>
+                )}
+                {isActive && (
+                  <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-[#FF9933] rounded-t-full" />
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
     </header>
