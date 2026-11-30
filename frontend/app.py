@@ -47,16 +47,17 @@ st.set_page_config(
 )
 
 # Custom High-Trust Government Portal CSS (Light Theme)
-st.markdown("""
+st.html("""
 <style>
-    /* Global Light Theme Polish */
-    .main {
-        background-color: #F8FAFC;
+    /* Force Light Theme Colors */
+    .stApp, .main {
+        background-color: #F8FAFC !important;
+        color: #0F172A !important;
     }
     
     /* Top Tricolor Strip */
     .tricolor-strip {
-        height: 5px;
+        height: 6px;
         width: 100%;
         background: linear-gradient(90deg, #FF9933 0%, #FF9933 33.3%, #FFFFFF 33.3%, #FFFFFF 66.6%, #138808 66.6%, #138808 100%);
         border-radius: 4px 4px 0 0;
@@ -65,15 +66,15 @@ st.markdown("""
     
     /* Official Header Container */
     .gov-header {
-        background: #FFFFFF;
-        border-bottom: 2px solid #E2E8F0;
-        padding: 14px 24px;
+        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 16px 24px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        border-radius: 0 0 8px 8px;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
-        margin-bottom: 18px;
+        margin-bottom: 20px;
     }
     
     .gov-brand {
@@ -85,31 +86,34 @@ st.markdown("""
     .emblem-svg {
         height: 64px;
         width: 64px;
+        flex-shrink: 0;
     }
     
     .gov-text-hi {
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 700;
-        color: #1E293B;
-        letter-spacing: 0.5px;
+        color: #1E293B !important;
         margin: 0;
+        line-height: 1.3;
     }
     
     .gov-text-en {
-        font-size: 19px;
+        font-size: 20px;
         font-weight: 800;
-        color: #0F172A;
-        margin: 1px 0;
-        letter-spacing: -0.2px;
+        color: #0F172A !important;
+        margin: 2px 0;
+        letter-spacing: -0.3px;
+        line-height: 1.2;
     }
     
     .gov-text-sub {
-        font-size: 11.5px;
-        font-weight: 600;
-        color: #475569;
+        font-size: 11px;
+        font-weight: 700;
+        color: #475569 !important;
         margin: 0;
         text-transform: uppercase;
         letter-spacing: 0.6px;
+        line-height: 1.3;
     }
     
     .gov-badges {
@@ -119,10 +123,10 @@ st.markdown("""
     }
     
     .badge-gov {
-        background-color: #EFF6FF;
-        color: #1D4ED8;
+        background-color: #EFF6FF !important;
+        color: #1D4ED8 !important;
         border: 1px solid #BFDBFE;
-        padding: 5px 11px;
+        padding: 6px 12px;
         border-radius: 6px;
         font-size: 11px;
         font-weight: 700;
@@ -130,10 +134,10 @@ st.markdown("""
     }
     
     .badge-cts {
-        background-color: #ECFDF5;
-        color: #047857;
+        background-color: #ECFDF5 !important;
+        color: #047857 !important;
         border: 1px solid #A7F3D0;
-        padding: 5px 11px;
+        padding: 6px 12px;
         border-radius: 6px;
         font-size: 11px;
         font-weight: 700;
@@ -142,7 +146,7 @@ st.markdown("""
 
     /* Notice Callout Box */
     .notice-box {
-        background-color: #F8FAFC;
+        background-color: #F8FAFC !important;
         border-left: 4px solid #0284C7;
         padding: 12px 18px;
         border-radius: 0 8px 8px 0;
@@ -150,105 +154,96 @@ st.markdown("""
         border-right: 1px solid #E2E8F0;
         border-bottom: 1px solid #E2E8F0;
         margin-bottom: 18px;
-        font-size: 12.5px;
-        color: #334155;
+        font-size: 13px;
+        color: #334155 !important;
     }
     
     /* Hero Section Card */
     .hero-card {
-        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-        color: #FFFFFF;
-        padding: 34px 38px;
-        border-radius: 14px;
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
+        color: #FFFFFF !important;
+        padding: 32px 36px;
+        border-radius: 12px;
         box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
         margin-bottom: 24px;
     }
     
     .hero-title {
-        font-size: 27px;
+        font-size: 26px;
         font-weight: 800;
         margin-bottom: 8px;
-        letter-spacing: -0.5px;
+        color: #FFFFFF !important;
     }
     
     .hero-hi {
-        color: #FDBA74;
+        color: #FDBA74 !important;
         font-size: 15px;
-        font-weight: 600;
-        margin-bottom: 12px;
+        font-weight: 700;
+        margin-bottom: 10px;
     }
     
     .hero-desc {
         font-size: 14px;
-        color: #CBD5E1;
+        color: #CBD5E1 !important;
         line-height: 1.6;
-        max-width: 900px;
         margin-bottom: 20px;
     }
     
-    /* Stat Pill in Hero */
     .hero-stats {
         display: flex;
-        gap: 16px;
+        gap: 14px;
         flex-wrap: wrap;
     }
     
     .stat-pill {
-        background: rgba(255, 255, 255, 0.10);
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.20);
         padding: 8px 16px;
         border-radius: 8px;
-        backdrop-filter: blur(8px);
     }
     
     .stat-pill-num {
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 800;
-        color: #38BDF8;
+        color: #38BDF8 !important;
     }
     
     .stat-pill-lbl {
         font-size: 11px;
-        color: #94A3B8;
+        color: #94A3B8 !important;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
     
     /* Feature Cards */
     .feature-card {
-        background: #FFFFFF;
+        background: #FFFFFF !important;
         border: 1px solid #E2E8F0;
         border-radius: 10px;
         padding: 20px;
         height: 100%;
         box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .feature-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 12px rgba(0,0,0,0.08);
-        border-color: #CBD5E1;
     }
     .feature-icon {
         font-size: 26px;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
     }
     .feature-title {
         font-size: 15px;
         font-weight: 700;
-        color: #0F172A;
+        color: #0F172A !important;
         margin-bottom: 6px;
     }
     .feature-desc {
         font-size: 12.5px;
-        color: #64748B;
+        color: #64748B !important;
         line-height: 1.5;
     }
 
     /* Result Badges */
     .badge-match {
-        background-color: #ECFDF5;
-        color: #065F46;
+        background-color: #ECFDF5 !important;
+        color: #065F46 !important;
         border: 1px solid #A7F3D0;
         padding: 4px 10px;
         border-radius: 6px;
@@ -257,8 +252,8 @@ st.markdown("""
         display: inline-block;
     }
     .badge-mismatch {
-        background-color: #FEF2F2;
-        color: #991B1B;
+        background-color: #FEF2F2 !important;
+        color: #991B1B !important;
         border: 1px solid #FECACA;
         padding: 4px 10px;
         border-radius: 6px;
@@ -267,8 +262,8 @@ st.markdown("""
         display: inline-block;
     }
     .badge-unable {
-        background-color: #FFFBEB;
-        color: #92400E;
+        background-color: #FFFBEB !important;
+        color: #92400E !important;
         border: 1px solid #FDE68A;
         padding: 4px 10px;
         border-radius: 6px;
@@ -276,152 +271,102 @@ st.markdown("""
         font-size: 12px;
         display: inline-block;
     }
-    
-    /* Clean Card Container */
-    .white-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        padding: 18px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-        margin-bottom: 16px;
-    }
 </style>
-""", unsafe_allow_html=True)
+""")
 
-
-# Official Emblem of India SVG (Ashoka Lion Capital Silhouette & Ashoka Chakra)
-EMBLEM_SVG = """
-<svg class="emblem-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="50" cy="50" r="48" fill="#FFFFFF" stroke="#000080" stroke-width="2.5"/>
-  <circle cx="50" cy="50" r="44" fill="#F8FAFC" stroke="#FF9933" stroke-width="1.2"/>
-  <!-- Ashoka Chakra 24-spoke stylized circular motif -->
-  <circle cx="50" cy="50" r="28" fill="none" stroke="#000080" stroke-width="1.8"/>
-  <circle cx="50" cy="50" r="4" fill="#000080"/>
-  <g stroke="#000080" stroke-width="1.2">
-    <line x1="50" y1="22" x2="50" y2="78"/>
-    <line x1="22" y1="50" x2="78" y2="50"/>
-    <line x1="30" y1="30" x2="70" y2="70"/>
-    <line x1="30" y1="70" x2="70" y2="30"/>
-    <line x1="40" y1="24" x2="60" y2="76"/>
-    <line x1="60" y1="24" x2="40" y2="76"/>
-    <line x1="24" y1="40" x2="76" y2="60"/>
-    <line x1="24" y1="60" x2="76" y2="40"/>
-  </g>
-  <!-- Base Lotus Pedestal -->
-  <path d="M 28 80 Q 50 72 72 80 L 68 85 Q 50 82 32 85 Z" fill="#138808"/>
-  <text x="50" y="93" font-size="7" font-weight="bold" fill="#000080" text-anchor="middle" font-family="sans-serif">सत्यमेव जयते</text>
-</svg>
-"""
+# Official Ashoka Lion Capital & Chakra Motif
+EMBLEM_SVG = """<svg class="emblem-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<circle cx="50" cy="50" r="48" fill="#FFFFFF" stroke="#000080" stroke-width="2.5"/>
+<circle cx="50" cy="50" r="44" fill="#F8FAFC" stroke="#FF9933" stroke-width="1.2"/>
+<circle cx="50" cy="50" r="28" fill="none" stroke="#000080" stroke-width="1.8"/>
+<circle cx="50" cy="50" r="4" fill="#000080"/>
+<g stroke="#000080" stroke-width="1.2">
+<line x1="50" y1="22" x2="50" y2="78"/><line x1="22" y1="50" x2="78" y2="50"/>
+<line x1="30" y1="30" x2="70" y2="70"/><line x1="30" y1="70" x2="70" y2="30"/>
+<line x1="40" y1="24" x2="60" y2="76"/><line x1="60" y1="24" x2="40" y2="76"/>
+<line x1="24" y1="40" x2="76" y2="60"/><line x1="24" y1="60" x2="76" y2="40"/>
+</g>
+<path d="M 28 80 Q 50 72 72 80 L 68 85 Q 50 82 32 85 Z" fill="#138808"/>
+<text x="50" y="93" font-size="7" font-weight="bold" fill="#000080" text-anchor="middle" font-family="sans-serif">सत्यमेव जयते</text>
+</svg>"""
 
 
 def render_official_header():
     """Renders the authentic Government of India & RBI portal banner."""
-    st.markdown('<div class="tricolor-strip"></div>', unsafe_allow_html=True)
-    header_html = f"""
-    <div class="gov-header">
-        <div class="gov-brand">
-            {EMBLEM_SVG}
-            <div>
-                <p class="gov-text-hi">भारत सरकार &bull; Government of India</p>
-                <h1 class="gov-text-en">National Cheque Truncation & Forensic Audit Portal</h1>
-                <p class="gov-sub-subtitle">भारतीय रिज़र्व बैंक &bull; RESERVE BANK OF INDIA | CTS-2010 CLEARING & SETTLEMENT DIVISION</p>
-            </div>
-        </div>
-        <div class="gov-badges">
-            <span class="badge-gov">🏛️ GOV.IN VERIFIED</span>
-            <span class="badge-cts">🔒 CTS-2010 SECURE</span>
-        </div>
-    </div>
-    """
-    st.markdown(header_html, unsafe_allow_html=True)
+    header_html = f"""<div class="tricolor-strip"></div>
+<div class="gov-header">
+<div class="gov-brand">
+{EMBLEM_SVG}
+<div>
+<div class="gov-text-hi">भारत सरकार &bull; Government of India</div>
+<div class="gov-text-en">National Cheque Truncation & Forensic Audit Portal</div>
+<div class="gov-text-sub">भारतीय रिज़र्व बैंक &bull; RESERVE BANK OF INDIA &bull; CTS-2010 CLEARING OPERATIONS</div>
+</div>
+</div>
+<div class="gov-badges">
+<span class="badge-gov">🏛️ GOV.IN VERIFIED</span>
+<span class="badge-cts">🔒 CTS-2010 SECURE</span>
+</div>
+</div>"""
+    st.html(header_html)
 
 
 def render_landing_page():
-    """Renders a rich, government-styled landing home page."""
-    # Hero Section
-    st.markdown("""
-    <div class="hero-card">
-        <div class="hero-hi">केंद्रीय चेक समाशोधन एवं जालसाजी निवारण पोर्टल</div>
-        <div class="hero-title">Automated Cheque Forgery & Payee Discrepancy Audit Terminal</div>
-        <div class="hero-desc">
-            Empowering authorized clearing officers across Scheduled Commercial Banks with real-time digital forensics,
-            multi-bank CTS-2010 layout parsing, semantic Indian legal currency validation, and deep Siamese biometric signature verification.
-            Designed strictly as an explainable decision-support engine under RBI guidelines.
-        </div>
-        <div class="hero-stats">
-            <div class="stat-pill">
-                <div class="stat-pill-num">CTS-2010</div>
-                <div class="stat-pill-lbl">Mandate Standard</div>
-            </div>
-            <div class="stat-pill">
-                <div class="stat-pill-num">3.82 s</div>
-                <div class="stat-pill-lbl">Median Audit Latency</div>
-            </div>
-            <div class="stat-pill">
-                <div class="stat-pill-num">96.8%</div>
-                <div class="stat-pill-lbl">Amount Discrepancy Acc</div>
-            </div>
-            <div class="stat-pill">
-                <div class="stat-pill-num">100% PII Free</div>
-                <div class="stat-pill-lbl">Privacy Compliant</div>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    """Renders an authentic, government-styled landing home page."""
+    # Hero Card
+    hero_html = """<div class="hero-card">
+<div class="hero-hi">केंद्रीय चेक समाशोधन एवं जालसाजी निवारण पोर्टल</div>
+<div class="hero-title">Automated Cheque Forgery & Payee Discrepancy Audit Terminal</div>
+<div class="hero-desc">
+Empowering authorized clearing officers across Scheduled Commercial Banks with real-time digital forensics,
+multi-bank CTS-2010 layout parsing, semantic Indian legal currency validation, and deep Siamese biometric signature verification.
+Designed strictly as an explainable decision-support engine under RBI guidelines.
+</div>
+<div class="hero-stats">
+<div class="stat-pill"><div class="stat-pill-num">CTS-2010</div><div class="stat-pill-lbl">Mandate Standard</div></div>
+<div class="stat-pill"><div class="stat-pill-num">3.82 s</div><div class="stat-pill-lbl">Median Audit Latency</div></div>
+<div class="stat-pill"><div class="stat-pill-num">96.8%</div><div class="stat-pill-lbl">Amount Discrepancy Acc</div></div>
+<div class="stat-pill"><div class="stat-pill-num">100% PII Free</div><div class="stat-pill-lbl">Privacy Compliant</div></div>
+</div>
+</div>"""
+    st.html(hero_html)
 
     # Core Capabilities
     st.markdown("### 🏛️ National CTS Audit Capabilities")
     c1, c2, c3, c4 = st.columns(4)
 
     with c1:
-        st.markdown("""
-        <div class="feature-card">
-            <div class="feature-icon">🔍</div>
-            <div class="feature-title">Multi-Bank Layout Slicing</div>
-            <div class="feature-desc">
-                Supports Public (SBI) and Private (HDFC/ICICI) templates using resolution-independent normalized coordinates (0.0 to 1.0) with automated deskewing.
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.html("""<div class="feature-card">
+<div class="feature-icon">🔍</div>
+<div class="feature-title">Multi-Bank Layout Slicing</div>
+<div class="feature-desc">Supports Public (SBI) and Private (HDFC/ICICI) templates using resolution-independent normalized coordinates (0.0 to 1.0) with automated deskewing.</div>
+</div>""")
 
     with c2:
-        st.markdown("""
-        <div class="feature-card">
-            <div class="feature-icon">💰</div>
-            <div class="feature-title">Indian Legal Words Parser</div>
-            <div class="feature-desc">
-                Reconciles numerical amounts against Indian words (Crores, Lakhs, Thousands, Paise, "Only") to catch extra-zero injection fraud instantly.
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.html("""<div class="feature-card">
+<div class="feature-icon">💰</div>
+<div class="feature-title">Indian Legal Words Parser</div>
+<div class="feature-desc">Reconciles numerical amounts against Indian words (Crores, Lakhs, Thousands, Paise, "Only") to catch extra-zero injection fraud instantly.</div>
+</div>""")
 
     with c3:
-        st.markdown("""
-        <div class="feature-card">
-            <div class="feature-icon">✍️</div>
-            <div class="feature-title">Siamese Biometric Match</div>
-            <div class="feature-desc">
-                Dual-branch PyTorch Siamese CNN evaluating 128-d stroke curvature embeddings alongside classical SSIM to isolate topological forged variations.
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.html("""<div class="feature-card">
+<div class="feature-icon">✍️</div>
+<div class="feature-title">Siamese Biometric Match</div>
+<div class="feature-desc">Dual-branch PyTorch Siamese CNN evaluating 128-d stroke curvature embeddings alongside classical SSIM to isolate topological forged variations.</div>
+</div>""")
 
     with c4:
-        st.markdown("""
-        <div class="feature-card">
-            <div class="feature-icon">🗺️</div>
-            <div class="feature-title">Forensic Anomaly Heatmap</div>
-            <div class="feature-desc">
-                Error Level Analysis (ELA) and ORB shift-vector clustering reveal copy-move patches, chemical erasures, and compression splices in color overlays.
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.html("""<div class="feature-card">
+<div class="feature-icon">🗺️</div>
+<div class="feature-title">Forensic Anomaly Heatmap</div>
+<div class="feature-desc">Error Level Analysis (ELA) and ORB shift-vector clustering reveal copy-move patches, chemical erasures, and compression splices in color overlays.</div>
+</div>""")
 
     st.markdown("<br>", unsafe_allow_html=True)
 
     # Operating Workflow Guide
-    st.markdown("### 📋 CTS-2010 Audit Workflow")
+    st.markdown("### 📋 CTS-2010 Clearing Verification Stages")
     w1, w2, w3, w4 = st.columns(4)
     w1.info("**1. Scan Ingestion**\n\nValidates image hygiene, dimensions (min 600x250), aspect ratio, and auto-corrects rotation tilt up to 15°.")
     w2.info("**2. Layout OCR**\n\nIsolates Payee, Words, Numbers, and Signature regions using declarative coordinate configurations.")
@@ -434,13 +379,11 @@ def render_landing_page():
 
 def render_audit_terminal():
     """Renders the comprehensive live audit terminal."""
-    st.markdown("""
-    <div class="notice-box">
-        ⚖️ <strong>BANKING CLEARING OFFICER NOTICE:</strong> This terminal operates strictly as an explainable decision-support tool.
-        It highlights statistical anomalies and review indicators; it <strong>NEVER</strong> unilaterally authorizes or rejects payment.
-        Uncertain or low-confidence entries are explicitly marked as <code>UNABLE TO DETERMINE</code>.
-    </div>
-    """, unsafe_allow_html=True)
+    st.html("""<div class="notice-box">
+⚖️ <strong>BANKING CLEARING OFFICER NOTICE:</strong> This terminal operates strictly as an explainable decision-support tool.
+It highlights statistical anomalies and review indicators; it <strong>NEVER</strong> unilaterally authorizes or rejects payment.
+Uncertain or low-confidence entries are explicitly marked as <code>UNABLE TO DETERMINE</code>.
+</div>""")
 
     # Sidebar Controls
     st.sidebar.markdown("### 🏛️ Clearing House Terminal")
@@ -471,7 +414,7 @@ def render_audit_terminal():
                 filtered_samples = samples
 
             sample_labels = [
-                f"{s['cheque_id']} &bull; [{s['variant'].upper()}] &bull; {s['split'].upper()} set"
+                f"{s['cheque_id']} • [{s['variant'].upper()}] • {s['split'].upper()} set"
                 for s in filtered_samples[:35]
             ]
             chosen_label = st.sidebar.selectbox("Select Test Cheque Record", sample_labels)
@@ -604,11 +547,11 @@ def render_audit_terminal():
         st.markdown("##### 1. Amount Discrepancy Check")
         status = amt_result["status"]
         if status == "MATCH":
-            st.markdown('<span class="badge-match">✅ MATCH (Strict Equality)</span>', unsafe_allow_html=True)
+            st.html('<span class="badge-match">✅ MATCH (Strict Equality)</span>')
         elif status == "MISMATCH":
-            st.markdown('<span class="badge-mismatch">🚨 CRITICAL MISMATCH DETECTED</span>', unsafe_allow_html=True)
+            st.html('<span class="badge-mismatch">🚨 CRITICAL MISMATCH DETECTED</span>')
         else:
-            st.markdown('<span class="badge-unable">⚠️ UNABLE TO DETERMINE</span>', unsafe_allow_html=True)
+            st.html('<span class="badge-unable">⚠️ UNABLE TO DETERMINE</span>')
 
         st.write(amt_result["reason"])
         if amt_result["numeric_normalized"] is not None and amt_result["words_normalized"] is not None:
@@ -619,11 +562,11 @@ def render_audit_terminal():
         st.markdown("##### 2. Signature Biometric Check")
         sig_status = sig_result["status"]
         if sig_status == "PASS":
-            st.markdown(f'<span class="badge-match">✅ VERIFIED (Score: {sig_result["similarity_score"]:.2f})</span>', unsafe_allow_html=True)
+            st.html(f'<span class="badge-match">✅ VERIFIED (Score: {sig_result["similarity_score"]:.2f})</span>')
         elif sig_status == "SUSPICIOUS_DIVERGENCE":
-            st.markdown(f'<span class="badge-mismatch">🚨 SUSPICIOUS DIVERGENCE (Score: {sig_result["similarity_score"]:.2f})</span>', unsafe_allow_html=True)
+            st.html(f'<span class="badge-mismatch">🚨 SUSPICIOUS DIVERGENCE (Score: {sig_result["similarity_score"]:.2f})</span>')
         else:
-            st.markdown(f'<span class="badge-unable">⚠️ {sig_status}</span>', unsafe_allow_html=True)
+            st.html(f'<span class="badge-unable">⚠️ {sig_status}</span>')
 
         st.progress(min(1.0, max(0.0, sig_result["similarity_score"])))
         st.write(sig_result["reason"])
@@ -634,11 +577,11 @@ def render_audit_terminal():
         st.markdown("##### 3. Digital Tamper Forensics")
         a_score = forensic_result["anomaly_score"]
         if a_score < 0.35:
-            st.markdown(f'<span class="badge-match">✅ CLEAN IMAGE PATTERNS ({a_score:.2f})</span>', unsafe_allow_html=True)
+            st.html(f'<span class="badge-match">✅ CLEAN IMAGE PATTERNS ({a_score:.2f})</span>')
         elif a_score < 0.65:
-            st.markdown(f'<span class="badge-unable">⚠️ SUSPICIOUS ANOMALY ({a_score:.2f})</span>', unsafe_allow_html=True)
+            st.html(f'<span class="badge-unable">⚠️ SUSPICIOUS ANOMALY ({a_score:.2f})</span>')
         else:
-            st.markdown(f'<span class="badge-mismatch">🚨 HIGH TAMPER PROBABILITY ({a_score:.2f})</span>', unsafe_allow_html=True)
+            st.html(f'<span class="badge-mismatch">🚨 HIGH TAMPER PROBABILITY ({a_score:.2f})</span>')
 
         st.write(forensic_result["summary"])
         st.caption(f"ELA Variance: {forensic_result['metrics']['ela_max_variance']:.1f} &bull; Copy-Move Clusters: {forensic_result['metrics']['copy_move_matches']}")
@@ -673,16 +616,12 @@ def render_audit_terminal():
         score = risk_summary["risk_score"]
         level = risk_summary["risk_level"]
         color = "#16A34A" if "LOW" in level else ("#D97706" if "MEDIUM" in level else "#DC2626")
-        st.markdown(
-            f"""
-            <div style="background-color: #FFFFFF; border: 2px solid {color}; border-radius: 12px; padding: 24px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-                <p style="margin: 0; font-size: 13px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px;">National Risk Index</p>
-                <h1 style="font-size: 58px; margin: 8px 0; color: {color}; font-weight: 800;">{score} <span style="font-size: 22px; color: #94A3B8;">/ 100</span></h1>
-                <span style="background-color: {color}20; color: {color}; padding: 4px 12px; border-radius: 6px; font-weight: 800; font-size: 14px;">{level}</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        card_html = f"""<div style="background-color: #FFFFFF; border: 2px solid {color}; border-radius: 12px; padding: 24px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+<div style="margin: 0; font-size: 13px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px;">National Risk Index</div>
+<div style="font-size: 54px; margin: 8px 0; color: {color}; font-weight: 800;">{score} <span style="font-size: 20px; color: #94A3B8;">/ 100</span></div>
+<span style="background-color: {color}20; color: {color}; padding: 4px 12px; border-radius: 6px; font-weight: 800; font-size: 14px;">{level}</span>
+</div>"""
+        st.html(card_html)
 
     with r_col2:
         st.markdown("**Auditor Recommended Action:**")
