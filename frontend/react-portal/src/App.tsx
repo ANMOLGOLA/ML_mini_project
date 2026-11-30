@@ -11,15 +11,11 @@ import type { TabKey } from './types';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabKey>('landing');
-  const [fontSize, setFontSize] = useState<number>(14);
 
   return (
-    <div
-      className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#0F172A] font-sans antialiased selection:bg-[#FF9933]/20"
-      style={{ fontSize: `${fontSize}px` }}
-    >
+    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#0F172A] font-sans antialiased selection:bg-[#FF9933]/20">
       {/* Authentic Government of India Header */}
-      <Header fontSizeLevel={fontSize} onFontSizeChange={setFontSize} />
+      <Header />
 
       {/* Main Navigation Bar */}
       <Navigation activeTab={activeTab} onSelectTab={setActiveTab} />
