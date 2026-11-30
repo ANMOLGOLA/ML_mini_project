@@ -15,7 +15,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1E293B]"
+      className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#0F172A] font-sans antialiased selection:bg-[#FF9933]/20"
       style={{ fontSize: `${fontSize}px` }}
     >
       {/* Authentic Government of India Header */}

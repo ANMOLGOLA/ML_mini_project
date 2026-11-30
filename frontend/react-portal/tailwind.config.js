@@ -15,7 +15,9 @@ export default {
         'gov-bg': '#F8FAFC',
       },
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        heading: ['Outfit', 'Plus Jakarta Sans', 'sans-serif'],
+        mono: ['JetBrains Mono', 'SF Mono', 'Cascadia Code', 'monospace'],
         devanagari: ['Noto Sans Devanagari', 'sans-serif'],
       },
     },
