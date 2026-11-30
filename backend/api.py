@@ -45,8 +45,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-PORTAL_DIR = PROJECT_ROOT / "frontend" / "portal"
+PORTAL_DIR = PROJECT_ROOT / "frontend" / "react-portal" / "dist"
+if not PORTAL_DIR.exists():
+    PORTAL_DIR = PROJECT_ROOT / "frontend" / "portal"
 PORTAL_DIR.mkdir(parents=True, exist_ok=True)
+
+# Mount static assets from the React build if present
+REACT_ASSETS = PORTAL_DIR / "assets"
+if REACT_ASSETS.exists():
+    app.mount("/assets", StaticFiles(directory=str(REACT_ASSETS)), name="assets")
 
 
 def ndarray_to_base64_jpeg(arr: np.ndarray, quality: int = 85) -> str:
