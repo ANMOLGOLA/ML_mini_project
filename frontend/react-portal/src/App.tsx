@@ -26,7 +26,10 @@ export const App: React.FC = () => {
       {/* Main Body Content Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'landing' && (
-          <LandingPage onLaunchTerminal={() => setActiveTab('terminal')} />
+          <LandingPage
+            onLaunchTerminal={() => setActiveTab('terminal')}
+            onNavigateToLedger={() => setActiveTab('ledger')}
+          />
         )}
 
         {activeTab === 'terminal' && (

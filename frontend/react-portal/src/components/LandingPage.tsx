@@ -1,147 +1,386 @@
-import React from 'react';
-import { ArrowRight, Search, DollarSign, PenTool, Flame, Cpu } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import {
+  Shield,
+  Upload,
+  Download,
+  Building2,
+  Clock,
+  Sparkles,
+  RefreshCw
+} from 'lucide-react';
+import { RiskGauge } from './RiskGauge';
+import { ChequeVisualizer } from './ChequeVisualizer';
+import { TriadMatrix } from './TriadMatrix';
+import { CropsCarousel } from './CropsCarousel';
+import { VisualPipeline } from './VisualPipeline';
+import { LiveLedgerFeed } from './LiveLedgerFeed';
+import { SecurityHolograms } from './SecurityHolograms';
+import type { AuditResponse, SyntheticSample } from '../types';
 
 interface LandingPageProps {
-  onLaunchTerminal: () => void;
+  onLaunchTerminal?: () => void;
+  onNavigateToLedger?: () => void;
 }
 
-export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchTerminal }) => {
+export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchTerminal, onNavigateToLedger }) => {
+  const [selectedBank, setSelectedBank] = useState<string>('State Bank of India');
+  const [layoutKey, setLayoutKey] = useState<string>('layout_cts2010_a');
+  const [samples, setSamples] = useState<SyntheticSample[]>([]);
+  const [activeSampleId, setActiveSampleId] = useState<string>('CHK_0001');
+  const [activeVariant, setActiveVariant] = useState<string>('clean');
+  const [isAuditing, setIsAuditing] = useState<boolean>(false);
+  const [auditResult, setAuditResult] = useState<AuditResponse | null>(null);
+  const [timeStr, setTimeStr] = useState<string>('');
+
+  // Update live clock
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setTimeStr(
+        now.toLocaleTimeString('en-IN', { hour12: false }) + ' IST'
+      );
+    };
+    updateTime();
+    const timer = setInterval(updateTime, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Fetch samples list on mount
+  useEffect(() => {
+    const fetchSamples = async () => {
+      try {
+        const res = await fetch('/api/samples');
+        if (res.ok) {
+          const data = await res.json();
+          setSamples(data.samples || []);
+        }
+      } catch (e) {
+        console.error('Failed to load samples:', e);
+      }
+    };
+    fetchSamples();
+  }, []);
+
+  // Auto-run baseline sample CHK_0001 on mount so output is immediately visible!
+  useEffect(() => {
+    runAuditScenario('CHK_0001', 'clean', 'layout_cts2010_a');
+  }, []);
+
+  const runAuditScenario = async (sampleId: string, variant: string, layout: string) => {
+    setActiveSampleId(sampleId);
+    setActiveVariant(variant);
+    setLayoutKey(layout);
+    setIsAuditing(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('sample_id', sampleId);
+      formData.append('sample_variant', variant);
+      formData.append('layout_key', layout);
+
+      const res = await fetch('/api/audit', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (res.ok) {
+        const data: AuditResponse = await res.json();
+        setAuditResult(data);
+      }
+    } catch (err) {
+      console.error('Audit execution failed:', err);
+    } finally {
+      setIsAuditing(false);
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return;
+    const file = e.target.files[0];
+    setIsAuditing(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('layout_key', layoutKey);
+
+      const res = await fetch('/api/audit', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (res.ok) {
+        const data: AuditResponse = await res.json();
+        setAuditResult(data);
+        setActiveSampleId('CUSTOM_UPLOAD');
+        setActiveVariant('custom');
+      }
+    } catch (err) {
+      console.error('Upload audit failed:', err);
+    } finally {
+      setIsAuditing(false);
+    }
+  };
+
   return (
-    <div className="space-y-8 animate-fadeIn">
-      {/* High-Impact Government Hero Card */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0A2540] via-[#0F355A] to-[#1E3A8A] text-white p-8 md:p-12 shadow-xl border border-slate-700/50">
-        <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 w-80 h-80 bg-[#FF9933]/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-4xl relative z-10 space-y-4">
-          <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#FF9933]/20 text-amber-300 border border-amber-400/30 font-devanagari">
-            केंद्रीय चेक समाशोधन एवं जालसाजी निवारण पोर्टल
+    <div className="space-y-6">
+      {/* 1. Bank Officer Command & Status Bar */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        {/* Left: Active Clearing Officer & Bank */}
+        <div className="flex items-center space-x-3">
+          <div className="w-10 h-10 rounded-xl bg-[#0A2540] text-white flex items-center justify-center font-bold shadow-sm">
+            <Building2 className="w-5 h-5 text-amber-400" />
           </div>
-
-          <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight leading-tight">
-            Automated Cheque Forgery & Payee Discrepancy Audit Terminal
-          </h2>
-
-          <p className="text-slate-200 text-sm md:text-base leading-relaxed max-w-3xl">
-            Empowering authorized clearing officers across Scheduled Commercial Banks with real-time digital forensics,
-            multi-bank CTS-2010 layout parsing, semantic Indian legal currency validation, and deep Siamese biometric signature verification.
-            Designed strictly as an explainable decision-support engine under RBI CTS guidelines.
-          </p>
-
-          {/* Quick Metrics Bar */}
-          <div className="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-lg p-3">
-              <div className="text-lg font-black text-sky-300">CTS-2010</div>
-              <div className="text-[10px] uppercase font-bold text-slate-300 tracking-wider">Mandate Standard</div>
+          <div>
+            <div className="flex items-center space-x-2">
+              <span className="text-xs font-black uppercase text-[#0A2540]">
+                National Cheque Truncation Grid
+              </span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[10px] font-bold text-emerald-700 uppercase">Live Session</span>
             </div>
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-lg p-3">
-              <div className="text-lg font-black text-sky-300">3.82 s</div>
-              <div className="text-[10px] uppercase font-bold text-slate-300 tracking-wider">Median Latency</div>
-            </div>
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-lg p-3">
-              <div className="text-lg font-black text-sky-300">96.8%</div>
-              <div className="text-[10px] uppercase font-bold text-slate-300 tracking-wider">Amount Discrepancy</div>
-            </div>
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-lg p-3">
-              <div className="text-lg font-black text-sky-300">100% PII Free</div>
-              <div className="text-[10px] uppercase font-bold text-slate-300 tracking-wider">Privacy Mandated</div>
+            <div className="text-xs text-slate-500 font-semibold">
+              Officer: <span className="text-slate-900 font-mono font-bold">RBI-CTS-8492</span> &bull; Grid: <span className="text-slate-900 font-bold">New Delhi Hub (North)</span>
             </div>
           </div>
+        </div>
 
-          <div className="pt-4 flex flex-wrap gap-4">
+        {/* Center: Bank Template Switcher */}
+        <div className="flex items-center space-x-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          {[
+            { name: 'State Bank of India', key: 'layout_cts2010_a' },
+            { name: 'Punjab National Bank', key: 'layout_cts2010_b' },
+            { name: 'HDFC / ICICI Bank', key: 'layout_cts2010_c' },
+          ].map((bank) => (
+            <button
+              key={bank.name}
+              onClick={() => {
+                setSelectedBank(bank.name);
+                setLayoutKey(bank.key);
+                runAuditScenario(activeSampleId, activeVariant, bank.key);
+              }}
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                selectedBank === bank.name
+                  ? 'bg-white text-[#0A2540] shadow-sm border border-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {bank.name}
+            </button>
+          ))}
+        </div>
+
+        {/* Right: Live IST Clock & Cryptographic Status */}
+        <div className="flex items-center space-x-3 text-xs">
+          <div className="flex items-center space-x-1.5 font-mono font-bold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+            <Clock className="w-3.5 h-3.5 text-blue-600" />
+            <span>{timeStr || '12:00:00 IST'}</span>
+          </div>
+          <span className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+            <Shield className="w-3 h-3 text-emerald-600" /> 256-Bit SHA-2
+          </span>
+        </div>
+      </div>
+
+      {/* 2. Interactive Instant Test Presets Bar */}
+      <div className="bg-gradient-to-r from-[#0A2540] via-[#103A60] to-[#0A2540] rounded-2xl p-4 text-white shadow-md border border-slate-700/60 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center space-x-2">
+          <Sparkles className="w-5 h-5 text-amber-400" />
+          <div>
+            <div className="text-xs font-extrabold uppercase tracking-wide text-amber-300">
+              Instant Forensic Scenarios
+            </div>
+            <div className="text-[11px] text-slate-300">
+              Click any scenario to audit and inspect live visual outputs:
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Scenario Pills */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => runAuditScenario('CHK_0001', 'clean', layoutKey)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+              activeSampleId === 'CHK_0001' && activeVariant === 'clean'
+                ? 'bg-emerald-500 text-slate-950 shadow-md font-extrabold'
+                : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            Clean Verified Cheque
+          </button>
+
+          <button
+            onClick={() => runAuditScenario('CHK_0001', 'tamper_copy_move_patch', layoutKey)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+              activeVariant === 'tamper_copy_move_patch'
+                ? 'bg-red-500 text-white shadow-md font-extrabold'
+                : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-red-400" />
+            Copy-Move Patch Forgery
+          </button>
+
+          <button
+            onClick={() => runAuditScenario('CHK_0001', 'tamper_blur_erasure', layoutKey)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+              activeVariant === 'tamper_blur_erasure'
+                ? 'bg-amber-400 text-slate-950 shadow-md font-extrabold'
+                : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-amber-400" />
+            Chemical Erasure Blur
+          </button>
+
+          <button
+            onClick={() => runAuditScenario('CHK_0002', 'tamper_payee_alteration', layoutKey)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+              activeVariant === 'tamper_payee_alteration'
+                ? 'bg-red-500 text-white shadow-md font-extrabold'
+                : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-red-400" />
+            Payee / Amount Mismatch
+          </button>
+
+          {/* 300 Synthetic Samples Dropdown */}
+          <select
+            value={`${activeSampleId}_${activeVariant}`}
+            onChange={(e) => {
+              const val = e.target.value;
+              const [sId, ...rest] = val.split('_');
+              const sVariant = rest.join('_');
+              runAuditScenario(sId, sVariant, layoutKey);
+            }}
+            className="bg-slate-800 text-xs font-semibold text-white px-2.5 py-1.5 rounded-lg border border-slate-600 focus:outline-none focus:ring-1 focus:ring-[#FF9933]"
+          >
+            <option value="" disabled>Or Pick Sample ({samples.length})...</option>
+            {samples.slice(0, 30).map((s) => (
+              <option key={`${s.cheque_id}_${s.variant}`} value={`${s.cheque_id}_${s.variant}`}>
+                {s.cheque_id} &bull; {s.variant} {s.is_tampered ? '⚠️' : '✓'}
+              </option>
+            ))}
+          </select>
+
+          {/* Custom File Upload Button */}
+          <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FF9933] hover:bg-amber-400 text-slate-950 transition flex items-center gap-1.5 shadow-sm">
+            <Upload className="w-3.5 h-3.5" />
+            Upload Custom
+            <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+          </label>
+
+          {onLaunchTerminal && (
             <button
               onClick={onLaunchTerminal}
-              className="inline-flex items-center px-6 py-3 rounded-lg font-bold text-sm bg-[#FF9933] text-slate-950 hover:bg-amber-400 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-200 border border-white/20 transition"
+              title="Switch to detailed terminal"
             >
-              <span>Launch Live Audit Terminal</span>
-              <ArrowRight className="w-4 h-4 ml-2" />
+              Advanced Mode &rarr;
             </button>
-          </div>
+          )}
         </div>
       </div>
 
-      {/* Core Capabilities Grid */}
-      <div>
-        <h3 className="text-lg font-extrabold text-[#0A2540] mb-4 flex items-center">
-          <span className="w-1.5 h-5 bg-[#FF9933] rounded mr-2.5 inline-block" />
-          National CTS-2010 Audit Capabilities
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md transition-shadow">
-            <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
-              <Search className="w-5 h-5" />
-            </div>
-            <h4 className="font-bold text-sm text-[#0A2540] mb-1">Multi-Bank Layout Slicing</h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Supports Public (SBI) and Private (HDFC/ICICI) templates using resolution-independent normalized coordinates (0.0 to 1.0) with automated deskewing.
-            </p>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md transition-shadow">
-            <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
-              <DollarSign className="w-5 h-5" />
-            </div>
-            <h4 className="font-bold text-sm text-[#0A2540] mb-1">Indian Legal Words Parser</h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Reconciles numerical amounts against legal words (Crores, Lakhs, Thousands, Paise, "Only") to catch extra-zero injection fraud instantly.
-            </p>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md transition-shadow">
-            <div className="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center mb-3">
-              <PenTool className="w-5 h-5" />
-            </div>
-            <h4 className="font-bold text-sm text-[#0A2540] mb-1">Siamese Biometric Match</h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Dual-branch PyTorch Siamese CNN evaluating 128-d stroke curvature embeddings alongside classical SSIM to isolate forged variations.
-            </p>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md transition-shadow">
-            <div className="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
-              <Flame className="w-5 h-5" />
-            </div>
-            <h4 className="font-bold text-sm text-[#0A2540] mb-1">Forensic Anomaly Heatmap</h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Error Level Analysis (ELA) and ORB shift-vector clustering reveal copy-move patches, chemical erasures, and compression splices in color overlays.
-            </p>
-          </div>
+      {/* 3. Master Visual Output Studio (Cheque + Cockpit) */}
+      {isAuditing ? (
+        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
+          <RefreshCw className="w-10 h-10 text-[#FF9933] animate-spin mx-auto mb-3" />
+          <h4 className="text-base font-extrabold text-[#0A2540]">
+            Executing 5-Stage Multi-Threaded Forensic Audit...
+          </h4>
+          <p className="text-xs text-slate-500 mt-1">
+            Running Bilateral CLAHE &bull; EasyOCR Field Slicing &bull; Siamese Signature Net &bull; ELA Anomaly Heatmap
+          </p>
         </div>
-      </div>
+      ) : auditResult ? (
+        <div className="space-y-6">
+          {/* Main Visualizer + Risk Cockpit Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left 8 Cols: High-Res Cheque Inspector */}
+            <div className="lg:col-span-8">
+              <ChequeVisualizer
+                originalImage={auditResult.visual_assets.original_cheque}
+                heatmapImage={auditResult.visual_assets.heatmap_overlay}
+                anomalyScore={auditResult.triad_checks.forensics_check.anomaly_score}
+                layoutName={selectedBank}
+              />
+            </div>
 
-      {/* Operational 4-Stage Clearing Flow */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6">
-        <h3 className="text-base font-extrabold text-[#0A2540] mb-4 flex items-center">
-          <Cpu className="w-5 h-5 text-blue-600 mr-2" />
-          End-to-End CTS-2010 Clearing Verification Pipeline
-        </h3>
+            {/* Right 4 Cols: Banking Risk Cockpit */}
+            <div className="lg:col-span-4 space-y-4">
+              {/* Dynamic Speedometer Gauge */}
+              <RiskGauge
+                score={auditResult.risk_assessment.risk_score}
+                riskLevel={auditResult.risk_assessment.risk_level}
+              />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-4 rounded-lg bg-slate-50 border-l-4 border-sky-500">
-            <div className="text-xs font-bold text-sky-800 uppercase mb-1">Stage 1 &bull; Hygiene</div>
-            <div className="text-sm font-bold text-slate-800">Scan Validation</div>
-            <div className="text-xs text-slate-600 mt-1">Aspect ratio check, min 600x250, deskewing up to 15°, and CLAHE contrast.</div>
+              {/* Statutory Recommendation Card */}
+              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                  Statutory Clearing Advisory
+                </div>
+
+                <div
+                  className={`p-3 rounded-lg border text-xs font-bold leading-relaxed ${
+                    auditResult.risk_assessment.risk_score < 30
+                      ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                      : auditResult.risk_assessment.risk_score < 65
+                      ? 'bg-amber-50 text-amber-900 border-amber-200'
+                      : 'bg-red-50 text-red-900 border-red-200'
+                  }`}
+                >
+                  {auditResult.risk_assessment.recommendation}
+                </div>
+
+                {/* Micro Decision Metrics */}
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="bg-slate-50 p-2 rounded border border-slate-200">
+                    <div className="text-[10px] text-slate-500 uppercase font-semibold">Cheque ID</div>
+                    <div className="font-mono font-bold text-slate-900 truncate">
+                      {auditResult.cheque_id}
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 p-2 rounded border border-slate-200">
+                    <div className="text-[10px] text-slate-500 uppercase font-semibold">Audit Record</div>
+                    <div className="font-mono font-bold text-blue-700">
+                      #{auditResult.record_id}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Primary Action Button */}
+                <a
+                  href={auditResult.pdf_download_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full py-2.5 px-4 rounded-lg bg-[#138808] hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Download Compliance PDF Report</span>
+                </a>
+              </div>
+            </div>
           </div>
 
-          <div className="p-4 rounded-lg bg-slate-50 border-l-4 border-emerald-500">
-            <div className="text-xs font-bold text-emerald-800 uppercase mb-1">Stage 2 &bull; Extraction</div>
-            <div className="text-sm font-bold text-slate-800">Layout Field OCR</div>
-            <div className="text-xs text-slate-600 mt-1">Slices Payee, Figures, Words, and Signature crops using normalized coordinates.</div>
-          </div>
+          {/* Triad Matrix (Amount, Signature, Forensics) */}
+          <TriadMatrix auditResult={auditResult} />
 
-          <div className="p-4 rounded-lg bg-slate-50 border-l-4 border-amber-500">
-            <div className="text-xs font-bold text-amber-800 uppercase mb-1">Stage 3 &bull; Verification</div>
-            <div className="text-sm font-bold text-slate-800">Triad AI Audit</div>
-            <div className="text-xs text-slate-600 mt-1">Executes Amount Discrepancy, Siamese Signature verification, and ELA Forensics.</div>
-          </div>
-
-          <div className="p-4 rounded-lg bg-slate-50 border-l-4 border-purple-500">
-            <div className="text-xs font-bold text-purple-800 uppercase mb-1">Stage 4 &bull; Decision</div>
-            <div className="text-sm font-bold text-slate-800">Risk Score & Report</div>
-            <div className="text-xs text-slate-600 mt-1">Computes 0-100 risk score, logs metadata in SQLite, and emits ReportLab PDF.</div>
-          </div>
+          {/* Normalized OCR Crops Carousel */}
+          <CropsCarousel auditResult={auditResult} />
         </div>
-      </div>
+      ) : null}
+
+      {/* 4. Visual Pipeline Flowchart */}
+      <VisualPipeline />
+
+      {/* 5. Live CTS Settlement Ledger Feed */}
+      <LiveLedgerFeed onViewAllLedger={onNavigateToLedger} />
+
+      {/* 6. CTS-2010 Security Holograms Showcase */}
+      <SecurityHolograms />
     </div>
   );
 };
