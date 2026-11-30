@@ -4,7 +4,11 @@ import {
   FileText,
   Download,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  CheckCircle2,
+  AlertOctagon,
+  Clock,
+  Building2
 } from 'lucide-react';
 import { ChequeVisualizer } from './ChequeVisualizer';
 import { RiskGauge } from './RiskGauge';
@@ -26,10 +30,10 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [auditResult, setAuditResult] = useState<AuditResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [officerDecision, setOfficerDecision] = useState<'PENDING' | 'APPROVED' | 'HOLD' | 'REJECTED'>('PENDING');
 
   useEffect(() => {
     fetchSamples();
-    // Auto-run baseline clean sample so output is visible immediately
     executeScenario('CHK_0001', 'clean', 'layout_cts2010_a');
   }, []);
 
@@ -48,6 +52,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
   const executeScenario = async (sampleId: string, variant: string, layout: string) => {
     setIsProcessing(true);
     setErrorMsg(null);
+    setOfficerDecision('PENDING');
 
     try {
       const formData = new FormData();
@@ -87,6 +92,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
   const processUploadedFile = async (file: File) => {
     setIsProcessing(true);
     setErrorMsg(null);
+    setOfficerDecision('PENDING');
 
     try {
       const formData = new FormData();
@@ -115,23 +121,29 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
 
   return (
     <div className="space-y-6">
-      {/* 1. Terminal Top Control Strip */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-[#FF9933]/15 text-[#FF9933] border border-[#FF9933]/30 uppercase">
-                Interactive Forensic Console
-              </span>
-              <span className="text-xs text-slate-500 font-mono">CTS-2010 v1.0.0</span>
+      {/* 1. Bank Branch Presentment Slip Header */}
+      <div className="bg-white rounded-2xl border border-slate-300 p-5 shadow-sm space-y-4 border-t-4 border-t-[#0A2540]">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-xl bg-[#0A2540] text-amber-400 flex items-center justify-center font-bold">
+              <Building2 className="w-5 h-5" />
             </div>
-            <h1 className="text-2xl font-black text-[#0A2540] mt-1">Live Cheque Audit Terminal</h1>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Select any pre-labelled synthetic benchmark or drop a custom cheque to run automated 5-stage verification.
-            </p>
+            <div>
+              <div className="flex items-center space-x-2">
+                <span className="text-xs font-black uppercase text-[#0A2540] tracking-wider">
+                  Cheque Clearing Terminal &bull; Batch #CTS-2026-DEL-B8492
+                </span>
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                  SPEED CLEARING
+                </span>
+              </div>
+              <div className="text-xs text-slate-500 font-mono mt-0.5">
+                Branch: New Delhi Main (00691) &bull; MICR Grid: 110002001 &bull; SAN: 000123
+              </div>
+            </div>
           </div>
 
-          {/* Bank Template Switcher */}
+          {/* Bank Template Selector */}
           <div className="flex items-center space-x-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
             {[
               { name: 'State Bank of India', key: 'layout_cts2010_a' },
@@ -149,7 +161,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
                 }}
                 className={`px-3 py-1.5 text-xs font-bold rounded-lg transition ${
                   selectedBank === b.name
-                    ? 'bg-white text-[#0A2540] shadow-sm border border-slate-200'
+                    ? 'bg-white text-[#0A2540] shadow-sm border border-slate-300'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -159,42 +171,41 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
           </div>
         </div>
 
-        {/* Quick Scenario Pills + Dropdown */}
-        <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        {/* Quick Testing Bar */}
+        <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-slate-500 uppercase mr-1">Quick Scenarios:</span>
+            <span className="text-xs font-bold text-slate-500 uppercase mr-1">Presentment Presets:</span>
             <button
               onClick={() => executeScenario('CHK_0001', 'clean', layoutKey)}
               className="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition flex items-center gap-1.5"
             >
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              Clean Cheque
+              Clean Presentment
             </button>
             <button
               onClick={() => executeScenario('CHK_0001', 'tamper_copy_move_patch', layoutKey)}
               className="px-3 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
             >
               <span className="w-2 h-2 rounded-full bg-red-500" />
-              Copy-Move Patch
+              Copy-Move Alteration
             </button>
             <button
               onClick={() => executeScenario('CHK_0001', 'tamper_blur_erasure', layoutKey)}
               className="px-3 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5"
             >
               <span className="w-2 h-2 rounded-full bg-amber-500" />
-              Blur Erasure
+              Solvent Erasure
             </button>
             <button
               onClick={() => executeScenario('CHK_0002', 'tamper_payee_alteration', layoutKey)}
               className="px-3 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
             >
               <span className="w-2 h-2 rounded-full bg-red-500" />
-              Amount Mismatch
+              Amount Forgery
             </button>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* 300 Synthetic Samples Dropdown */}
+          <div className="flex items-center gap-2.5">
             <select
               value={selectedSampleStr}
               onChange={(e) => {
@@ -207,7 +218,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
               }}
               className="bg-slate-50 text-xs font-semibold text-slate-800 px-3 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0A2540]"
             >
-              <option value="">Or Select from 300 Samples...</option>
+              <option value="">Select from 300 Samples...</option>
               {samples.slice(0, 50).map((s) => (
                 <option key={`${s.cheque_id}_${s.variant}`} value={`${s.cheque_id}_${s.variant}`}>
                   {s.cheque_id} &bull; {s.variant} {s.is_tampered ? '⚠️' : '✓'}
@@ -215,10 +226,9 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
               ))}
             </select>
 
-            {/* Custom Upload Button */}
             <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0A2540] hover:bg-[#123B6B] text-white transition flex items-center gap-1.5 shadow-sm">
               <Upload className="w-3.5 h-3.5" />
-              <span>{uploadedFile ? uploadedFile.name : 'Upload Custom Cheque'}</span>
+              <span>{uploadedFile ? uploadedFile.name : 'Upload Leaf Image'}</span>
               <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
             </label>
           </div>
@@ -246,7 +256,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
         </div>
       ) : auditResult ? (
         <div className="space-y-6">
-          {/* Main Visualizer + Risk Cockpit Grid */}
+          {/* Main Visualizer + Bank Decision Cockpit Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left 8 Cols: High-Res Cheque Inspector */}
             <div className="lg:col-span-8">
@@ -258,21 +268,26 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
               />
             </div>
 
-            {/* Right 4 Cols: Banking Risk Cockpit */}
+            {/* Right 4 Cols: Bank Clearing Officer Decision Box */}
             <div className="lg:col-span-4 space-y-4">
               <RiskGauge
                 score={auditResult.risk_assessment.risk_score}
                 riskLevel={auditResult.risk_assessment.risk_level}
               />
 
-              {/* Statutory Recommendation Card */}
-              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-                <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
-                  Statutory Clearing Advisory
+              {/* Official Bank Action & Decision Card */}
+              <div className="bg-white rounded-xl border border-slate-300 p-4 shadow-sm space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">
+                    Officer Action Required
+                  </span>
+                  <span className="text-[10px] font-mono font-bold text-slate-600">
+                    ID: {auditResult.cheque_id}
+                  </span>
                 </div>
 
                 <div
-                  className={`p-3 rounded-lg border text-xs font-bold leading-relaxed ${
+                  className={`p-2.5 rounded-lg border text-xs font-bold leading-relaxed ${
                     auditResult.risk_assessment.risk_score < 30
                       ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
                       : auditResult.risk_assessment.risk_score < 65
@@ -283,17 +298,58 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
                   {auditResult.risk_assessment.recommendation}
                 </div>
 
-                {/* Audit Reasons */}
-                <div className="space-y-1">
-                  <div className="text-[10px] font-black uppercase text-slate-400">Synthesized Findings:</div>
-                  <ul className="text-xs text-slate-600 space-y-1 list-disc pl-4">
-                    {auditResult.risk_assessment.reasons.map((r, i) => (
-                      <li key={i}>{r}</li>
-                    ))}
-                  </ul>
+                {/* Bank Officer Clearing Decision Buttons */}
+                <div className="space-y-1.5 pt-1">
+                  <div className="text-[10px] font-bold text-slate-500 uppercase">
+                    Clearing Officer Stamp:
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <button
+                      onClick={() => setOfficerDecision('APPROVED')}
+                      className={`py-2 px-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition flex flex-col items-center justify-center gap-1 border ${
+                        officerDecision === 'APPROVED'
+                          ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                          : 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Approve</span>
+                    </button>
+
+                    <button
+                      onClick={() => setOfficerDecision('HOLD')}
+                      className={`py-2 px-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition flex flex-col items-center justify-center gap-1 border ${
+                        officerDecision === 'HOLD'
+                          ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
+                          : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+                      }`}
+                    >
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>Hold</span>
+                    </button>
+
+                    <button
+                      onClick={() => setOfficerDecision('REJECTED')}
+                      className={`py-2 px-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition flex flex-col items-center justify-center gap-1 border ${
+                        officerDecision === 'REJECTED'
+                          ? 'bg-red-600 text-white border-red-700 shadow-sm'
+                          : 'bg-red-50 text-red-800 border-red-300 hover:bg-red-100'
+                      }`}
+                    >
+                      <AlertOctagon className="w-3.5 h-3.5" />
+                      <span>Reject</span>
+                    </button>
+                  </div>
+
+                  {officerDecision !== 'PENDING' && (
+                    <div className="text-[11px] text-center font-bold font-mono py-1 rounded bg-slate-100 text-slate-800 border border-slate-200">
+                      Stamped as: <strong>{officerDecision}</strong> by Off. R. Sen
+                    </div>
+                  )}
                 </div>
 
-                {/* Action Buttons */}
+                {/* PDF & Ledger Action Buttons */}
                 <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
                   <a
                     href={auditResult.pdf_download_url}
@@ -302,7 +358,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
                     className="w-full py-2.5 px-4 rounded-lg bg-[#138808] hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download Official Compliance PDF</span>
+                    <span>Download Compliance Audit Report</span>
                   </a>
 
                   <button
