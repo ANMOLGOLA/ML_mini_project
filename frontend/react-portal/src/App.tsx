@@ -5,6 +5,7 @@ import { LandingPage } from './components/LandingPage';
 import { AuditTerminal } from './components/AuditTerminal';
 import { LedgerPage } from './components/LedgerPage';
 import { StandardsPage } from './components/StandardsPage';
+import { ArchitecturePage } from './components/ArchitecturePage';
 import { Footer } from './components/Footer';
 import type { TabKey } from './types';
 
@@ -29,6 +30,8 @@ export const App: React.FC = () => {
           <LandingPage
             onLaunchTerminal={() => setActiveTab('terminal')}
             onNavigateToLedger={() => setActiveTab('ledger')}
+            onNavigateToStandards={() => setActiveTab('standards')}
+            onNavigateToArchitecture={() => setActiveTab('architecture')}
           />
         )}
 
@@ -42,6 +45,10 @@ export const App: React.FC = () => {
 
         {activeTab === 'standards' && (
           <StandardsPage />
+        )}
+
+        {activeTab === 'architecture' && (
+          <ArchitecturePage />
         )}
       </main>
 

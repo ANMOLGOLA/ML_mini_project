@@ -1,4 +1,4 @@
-export type TabKey = 'landing' | 'terminal' | 'ledger' | 'standards';
+export type TabKey = 'landing' | 'terminal' | 'ledger' | 'standards' | 'architecture';
 
 export interface SyntheticSample {
   cheque_id: string;
