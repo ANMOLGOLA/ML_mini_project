@@ -130,10 +130,10 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="text-xs font-black uppercase text-[#0A2540] tracking-wider">
+                <span className="font-serif font-bold text-sm text-[#0A2540]">
                   Cheque Clearing Terminal &bull; Batch #CTS-2026-DEL-B8492
                 </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
                   SPEED CLEARING
                 </span>
               </div>

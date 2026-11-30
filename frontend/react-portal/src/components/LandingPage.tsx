@@ -86,7 +86,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Sovereign Headline */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-white leading-snug">
               Autonomous Cheque <span className="text-[#FF9933]">Forgery Audit</span> & Clearing System
             </h1>
 
@@ -188,8 +188,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between hover:shadow-md transition duration-200"
           >
             <div>
-              <div className="text-2xl sm:text-3xl font-black font-mono text-[#0A2540]">{kpi.value}</div>
-              <div className="text-xs font-bold text-slate-700 mt-0.5">{kpi.label}</div>
+              <div className="text-2xl sm:text-3xl font-bold font-mono text-[#0A2540]">{kpi.value}</div>
+              <div className="text-xs font-semibold text-slate-700 mt-0.5">{kpi.label}</div>
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-slate-100 text-slate-600 border border-slate-200">
               {kpi.tag}
@@ -203,7 +203,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <div className="w-2.5 h-5 bg-[#FF9933] rounded" />
-            <h2 className="text-base font-black text-[#0A2540] uppercase tracking-wide">
+            <h2 className="text-base font-serif font-bold text-[#0A2540]">
               Forensic Verification Pillars
             </h2>
           </div>

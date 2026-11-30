@@ -113,15 +113,15 @@ export const Header: React.FC = () => {
           </div>
 
           <div>
-            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
-              <span className="font-devanagari text-slate-700">भारत सरकार &bull; राष्ट्रीय समाशोधन प्रणाली</span>
+            <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+              <span className="font-devanagari text-slate-800 font-bold">भारत सरकार &bull; राष्ट्रीय समाशोधन प्रणाली</span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-emerald-700 font-extrabold text-[10px]">NPCI GRID LIVE</span>
+              <span className="text-emerald-700 font-bold text-[10px]">NPCI GRID LIVE</span>
             </div>
-            <h1 className="text-lg sm:text-xl font-black text-[#0A2540] tracking-tight">
+            <h1 className="text-lg sm:text-xl font-bold font-serif text-[#0A2540]">
               National Cheque Truncation & Forensic Audit Portal
             </h1>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">
               Reserve Bank of India &bull; CTS-2010 Clearing & Settlement Operations
             </p>
           </div>
