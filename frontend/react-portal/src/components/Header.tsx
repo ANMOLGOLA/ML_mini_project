@@ -1,13 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Clock, ShieldCheck } from 'lucide-react';
+import { Clock, ShieldCheck, Globe, Lock } from 'lucide-react';
 
-interface HeaderProps {
-  fontSizeLevel?: number;
-  onFontSizeChange?: (level: number) => void;
-}
-
-export const Header: React.FC<HeaderProps> = () => {
+export const Header: React.FC = () => {
   const [sessionSeconds, setSessionSeconds] = useState<number>(892);
+  const [lang, setLang] = useState<'EN' | 'HI'>('EN');
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -24,15 +20,77 @@ export const Header: React.FC<HeaderProps> = () => {
 
   return (
     <header className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
-      {/* Top Tricolor Accent */}
-      <div className="h-1 w-full bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
+      {/* 1. National Tricolor Top Stripe */}
+      <div className="h-1.5 w-full bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
 
-      {/* Main Official Header Bar */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex flex-wrap justify-between items-center gap-4">
-        {/* Emblem & Portal Title */}
-        <div className="flex items-center space-x-3.5">
-          <div className="w-11 h-11 flex-shrink-0">
-            <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm">
+      {/* 2. Official Gov.in Apex Utility Bar */}
+      <div className="bg-[#071829] text-slate-300 text-xs px-4 md:px-8 py-1.5 flex justify-between items-center border-b border-slate-800">
+        <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-1.5 font-bold text-white">
+            <span className="text-sm">🇮🇳</span>
+            <span>भारत सरकार &bull; Government of India</span>
+          </div>
+          <span className="text-slate-600 hidden sm:inline">|</span>
+          <span className="hidden sm:inline text-slate-300 font-medium text-[11px]">
+            वित्त मंत्रालय &bull; Ministry of Finance &bull; Reserve Bank of India
+          </span>
+        </div>
+
+        <div className="flex items-center space-x-4 text-[11px]">
+          {/* Quick Gov Links */}
+          <div className="hidden lg:flex items-center space-x-3 text-slate-400">
+            <a href="https://www.india.gov.in" target="_blank" rel="noreferrer" className="hover:text-amber-400 transition">
+              India.gov.in
+            </a>
+            <span>&bull;</span>
+            <a href="https://www.digitalindia.gov.in" target="_blank" rel="noreferrer" className="hover:text-amber-400 transition">
+              Digital India
+            </a>
+            <span>&bull;</span>
+            <a href="https://www.rbi.org.in" target="_blank" rel="noreferrer" className="hover:text-amber-400 transition">
+              RBI Portal
+            </a>
+          </div>
+
+          <span className="text-slate-600 hidden lg:inline">|</span>
+
+          {/* Live Session Timer */}
+          <div className="flex items-center space-x-1 text-amber-300 font-mono font-bold">
+            <Clock className="w-3.5 h-3.5" />
+            <span>SESSION: {formatTimer(sessionSeconds)}</span>
+          </div>
+
+          <span className="text-slate-600">|</span>
+
+          {/* Bilingual Language Selector */}
+          <div className="flex items-center space-x-1 font-bold">
+            <Globe className="w-3.5 h-3.5 text-slate-400" />
+            <button
+              onClick={() => setLang('EN')}
+              className={`px-1.5 py-0.5 rounded text-[10px] ${
+                lang === 'EN' ? 'bg-[#FF9933] text-slate-950' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              English
+            </button>
+            <button
+              onClick={() => setLang('HI')}
+              className={`px-1.5 py-0.5 rounded text-[10px] ${
+                lang === 'HI' ? 'bg-[#FF9933] text-slate-950' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              हिन्दी
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Official Identity Header with Ashoka Lion Capital Emblem & Digital India Badge */}
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4">
+        <div className="flex items-center space-x-4">
+          {/* Official High-Resolution Ashoka Lion Capital Vector Emblem */}
+          <div className="w-14 h-14 flex-shrink-0">
+            <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow">
               <circle cx="50" cy="50" r="48" fill="#FFFFFF" stroke="#0A2540" strokeWidth="2.5" />
               <circle cx="50" cy="50" r="44" fill="#F8FAFC" stroke="#FF9933" strokeWidth="1.2" />
               <circle cx="50" cy="50" r="28" fill="none" stroke="#003366" strokeWidth="1.8" />
@@ -55,27 +113,37 @@ export const Header: React.FC<HeaderProps> = () => {
           </div>
 
           <div>
-            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-              <span>Government of India &bull; Reserve Bank of India</span>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+              <span className="font-devanagari text-slate-700">भारत सरकार &bull; राष्ट्रीय समाशोधन प्रणाली</span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-emerald-700 font-bold text-[10px]">NPCI GRID LIVE</span>
+              <span className="text-emerald-700 font-extrabold text-[10px]">NPCI GRID LIVE</span>
             </div>
-            <h1 className="text-base sm:text-lg font-black text-[#0A2540] tracking-tight">
+            <h1 className="text-lg sm:text-xl font-black text-[#0A2540] tracking-tight">
               National Cheque Truncation & Forensic Audit Portal
             </h1>
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              Reserve Bank of India &bull; CTS-2010 Clearing & Settlement Operations
+            </p>
           </div>
         </div>
 
-        {/* Live Session & Security Badges */}
-        <div className="flex items-center space-x-3 text-xs">
-          <div className="flex items-center space-x-1.5 text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 font-mono font-bold">
-            <Clock className="w-3.5 h-3.5 text-blue-600" />
-            <span>SESSION: {formatTimer(sessionSeconds)}</span>
+        {/* Official Trust Badges & Accreditations */}
+        <div className="flex items-center space-x-2.5">
+          <div className="hidden sm:flex flex-col items-end text-right">
+            <span className="text-[10px] font-mono text-slate-500">GRID: DEL-NORTH-01</span>
+            <span className="text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+              <Lock className="w-3 h-3 text-emerald-600" /> CERT-In Cleared
+            </span>
           </div>
 
-          <span className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl font-bold text-xs bg-emerald-50 text-emerald-800 border border-emerald-200">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>CTS-2010 SECURE</span>
+          <span className="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
+            <ShieldCheck className="w-4 h-4 mr-1.5 text-blue-600" />
+            GOV.IN VERIFIED
+          </span>
+
+          <span className="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <ShieldCheck className="w-4 h-4 mr-1.5 text-emerald-600" />
+            CTS-2010 SECURE
           </span>
         </div>
       </div>

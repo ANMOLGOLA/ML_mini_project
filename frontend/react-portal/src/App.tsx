@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Header } from './components/Header';
+import { GazetteTicker } from './components/GazetteTicker';
 import { Navigation } from './components/Navigation';
 import { LandingPage } from './components/LandingPage';
 import { AuditTerminal } from './components/AuditTerminal';
@@ -16,6 +17,9 @@ export const App: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#0F172A] font-sans antialiased selection:bg-[#FF9933]/20">
       {/* Authentic Government of India Header */}
       <Header />
+
+      {/* Official Government of India Gazette Bulletin Ticker */}
+      <GazetteTicker onNavigateToStandards={() => setActiveTab('standards')} />
 
       {/* Main Navigation Bar */}
       <Navigation activeTab={activeTab} onSelectTab={setActiveTab} />
