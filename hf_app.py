@@ -1,9 +1,21 @@
-"""Hugging Face Spaces entrypoint launching FastAPI backend directly on port 7860."""
+"""Hugging Face Spaces entrypoint launching FastAPI backend on port 7860.
+Supports both CPU Basic and ZeroGPU Space hardware.
+"""
 
 import os
 import sys
 import traceback
 from pathlib import Path
+
+# ZeroGPU requires `import spaces` before torch/ML imports and at least one @spaces.GPU function
+try:
+    import spaces
+
+    @spaces.GPU
+    def _zerogpu_health_probe() -> str:
+        return "ready"
+except ImportError:
+    spaces = None  # Running on CPU Basic or local environment
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -20,7 +32,7 @@ def main() -> None:
         build_full_dataset(num_clean=30, output_dir=str(PROJECT_ROOT / "data_synthetic"))
         print("[HF Startup] Synthetic dataset ready.", flush=True)
 
-    # 2. Import FastAPI app directly (avoid gr.mount_gradio_app lifespan conflicts)
+    # 2. Import FastAPI app directly
     print("[HF Startup] Importing FastAPI backend...", flush=True)
     import uvicorn
     from backend.api import app as fastapi_app
