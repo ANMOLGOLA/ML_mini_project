@@ -1,3 +1,15 @@
+---
+title: National Cheque Audit API
+emoji: 🏦
+colorFrom: blue
+colorTo: green
+sdk: gradio
+sdk_version: 5.23.3
+python_version: 3.11
+app_file: hf_app.py
+pinned: false
+---
+
 # Autonomous Multi-Bank Check Forgery & Payee Discrepancy Audit Engine
 
 > **Academic ML Decision-Support Prototype**  
