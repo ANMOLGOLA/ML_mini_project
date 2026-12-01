@@ -5,6 +5,9 @@ import sys
 import traceback
 from pathlib import Path
 
+# Disable Gradio 5 Node SSR proxy so FastAPI serves port 7860 directly (enables /api/* JSON routes)
+os.environ["GRADIO_SSR_MODE"] = "False"
+
 # Must import `spaces` before torch/ML modules on ZeroGPU Spaces
 try:
     import spaces
@@ -57,23 +60,28 @@ with gr.Blocks(title="National CTS-2010 Audit API") as demo:
 if __name__ == "__main__":
     try:
         port = int(os.environ.get("PORT", 7860))
-        print(f"[HF Startup] Launching Gradio + FastAPI routes on 0.0.0.0:{port}...", flush=True)
-        demo.launch(
+        print(f"[HF Startup] Launching Gradio (SSR=False) + FastAPI /api/* on 0.0.0.0:{port}...", flush=True)
+        launched_app, _, _ = demo.launch(
             server_name="0.0.0.0",
             server_port=port,
             prevent_thread_lock=True,
+            ssr_mode=False,
             show_error=True,
         )
 
         # Attach all FastAPI /api/* routes ahead of Gradio catch-all routes
-        gradio_app = demo.app
+        gradio_app = launched_app or demo.app
         api_routes = [
             r for r in fastapi_app.routes if getattr(r, "path", "").startswith("/api/")
         ]
         for route in reversed(api_routes):
             gradio_app.router.routes.insert(0, route)
 
-        print(f"[HF Startup] Mounted {len(api_routes)} FastAPI /api/* routes on Gradio server.", flush=True)
+        print(
+            f"[HF Startup] Mounted {len(api_routes)} FastAPI routes: "
+            f"{[getattr(r, 'path', '') for r in api_routes]}",
+            flush=True,
+        )
         demo.block_thread()
     except BaseException as exc:
         print(f"[HF Startup ERROR] {type(exc).__name__}: {exc}", flush=True)
