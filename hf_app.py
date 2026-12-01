@@ -82,6 +82,20 @@ if __name__ == "__main__":
             f"{[getattr(r, 'path', '') for r in api_routes]}",
             flush=True,
         )
+
+        # EasyOCR checks torch.cuda.is_available() internally (which ZeroGPU stubs as True)
+        # and passes pin_memory=True to DataLoader even with gpu=False. Force pin_memory=False
+        # so CPU inference inside FastAPI endpoints never calls CUDA pin_memory().
+        import torch
+
+        _orig_dl_init = torch.utils.data.DataLoader.__init__
+
+        def _cpu_safe_dl_init(self, *args, **kwargs):
+            kwargs["pin_memory"] = False
+            return _orig_dl_init(self, *args, **kwargs)
+
+        torch.utils.data.DataLoader.__init__ = _cpu_safe_dl_init
+
         demo.block_thread()
     except BaseException as exc:
         print(f"[HF Startup ERROR] {type(exc).__name__}: {exc}", flush=True)
