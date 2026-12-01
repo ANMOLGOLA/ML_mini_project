@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Upload,
+  Camera,
   FileText,
   Download,
   RefreshCw,
@@ -14,6 +15,7 @@ import { ChequeVisualizer } from './ChequeVisualizer';
 import { RiskGauge } from './RiskGauge';
 import { TriadMatrix } from './TriadMatrix';
 import { CropsCarousel } from './CropsCarousel';
+import { CameraScannerModal } from './CameraScannerModal';
 import type { SyntheticSample, AuditResponse } from '../types';
 
 interface AuditTerminalProps {
@@ -27,6 +29,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
   const [samples, setSamples] = useState<SyntheticSample[]>([]);
   const [selectedSampleStr, setSelectedSampleStr] = useState<string>('');
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [isCameraOpen, setIsCameraOpen] = useState<boolean>(false);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [auditResult, setAuditResult] = useState<AuditResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -86,7 +89,14 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
       setUploadedFile(file);
       setSelectedSampleStr('');
       processUploadedFile(file);
+      e.target.value = '';
     }
+  };
+
+  const handleCameraCapture = (file: File) => {
+    setUploadedFile(file);
+    setSelectedSampleStr('');
+    processUploadedFile(file);
   };
 
   const processUploadedFile = async (file: File) => {
@@ -107,7 +117,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
 
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.detail || 'Upload audit failed');
+        throw new Error(err.message || err.detail || 'Upload audit failed');
       }
 
       const data: AuditResponse = await res.json();
@@ -226,6 +236,15 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
               ))}
             </select>
 
+            <button
+              type="button"
+              onClick={() => setIsCameraOpen(true)}
+              className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#138808] hover:bg-emerald-700 text-white transition flex items-center gap-1.5 shadow-sm"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>Scan via Camera</span>
+            </button>
+
             <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0A2540] hover:bg-[#123B6B] text-white transition flex items-center gap-1.5 shadow-sm">
               <Upload className="w-3.5 h-3.5" />
               <span>{uploadedFile ? uploadedFile.name : 'Upload Leaf Image'}</span>
@@ -234,6 +253,12 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
           </div>
         </div>
       </div>
+
+      <CameraScannerModal
+        isOpen={isCameraOpen}
+        onClose={() => setIsCameraOpen(false)}
+        onCaptureComplete={handleCameraCapture}
+      />
 
       {/* Error Message */}
       {errorMsg && (

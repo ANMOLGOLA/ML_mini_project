@@ -1,0 +1,27 @@
+{
+  "cheque_id": "CHK_0020",
+  "layout_key": "layout_cts2010_b",
+  "bank_name": "HERITAGE BANK OF INDIA",
+  "payee": "Sunita Iyer",
+  "amount_numeric": 25000,
+  "amount_numeric_str": "25,000/-",
+  "amount_words": "Twenty Five Thousand Only",
+  "date": "20022026",
+  "is_tampered": true,
+  "tamper_type": "scan_noise_compression",
+  "tamper_regions": [
+    {
+      "region": "full_image",
+      "bbox": [
+        0,
+        0,
+        1200,
+        550
+      ]
+    }
+  ],
+  "dimensions": {
+    "width": 1200,
+    "height": 550
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "cheque_id": "CHK_0091",
+  "layout_key": "layout_cts2010_a",
+  "bank_name": "HERITAGE BANK OF INDIA",
+  "payee": "Rajesh Kumar Gupta",
+  "amount_numeric": 500000,
+  "amount_numeric_str": "5,00,000/-",
+  "amount_words": "Five Lakh Only",
+  "date": "03122026",
+  "is_tampered": true,
+  "tamper_type": "copy_move_patch",
+  "tamper_regions": [
+    {
+      "region": "copy_move",
+      "source_bbox": [
+        836,
+        362,
+        896,
+        402
+      ],
+      "target_bbox": [
+        716,
+        332,
+        776,
+        372
+      ]
+    }
+  ],
+  "dimensions": {
+    "width": 1200,
+    "height": 550
+  }
+}

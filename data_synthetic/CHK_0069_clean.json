@@ -1,0 +1,17 @@
+{
+  "cheque_id": "CHK_0069",
+  "layout_key": "layout_cts2010_a",
+  "bank_name": "FEDERATED TRUST BANK",
+  "payee": "Ananya Verma",
+  "amount_numeric": 5000,
+  "amount_numeric_str": "5,000/-",
+  "amount_words": "Five Thousand Only",
+  "date": "11022026",
+  "is_tampered": false,
+  "tamper_type": null,
+  "tamper_regions": [],
+  "dimensions": {
+    "width": 1200,
+    "height": 550
+  }
+}

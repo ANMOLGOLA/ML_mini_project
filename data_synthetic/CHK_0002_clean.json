@@ -1,0 +1,17 @@
+{
+  "cheque_id": "CHK_0002",
+  "layout_key": "layout_cts2010_b",
+  "bank_name": "METROPOLIS COMMERCIAL BANK",
+  "payee": "Ananya Verma",
+  "amount_numeric": 75000,
+  "amount_numeric_str": "75,000/-",
+  "amount_words": "Seventy Five Thousand Only",
+  "date": "07012026",
+  "is_tampered": false,
+  "tamper_type": null,
+  "tamper_regions": [],
+  "dimensions": {
+    "width": 1200,
+    "height": 550
+  }
+}

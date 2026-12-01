@@ -1,0 +1,33 @@
+{
+  "cheque_id": "CHK_0042",
+  "layout_key": "layout_cts2010_b",
+  "bank_name": "APEX NATIONAL BANK",
+  "payee": "Kavita Deshmukh",
+  "amount_numeric": 250000,
+  "amount_numeric_str": "2,50,000/-",
+  "amount_words": "Two Lakh Fifty Thousand Only",
+  "date": "20082026",
+  "is_tampered": true,
+  "tamper_type": "copy_move_patch",
+  "tamper_regions": [
+    {
+      "region": "copy_move",
+      "source_bbox": [
+        800,
+        351,
+        860,
+        391
+      ],
+      "target_bbox": [
+        680,
+        321,
+        740,
+        361
+      ]
+    }
+  ],
+  "dimensions": {
+    "width": 1200,
+    "height": 550
+  }
+}
