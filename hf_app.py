@@ -1,51 +1,80 @@
-"""Hugging Face Spaces entrypoint launching FastAPI backend on port 7860.
-Supports both CPU Basic and ZeroGPU Space hardware.
-"""
+"""Hugging Face Spaces entrypoint (ZeroGPU + Gradio 5 SDK hosting FastAPI /api/* routes)."""
 
 import os
 import sys
 import traceback
 from pathlib import Path
 
-# ZeroGPU requires `import spaces` before torch/ML imports and at least one @spaces.GPU function
+# Must import `spaces` before torch/ML modules on ZeroGPU Spaces
 try:
     import spaces
-
-    @spaces.GPU
-    def _zerogpu_health_probe() -> str:
-        return "ready"
 except ImportError:
-    spaces = None  # Running on CPU Basic or local environment
+    spaces = None
+
+import gradio as gr
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
-def main() -> None:
-    # 1. Ensure synthetic CTS-2010 sample images exist in container environment
-    sample_check = PROJECT_ROOT / "data_synthetic" / "CHK_0001_clean.png"
-    if not sample_check.exists():
-        print("[HF Startup] Generating synthetic CTS-2010 sample dataset...", flush=True)
-        from backend.data_generator import build_full_dataset
+def _gpu_decorator(fn):
+    return spaces.GPU(fn) if spaces is not None else fn
 
-        build_full_dataset(num_clean=30, output_dir=str(PROJECT_ROOT / "data_synthetic"))
-        print("[HF Startup] Synthetic dataset ready.", flush=True)
 
-    # 2. Import FastAPI app directly
-    print("[HF Startup] Importing FastAPI backend...", flush=True)
-    import uvicorn
-    from backend.api import app as fastapi_app
+@_gpu_decorator
+def check_engine_status() -> str:
+    """ZeroGPU-bound health check handler registered with Gradio."""
+    return "National CTS-2010 Cheque Audit Engine API is ONLINE and ready."
 
-    # 3. Start Uvicorn on Hugging Face Spaces port (7860)
-    port = int(os.environ.get("PORT", 7860))
-    print(f"[HF Startup] Launching Uvicorn on 0.0.0.0:{port}...", flush=True)
-    uvicorn.run(fastapi_app, host="0.0.0.0", port=port, log_level="info")
+
+# Ensure synthetic CTS-2010 sample images exist in container environment
+sample_check = PROJECT_ROOT / "data_synthetic" / "CHK_0001_clean.png"
+if not sample_check.exists():
+    print("[HF Startup] Generating synthetic CTS-2010 sample dataset...", flush=True)
+    from backend.data_generator import build_full_dataset
+
+    build_full_dataset(num_clean=30, output_dir=str(PROJECT_ROOT / "data_synthetic"))
+    print("[HF Startup] Synthetic dataset ready.", flush=True)
+
+print("[HF Startup] Importing FastAPI backend...", flush=True)
+from backend.api import app as fastapi_app
+
+with gr.Blocks(title="National CTS-2010 Audit API") as demo:
+    gr.Markdown(
+        "# National Cheque Truncation & Forensic Audit Engine API\n"
+        "Backend API powering the Vercel CTS-2010 Portal.\n\n"
+        "- `GET /api/samples`\n"
+        "- `POST /api/audit`\n"
+        "- `GET /api/ledger`\n"
+        "- `GET /api/download-report/{filename}`"
+    )
+    status_out = gr.Textbox(label="Engine Status", value="Ready")
+    check_btn = gr.Button("Check Engine Health")
+    check_btn.click(fn=check_engine_status, inputs=[], outputs=[status_out])
 
 
 if __name__ == "__main__":
     try:
-        main()
+        port = int(os.environ.get("PORT", 7860))
+        print(f"[HF Startup] Launching Gradio + FastAPI routes on 0.0.0.0:{port}...", flush=True)
+        demo.launch(
+            server_name="0.0.0.0",
+            server_port=port,
+            prevent_thread_lock=True,
+            show_error=True,
+        )
+
+        # Attach all FastAPI /api/* routes ahead of Gradio catch-all routes
+        gradio_app = demo.app
+        api_routes = [
+            r for r in fastapi_app.routes if getattr(r, "path", "").startswith("/api/")
+        ]
+        for route in reversed(api_routes):
+            gradio_app.router.routes.insert(0, route)
+
+        print(f"[HF Startup] Mounted {len(api_routes)} FastAPI /api/* routes on Gradio server.", flush=True)
+        demo.block_thread()
     except BaseException as exc:
         print(f"[HF Startup ERROR] {type(exc).__name__}: {exc}", flush=True)
         traceback.print_exc()
