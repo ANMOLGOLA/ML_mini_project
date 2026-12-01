@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Database, Search, RefreshCw, FileText, CheckCircle2, AlertTriangle, AlertOctagon, HelpCircle } from 'lucide-react';
+import { API_BASE_URL } from '../config';
 import type { LedgerItem } from '../types';
 
 interface LedgerPageProps {
@@ -15,10 +16,10 @@ export const LedgerPage: React.FC<LedgerPageProps> = () => {
   const fetchLedger = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/ledger');
+      const res = await fetch(`${API_BASE_URL}/api/ledger`);
       if (res.ok) {
         const data = await res.json();
-        setLedger(data.ledger || []);
+        setLedger(data.records || data.ledger || []);
       }
     } catch (err) {
       console.error('Failed to load ledger:', err);
@@ -211,7 +212,7 @@ export const LedgerPage: React.FC<LedgerPageProps> = () => {
                     <td className="px-4 py-3 text-center">
                       {row.report_path ? (
                         <a
-                          href={`/api/download-report/${encodeURIComponent(row.report_path.split('\\').pop()?.split('/').pop() || '')}`}
+                          href={`${API_BASE_URL}/api/download-report/${encodeURIComponent(row.report_path.split('\\').pop()?.split('/').pop() || '')}`}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-gov-blue hover:text-gov-navy border border-gov-blue/30 hover:border-gov-blue rounded bg-blue-50/50"

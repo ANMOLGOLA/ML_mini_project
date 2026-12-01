@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Database, FileText, CheckCircle2, AlertTriangle, AlertOctagon, RefreshCw } from 'lucide-react';
+import { API_BASE_URL } from '../config';
 import type { LedgerItem } from '../types';
 
 interface LiveLedgerFeedProps {
@@ -13,10 +14,10 @@ export const LiveLedgerFeed: React.FC<LiveLedgerFeedProps> = ({ onViewAllLedger 
   const fetchRecords = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/ledger');
+      const res = await fetch(`${API_BASE_URL}/api/ledger`);
       if (res.ok) {
         const data = await res.json();
-        setRecords((data.ledger || []).slice(0, 6)); // top 6 recent
+        setRecords((data.records || data.ledger || []).slice(0, 6)); // top 6 recent
       }
     } catch (err) {
       console.error('Failed to load ledger feed:', err);
@@ -121,7 +122,7 @@ export const LiveLedgerFeed: React.FC<LiveLedgerFeedProps> = ({ onViewAllLedger 
                   <td className="py-2.5 text-center">
                     {r.report_path ? (
                       <a
-                        href={`/api/download-report/${encodeURIComponent(r.report_path.split('\\').pop()?.split('/').pop() || '')}`}
+                        href={`${API_BASE_URL}/api/download-report/${encodeURIComponent(r.report_path.split('\\').pop()?.split('/').pop() || '')}`}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold text-blue-700 hover:text-blue-900 border border-blue-200 rounded bg-blue-50/50"

@@ -16,6 +16,7 @@ import { RiskGauge } from './RiskGauge';
 import { TriadMatrix } from './TriadMatrix';
 import { CropsCarousel } from './CropsCarousel';
 import { CameraScannerModal } from './CameraScannerModal';
+import { API_BASE_URL } from '../config';
 import type { SyntheticSample, AuditResponse } from '../types';
 
 interface AuditTerminalProps {
@@ -23,7 +24,7 @@ interface AuditTerminalProps {
   onNavigateToLedger?: () => void;
 }
 
-export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', onNavigateToLedger = () => {} }) => {
+export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_BASE_URL, onNavigateToLedger = () => {} }) => {
   const [layoutKey, setLayoutKey] = useState<string>('layout_cts2010_a');
   const [selectedBank, setSelectedBank] = useState<string>('State Bank of India');
   const [samples, setSamples] = useState<SyntheticSample[]>([]);
@@ -377,7 +378,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = '', o
                 {/* PDF & Ledger Action Buttons */}
                 <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
                   <a
-                    href={auditResult.pdf_download_url}
+                    href={`${apiBaseUrl}${auditResult.pdf_download_url}`}
                     target="_blank"
                     rel="noreferrer"
                     className="w-full py-2.5 px-4 rounded-lg bg-[#138808] hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition"
