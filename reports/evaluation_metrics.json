@@ -24,8 +24,8 @@
     }
   },
   "latency_seconds": {
-    "median_per_sample": 4.15,
-    "p95_per_sample": 26.33,
+    "median_per_sample": 2.04,
+    "p95_per_sample": 10.13,
     "target_bound_s": 10.0
   },
   "failure_case_analysis": [

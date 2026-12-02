@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Upload,
   Camera,
@@ -36,12 +36,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [officerDecision, setOfficerDecision] = useState<'PENDING' | 'APPROVED' | 'HOLD' | 'REJECTED'>('PENDING');
 
-  useEffect(() => {
-    fetchSamples();
-    executeScenario('CHK_0001', 'clean', 'layout_cts2010_a');
-  }, []);
-
-  const fetchSamples = async () => {
+  const fetchSamples = useCallback(async () => {
     try {
       const res = await fetch(`${apiBaseUrl}/api/samples`);
       if (res.ok) {
@@ -51,9 +46,9 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     } catch (err) {
       console.error('Failed to fetch samples:', err);
     }
-  };
+  }, [apiBaseUrl]);
 
-  const executeScenario = async (sampleId: string, variant: string, layout: string) => {
+  const executeScenario = useCallback(async (sampleId: string, variant: string, layout: string) => {
     setIsProcessing(true);
     setErrorMsg(null);
     setOfficerDecision('PENDING');
@@ -82,7 +77,21 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     } finally {
       setIsProcessing(false);
     }
-  };
+  }, [apiBaseUrl]);
+
+  useEffect(() => {
+    let active = true;
+    const init = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      void fetchSamples();
+      void executeScenario('CHK_0001', 'clean', 'layout_cts2010_a');
+    };
+    void init();
+    return () => {
+      active = false;
+    };
+  }, [fetchSamples, executeScenario]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {

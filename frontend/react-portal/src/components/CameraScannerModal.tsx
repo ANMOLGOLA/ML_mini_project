@@ -109,14 +109,17 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
   );
 
   useEffect(() => {
+    let active = true;
     if (isOpen) {
-      setCapturedPreviewUrl(null);
-      setCapturedFile(null);
-      startCamera(undefined, facingMode);
-    } else {
-      stopCamera();
+      void Promise.resolve().then(() => {
+        if (!active) return;
+        setCapturedPreviewUrl(null);
+        setCapturedFile(null);
+        void startCamera(undefined, facingMode);
+      });
     }
     return () => {
+      active = false;
       stopCamera();
     };
   }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps

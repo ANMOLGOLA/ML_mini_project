@@ -49,6 +49,9 @@ ENV/
 # Generated binary dataset images (keep git repository lean)
 data_synthetic/*.png
 
+# Generated runtime audit PDF reports
+reports/audit_report_*.pdf
+
 # IDE
 .vscode/
 .idea/

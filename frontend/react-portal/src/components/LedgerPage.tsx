@@ -29,7 +29,24 @@ export const LedgerPage: React.FC<LedgerPageProps> = () => {
   };
 
   useEffect(() => {
-    fetchLedger();
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/ledger`);
+        if (res.ok && active) {
+          const data = await res.json();
+          setLedger(data.records || data.ledger || []);
+        }
+      } catch (err) {
+        console.error('Failed to load ledger:', err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filtered = ledger.filter((item) => {

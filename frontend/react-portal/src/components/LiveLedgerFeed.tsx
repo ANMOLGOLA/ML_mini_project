@@ -27,7 +27,24 @@ export const LiveLedgerFeed: React.FC<LiveLedgerFeedProps> = ({ onViewAllLedger 
   };
 
   useEffect(() => {
-    fetchRecords();
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/ledger`);
+        if (res.ok && active) {
+          const data = await res.json();
+          setRecords((data.records || data.ledger || []).slice(0, 6)); // top 6 recent
+        }
+      } catch (err) {
+        console.error('Failed to load ledger feed:', err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
