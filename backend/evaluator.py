@@ -12,24 +12,21 @@ Measures real, empirical per-module performance on the held-out test split:
 import json
 import time
 from pathlib import Path
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List
 import cv2
 import numpy as np
 import matplotlib.pyplot as plt
-from PIL import Image
 from sklearn.metrics import (
     precision_recall_fscore_support,
     roc_auc_score,
-    roc_curve,
     confusion_matrix,
 )
 
-from src.preprocessing import preprocess_image
-from src.field_ocr import extract_fields
-from src.amount_validation import validate_amounts
-from src.signature_similarity import compare_signature
-from src.image_forensics import detect_image_anomalies
-from src.risk_engine import build_risk_summary
+from backend.preprocessing import preprocess_image
+from backend.field_ocr import extract_fields
+from backend.amount_validation import validate_amounts
+from backend.signature_similarity import compare_signature
+from backend.image_forensics import detect_image_anomalies
 
 
 class ModelEvaluator:

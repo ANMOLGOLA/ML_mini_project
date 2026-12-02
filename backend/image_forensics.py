@@ -13,7 +13,6 @@ Implements:
 
 import io
 from collections import defaultdict
-from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple, Union
 import cv2
 import numpy as np

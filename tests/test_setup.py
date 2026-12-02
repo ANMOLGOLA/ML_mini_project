@@ -1,9 +1,7 @@
 """Tests for Phase 1 project scaffolding, layout configurations, and risk weights."""
 
-import os
 from pathlib import Path
 import yaml
-import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -12,7 +10,7 @@ def test_directory_structure_exists():
     """Verify that all core project directories exist."""
     required_dirs = [
         "config",
-        "src",
+        "backend",
         "data_synthetic",
         "models",
         "tests",

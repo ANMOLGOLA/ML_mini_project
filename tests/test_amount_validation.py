@@ -5,7 +5,7 @@ deliberate fraud mismatch detection, low confidence abstention, and contract int
 """
 
 import pytest
-from src.amount_validation import (
+from backend.amount_validation import (
     normalize_numeric_amount,
     parse_indian_words_to_number,
     validate_amounts,

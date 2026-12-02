@@ -7,7 +7,7 @@ and applies Contrast Limited Adaptive Histogram Equalization (CLAHE).
 """
 
 from pathlib import Path
-from typing import Union, Tuple, Dict, Any, Optional
+from typing import Union, Tuple, Dict, Any
 import cv2
 import numpy as np
 from PIL import Image

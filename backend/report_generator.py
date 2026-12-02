@@ -13,7 +13,6 @@ Generates an institutional, explainable audit report detailing:
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, Any, Optional
-import os
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter

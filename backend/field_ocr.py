@@ -7,7 +7,7 @@ EasyOCR with confidence scoring and raw text extraction.
 """
 
 from pathlib import Path
-from typing import Dict, Any, Optional, Tuple, List
+from typing import Dict, Any, Tuple, List
 import cv2
 import numpy as np
 import yaml

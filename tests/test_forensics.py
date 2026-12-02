@@ -5,7 +5,7 @@ import pytest
 import cv2
 from PIL import Image
 
-from src.image_forensics import (
+from backend.image_forensics import (
     compute_error_level_analysis,
     compute_noise_inconsistency,
     detect_copy_move_forgery,
@@ -13,7 +13,7 @@ from src.image_forensics import (
     generate_heatmap_overlay,
     detect_image_anomalies,
 )
-from src.data_generator import SyntheticChequeGenerator, ChequeTamperGenerator
+from backend.data_generator import SyntheticChequeGenerator, ChequeTamperGenerator
 
 
 @pytest.fixture

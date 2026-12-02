@@ -5,7 +5,7 @@ import pytest
 import cv2
 import torch
 
-from src.signature_similarity import (
+from backend.signature_similarity import (
     preprocess_signature_crop,
     compute_ssim_similarity,
     compute_orb_feature_similarity,

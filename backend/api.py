@@ -3,16 +3,14 @@ Serves REST API endpoints for cheque processing, forensic analysis, and historic
 """
 
 import base64
-import io
 import json
-import os
 import sys
+from functools import lru_cache
 from pathlib import Path
-from typing import Optional, List, Dict, Any
+from typing import Optional
 
 import cv2
 import numpy as np
-from PIL import Image
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -46,8 +44,6 @@ app.add_middleware(
 )
 
 PORTAL_DIR = PROJECT_ROOT / "frontend" / "react-portal" / "dist"
-if not PORTAL_DIR.exists():
-    PORTAL_DIR = PROJECT_ROOT / "frontend" / "portal"
 PORTAL_DIR.mkdir(parents=True, exist_ok=True)
 
 # Mount static assets from the React build if present
@@ -75,26 +71,31 @@ async def serve_portal():
     return HTMLResponse(content=index_file.read_text(encoding="utf-8"))
 
 
-@app.get("/api/samples")
-async def get_synthetic_samples():
-    """Returns the list of 300 pre-generated CTS-2010 synthetic samples with metadata."""
+@lru_cache(maxsize=1)
+def _load_sample_summaries(manifest_mtime: float) -> tuple:
+    """Caches parsed synthetic dataset manifest summaries keyed by file mtime."""
     manifest_path = PROJECT_ROOT / "data_synthetic" / "dataset_manifest.json"
-    if not manifest_path.exists():
-        return {"samples": []}
     with open(manifest_path, "r", encoding="utf-8") as f:
         data = json.load(f)
-    samples = data.get("samples", [])
-    # Return minimal summary list for UI selector
-    summary = []
-    for s in samples:
-        summary.append({
+    return tuple(
+        {
             "cheque_id": s["cheque_id"],
             "variant": s["variant"],
             "layout": s.get("layout", "layout_cts2010_a"),
             "split": s.get("split", "test"),
             "is_tampered": s.get("is_tampered", False),
-        })
-    return {"samples": summary}
+        }
+        for s in data.get("samples", [])
+    )
+
+
+@app.get("/api/samples")
+async def get_synthetic_samples():
+    """Returns pre-generated CTS-2010 synthetic samples with metadata."""
+    manifest_path = PROJECT_ROOT / "data_synthetic" / "dataset_manifest.json"
+    if not manifest_path.exists():
+        return {"samples": []}
+    return {"samples": list(_load_sample_summaries(manifest_path.stat().st_mtime))}
 
 
 @app.get("/api/sample-image/{cheque_id}/{variant}")
@@ -261,14 +262,15 @@ async def process_cheque_audit(
 @app.get("/api/download-report/{filename}")
 async def download_report(filename: str):
     """Serves the generated compliance PDF report."""
+    safe_name = Path(filename).name
     reports_dir = PROJECT_ROOT / "reports"
-    pdf_path = reports_dir / filename
-    if not pdf_path.exists():
+    pdf_path = reports_dir / safe_name
+    if not pdf_path.exists() or pdf_path.suffix.lower() != ".pdf":
         raise HTTPException(status_code=404, detail="Requested PDF report does not exist.")
     return FileResponse(
         str(pdf_path),
         media_type="application/pdf",
-        filename=filename,
+        filename=safe_name,
     )
 
 

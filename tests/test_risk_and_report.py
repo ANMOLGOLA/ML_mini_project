@@ -4,8 +4,8 @@ from pathlib import Path
 import os
 import pytest
 
-from src.risk_engine import build_risk_summary, log_audit_record, fetch_audit_records, init_audit_db
-from src.report_generator import generate_report
+from backend.risk_engine import build_risk_summary, log_audit_record, fetch_audit_records, init_audit_db
+from backend.report_generator import generate_report
 
 
 @pytest.fixture

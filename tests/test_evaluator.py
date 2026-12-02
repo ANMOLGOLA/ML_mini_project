@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 import pytest
 
-from src.evaluator import ModelEvaluator
+from backend.evaluator import ModelEvaluator
 
 
 def test_evaluator_execution_and_metrics_schema():

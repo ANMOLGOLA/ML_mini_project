@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from src.preprocessing import validate_image, deskew_image, preprocess_image
-from src.field_ocr import crop_region, extract_fields
-from src.data_generator import SyntheticChequeGenerator
+from backend.preprocessing import validate_image, deskew_image, preprocess_image
+from backend.field_ocr import crop_region, extract_fields
+from backend.data_generator import SyntheticChequeGenerator
 
 
 @pytest.fixture

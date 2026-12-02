@@ -21,22 +21,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-try:
-    from backend.preprocessing import preprocess_image
-    from backend.field_ocr import extract_fields
-    from backend.amount_validation import validate_amounts
-    from backend.signature_similarity import compare_signature
-    from backend.image_forensics import detect_image_anomalies
-    from backend.risk_engine import build_risk_summary, log_audit_record, fetch_audit_records
-    from backend.report_generator import generate_report
-except ImportError:
-    from src.preprocessing import preprocess_image
-    from src.field_ocr import extract_fields
-    from src.amount_validation import validate_amounts
-    from src.signature_similarity import compare_signature
-    from src.image_forensics import detect_image_anomalies
-    from src.risk_engine import build_risk_summary, log_audit_record, fetch_audit_records
-    from src.report_generator import generate_report
+from backend.preprocessing import preprocess_image
+from backend.field_ocr import extract_fields
+from backend.amount_validation import validate_amounts
+from backend.signature_similarity import compare_signature
+from backend.image_forensics import detect_image_anomalies
+from backend.risk_engine import build_risk_summary, log_audit_record, fetch_audit_records
+from backend.report_generator import generate_report
 
 # Streamlit Page Setup - Light Themed Official Government Portal
 st.set_page_config(

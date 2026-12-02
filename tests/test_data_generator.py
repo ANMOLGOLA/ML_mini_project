@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from src.data_generator import (
+from backend.data_generator import (
     number_to_indian_words,
     format_indian_currency,
     SyntheticChequeGenerator,

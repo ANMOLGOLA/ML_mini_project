@@ -11,7 +11,7 @@ and penalized rather than cleared silently. Stores metadata-only audit history i
 import sqlite3
 from pathlib import Path
 from datetime import datetime
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional
 import yaml
 
 DB_PATH = Path("reports/audit_history.db")

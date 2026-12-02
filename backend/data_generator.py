@@ -6,7 +6,6 @@ copy-move patches, localized blur/erasure, scanner noise, and compression artifa
 Strictly complies with data ethics by using only fictional names, amounts, and accounts.
 """
 
-import os
 import json
 import random
 import math
