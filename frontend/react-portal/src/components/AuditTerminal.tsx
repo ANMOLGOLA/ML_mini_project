@@ -31,6 +31,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
   const [selectedSampleStr, setSelectedSampleStr] = useState<string>('');
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [refSignatureFile, setRefSignatureFile] = useState<File | null>(null);
+  const [refSignaturePreview, setRefSignaturePreview] = useState<string | null>(null);
   const [isCameraOpen, setIsCameraOpen] = useState<boolean>(false);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [auditResult, setAuditResult] = useState<AuditResponse | null>(null);
@@ -153,14 +154,31 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     }
   };
 
+  useEffect(() => {
+    return () => {
+      if (refSignaturePreview) {
+        URL.revokeObjectURL(refSignaturePreview);
+      }
+    };
+  }, [refSignaturePreview]);
+
   const handleRefSignatureUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const sigFile = e.target.files[0];
       setRefSignatureFile(sigFile);
+      setRefSignaturePreview(URL.createObjectURL(sigFile));
       if (uploadedFile) {
         void processUploadedFile(uploadedFile, sigFile);
       }
       e.target.value = '';
+    }
+  };
+
+  const handleClearRefSignature = () => {
+    setRefSignatureFile(null);
+    setRefSignaturePreview(null);
+    if (uploadedFile) {
+      void processUploadedFile(uploadedFile, null);
     }
   };
 
@@ -239,93 +257,147 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
           </div>
         </div>
 
-        {/* Quick Testing Bar */}
+        {/* Row 2: Quick Synthetic Presets & Dropdown */}
         <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-slate-500 uppercase mr-1">Presentment Presets:</span>
+            <span className="text-xs font-bold text-slate-500 uppercase mr-1">Presets:</span>
             <button
-              onClick={() => executeScenario('CHK_0001', 'clean', layoutKey)}
-              className="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition flex items-center gap-1.5"
+              onClick={() => {
+                setUploadedFile(null);
+                void executeScenario('CHK_0001', 'clean', layoutKey);
+              }}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition flex items-center gap-1.5"
             >
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
               Clean Presentment
             </button>
             <button
-              onClick={() => executeScenario('CHK_0001', 'copy_move_patch', layoutKey)}
-              className="px-3 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
+              onClick={() => {
+                setUploadedFile(null);
+                void executeScenario('CHK_0001', 'copy_move_patch', layoutKey);
+              }}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
             >
               <span className="w-2 h-2 rounded-full bg-red-500" />
               Copy-Move Alteration
             </button>
             <button
-              onClick={() => executeScenario('CHK_0001', 'blur_erasure', layoutKey)}
-              className="px-3 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5"
+              onClick={() => {
+                setUploadedFile(null);
+                void executeScenario('CHK_0001', 'blur_erasure', layoutKey);
+              }}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5"
             >
               <span className="w-2 h-2 rounded-full bg-amber-500" />
               Solvent Erasure
             </button>
             <button
-              onClick={() => executeScenario('CHK_0004', 'amount_alteration', layoutKey)}
-              className="px-3 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
+              onClick={() => {
+                setUploadedFile(null);
+                void executeScenario('CHK_0004', 'amount_alteration', layoutKey);
+              }}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
             >
               <span className="w-2 h-2 rounded-full bg-red-500" />
               Amount Forgery
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={selectedSampleStr}
-              onChange={(e) => {
-                const val = e.target.value;
-                setSelectedSampleStr(val);
-                if (val) {
-                  const [sId, sVariant] = val.split('::');
-                  if (sId && sVariant) {
-                    void executeScenario(sId, sVariant, layoutKey);
-                  }
+          <select
+            value={selectedSampleStr}
+            onChange={(e) => {
+              const val = e.target.value;
+              setSelectedSampleStr(val);
+              if (val) {
+                setUploadedFile(null);
+                const [sId, sVariant] = val.split('::');
+                if (sId && sVariant) {
+                  void executeScenario(sId, sVariant, layoutKey);
                 }
-              }}
-              className="bg-slate-50 text-xs font-semibold text-slate-800 px-3 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0A2540]"
-            >
-              <option value="">Select Synthetic Sample...</option>
-              {samples.slice(0, 60).map((s) => (
-                <option key={`${s.cheque_id}::${s.variant}`} value={`${s.cheque_id}::${s.variant}`}>
-                  {s.cheque_id} &bull; {s.variant} {s.is_tampered ? '⚠️' : '✓'}
-                </option>
-              ))}
-            </select>
+              }
+            }}
+            className="bg-slate-50 text-xs font-semibold text-slate-800 px-3 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0A2540]"
+          >
+            <option value="">Select Synthetic Sample...</option>
+            {samples.slice(0, 60).map((s) => (
+              <option key={`${s.cheque_id}::${s.variant}`} value={`${s.cheque_id}::${s.variant}`}>
+                {s.cheque_id} &bull; {s.variant} {s.is_tampered ? '⚠️' : '✓'}
+              </option>
+            ))}
+          </select>
+        </div>
 
-            <button
-              type="button"
-              onClick={() => setIsCameraOpen(true)}
-              className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#138808] hover:bg-emerald-700 text-white transition flex items-center gap-1.5 shadow-sm"
-            >
-              <Camera className="w-3.5 h-3.5" />
-              <span>Scan via Camera</span>
-            </button>
-
-            <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0A2540] hover:bg-[#123B6B] text-white transition flex items-center gap-1.5 shadow-sm">
-              <Upload className="w-3.5 h-3.5" />
-              <span>{uploadedFile ? uploadedFile.name : 'Upload Leaf Image'}</span>
-              <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
-            </label>
-
-            <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition flex items-center gap-1.5">
-              <Upload className="w-3.5 h-3.5" />
-              <span>{refSignatureFile ? `Ref Sig: ${refSignatureFile.name}` : 'Ref. Signature (Optional)'}</span>
-              <input type="file" accept="image/*" onChange={handleRefSignatureUpload} className="hidden" />
-            </label>
-            {refSignatureFile && (
+        {/* Row 3: Two-Slot Presentment Capture + Reference Signature Specimen Bar */}
+        <div className="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3">
+          {/* Slot 1: Cheque Leaf Input */}
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-xl border border-slate-200 px-3.5 py-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-[11px] font-bold uppercase text-slate-600">Cheque Leaf</span>
+              {uploadedFile && (
+                <span className="text-[11px] font-mono font-bold text-[#0A2540] bg-white px-2 py-0.5 rounded border border-slate-200 truncate max-w-[150px]">
+                  {uploadedFile.name}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setRefSignatureFile(null)}
-                className="px-2 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
-                title="Clear reference signature"
+                onClick={() => setIsCameraOpen(true)}
+                className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#138808] hover:bg-emerald-700 text-white transition flex items-center gap-1.5 shadow-sm"
               >
-                ✕
+                <Camera className="w-3.5 h-3.5" />
+                <span>Live Camera</span>
               </button>
-            )}
+
+              <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0A2540] hover:bg-[#123B6B] text-white transition flex items-center gap-1.5 shadow-sm">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload Leaf</span>
+                <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+              </label>
+            </div>
+          </div>
+
+          {/* Slot 2: Reference Signature Specimen */}
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-xl border border-slate-200 px-3.5 py-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-[11px] font-bold uppercase text-slate-600">Ref. Specimen</span>
+              {refSignaturePreview ? (
+                <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5">
+                  <img
+                    src={refSignaturePreview}
+                    alt="Reference Signature"
+                    className="h-6 w-14 object-contain bg-white rounded border border-slate-200"
+                  />
+                  <span className="text-[10px] font-bold text-emerald-800">Uploaded</span>
+                </div>
+              ) : !uploadedFile ? (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
+                  Vault Auto-Matched
+                </span>
+              ) : (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                  None Attached
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-[#0A2540] border border-slate-300 transition flex items-center gap-1.5">
+                <Upload className="w-3.5 h-3.5" />
+                <span>{refSignatureFile ? 'Replace Specimen' : 'Upload Specimen'}</span>
+                <input type="file" accept="image/*" onChange={handleRefSignatureUpload} className="hidden" />
+              </label>
+              {refSignatureFile && (
+                <button
+                  type="button"
+                  onClick={handleClearRefSignature}
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+                  title="Clear reference signature"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

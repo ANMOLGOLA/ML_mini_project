@@ -28,10 +28,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onNavigateToArchitecture,
 }) => {
   const kpis = [
-    { value: '1.4B+', label: 'Annual Volume' },
-    { value: '< 3.8s', label: 'Inference Speed' },
-    { value: '99.2%', label: 'Sensitivity' },
-    { value: '100%', label: 'Zero-PII' },
+    { value: '3.08 s', label: 'Median Latency' },
+    { value: '0.984', label: 'Siamese Val AUC' },
+    { value: '83 / 83', label: 'Tests Passed' },
+    { value: '100%', label: 'Zero-PII Synthetic' },
   ];
 
   // Purely visual, zero explanatory sentences
@@ -40,7 +40,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       id: 'terminal',
       title: 'Live Cheque Audit Terminal',
       icon: <ScanLine className="w-6 h-6 text-blue-600" />,
-      badges: ['300 Samples', 'Custom Upload', 'Heatmap Overlay'],
+      badges: ['Live Camera Scan', 'Ref. Signature Upload', 'ELA Heatmap'],
       buttonText: 'Open Terminal',
       action: onLaunchTerminal,
       color: 'border-blue-200 bg-blue-50/50 hover:border-blue-400',
@@ -50,7 +50,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       id: 'ledger',
       title: 'Clearing Analytics & Ledger',
       icon: <FileText className="w-6 h-6 text-emerald-600" />,
-      badges: ['SQLite Database', 'Status Filters', 'PDF Downloads'],
+      badges: ['SQLite Persisted', 'Officer Stamps', 'PDF Downloads'],
       buttonText: 'Open Ledger',
       action: onNavigateToLedger,
       color: 'border-emerald-200 bg-emerald-50/50 hover:border-emerald-400',
@@ -70,7 +70,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       id: 'architecture',
       title: 'AI Engine Architecture',
       icon: <Cpu className="w-6 h-6 text-purple-600" />,
-      badges: ['PyTorch Siamese CNN', 'EasyOCR Slicing', 'ELA Forensics'],
+      badges: ['Trained Siamese CNN', 'EasyOCR Slicing', 'Vercel + HF Cloud'],
       buttonText: 'View Architecture',
       action: onNavigateToArchitecture || onLaunchTerminal,
       color: 'border-purple-200 bg-purple-50/50 hover:border-purple-400',
@@ -80,7 +80,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       id: 'reports',
       title: 'Compliance PDF Reports',
       icon: <Layers className="w-6 h-6 text-indigo-600" />,
-      badges: ['256-Bit SHA-2', 'Court-Ready', 'Printable PDF'],
+      badges: ['ReportLab PDF', 'Officer Decision Trail', 'Decision-Support'],
       buttonText: 'Generate Reports',
       action: onLaunchTerminal,
       color: 'border-indigo-200 bg-indigo-50/50 hover:border-indigo-400',
@@ -92,25 +92,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     {
       title: 'Layout Slicing',
       icon: <Search className="w-5 h-5 text-blue-600" />,
-      tag: 'SBI &bull; PNB &bull; HDFC &bull; ICICI',
+      tag: 'CTS-2010 Template A & B',
       color: 'border-blue-200 bg-blue-50/60',
     },
     {
       title: 'Currency Parser',
       icon: <DollarSign className="w-5 h-5 text-emerald-600" />,
-      tag: 'Words vs. Figures',
+      tag: 'Crores / Lakhs / Paise',
       color: 'border-emerald-200 bg-emerald-50/60',
     },
     {
       title: 'Siamese CNN',
       icon: <PenTool className="w-5 h-5 text-purple-600" />,
-      tag: '128-d Signature Match',
+      tag: 'Trained 0.984 Val AUC',
       color: 'border-purple-200 bg-purple-50/60',
     },
     {
       title: 'Spectral Forensics',
       icon: <Flame className="w-5 h-5 text-amber-600" />,
-      tag: 'ELA Anomaly Heatmap',
+      tag: 'ELA Q=90 + Copy-Move',
       color: 'border-amber-200 bg-amber-50/60',
     },
   ];
@@ -187,11 +187,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               <div className="grid grid-cols-2 gap-2 text-center">
                 <div className="bg-white/10 rounded-lg p-2 border border-white/10">
-                  <div className="text-[10px] text-slate-400 font-semibold">Siamese</div>
-                  <div className="text-sm font-bold text-sky-300 font-mono">92.4%</div>
+                  <div className="text-[10px] text-slate-400 font-semibold">Siamese AUC</div>
+                  <div className="text-sm font-bold text-sky-300 font-mono">98.4%</div>
                 </div>
                 <div className="bg-white/10 rounded-lg p-2 border border-white/10">
-                  <div className="text-[10px] text-slate-400 font-semibold">Spectrum</div>
+                  <div className="text-[10px] text-slate-400 font-semibold">Forensics</div>
                   <div className="text-sm font-bold text-emerald-400 font-mono">Clean</div>
                 </div>
               </div>
