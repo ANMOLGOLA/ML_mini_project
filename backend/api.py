@@ -15,6 +15,7 @@ from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 # Universal import resolution
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -22,11 +23,17 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from backend.preprocessing import preprocess_image
-from backend.field_ocr import extract_fields
+from backend.field_ocr import extract_fields, load_layout_config, crop_region
 from backend.amount_validation import validate_amounts
 from backend.signature_similarity import compare_signature
 from backend.image_forensics import detect_image_anomalies
-from backend.risk_engine import build_risk_summary, log_audit_record, fetch_audit_records
+from backend.risk_engine import (
+    build_risk_summary,
+    log_audit_record,
+    fetch_audit_records,
+    update_audit_report_path,
+    update_officer_decision,
+)
 from backend.report_generator import generate_report
 
 app = FastAPI(
@@ -119,11 +126,31 @@ async def get_sample_image(cheque_id: str, variant: str):
     }
 
 
+def _extract_reference_signature_from_clean_sample(sample_id: str, layout_key: str) -> Optional[np.ndarray]:
+    """Loads the genuine clean specimen signature ROI from the bank vault sample."""
+    clean_path = PROJECT_ROOT / "data_synthetic" / f"{sample_id}_clean.png"
+    if not clean_path.exists():
+        return None
+    clean_bgr = cv2.imread(str(clean_path))
+    if clean_bgr is None or clean_bgr.size == 0:
+        return None
+    layouts = load_layout_config()
+    active_layout = layouts.get(layout_key) or layouts.get("layout_cts2010_a")
+    if not active_layout:
+        return None
+    sig_bounds = active_layout.get("regions", {}).get("signature")
+    if not sig_bounds:
+        return None
+    return crop_region(clean_bgr, sig_bounds)
+
+
 @app.post("/api/audit")
 async def process_cheque_audit(
     file: Optional[UploadFile] = File(None),
+    reference_signature: Optional[UploadFile] = File(None),
     cheque_id: str = Form("MANUAL_SCAN"),
     layout_key: str = Form("layout_cts2010_a"),
+    bank_name: str = Form("State Bank of India"),
     sample_id: Optional[str] = Form(None),
     sample_variant: Optional[str] = Form(None),
 ):
@@ -136,10 +163,11 @@ async def process_cheque_audit(
         active_id = Path(file.filename).stem if file.filename else "MANUAL_UPLOAD"
     elif sample_id and sample_variant:
         data_dir = PROJECT_ROOT / "data_synthetic"
-        filename = f"{sample_id}_clean.png" if sample_variant == "clean" else f"{sample_id}_tamper_{sample_variant}.png"
+        norm_variant = sample_variant.removeprefix("tamper_")
+        filename = f"{sample_id}_clean.png" if norm_variant == "clean" else f"{sample_id}_tamper_{norm_variant}.png"
         img_path = data_dir / filename
         if not img_path.exists():
-            raise HTTPException(status_code=404, detail="Synthetic sample file not found.")
+            raise HTTPException(status_code=404, detail=f"Synthetic sample file not found: {filename}")
         original_bgr = cv2.imread(str(img_path))
         active_id = sample_id
     else:
@@ -173,9 +201,17 @@ async def process_cheque_audit(
         ocr_confidence=ocr_results.get("overall_confidence", 0.8),
     )
 
-    # Check 2: Signature Similarity
+    # Check 2: Real Signature Similarity (Uploaded Specimen > Bank Vault Clean Sample > Honest Abstention)
     sig_crop = ocr_results.get("signature_crop")
-    ref_specimen = sig_crop.copy() if sig_crop is not None else None
+    ref_specimen = None
+    if reference_signature is not None:
+        ref_bytes = await reference_signature.read()
+        if ref_bytes:
+            ref_arr = np.frombuffer(ref_bytes, np.uint8)
+            ref_specimen = cv2.imdecode(ref_arr, cv2.IMREAD_COLOR)
+    elif sample_id and sample_variant:
+        ref_specimen = _extract_reference_signature_from_clean_sample(sample_id, layout_key)
+
     sig_result = compare_signature(sig_crop, ref_specimen, method="combined")
 
     # Check 3: Digital Image Forensics
@@ -198,6 +234,7 @@ async def process_cheque_audit(
         amount=amt_result.get("numeric_normalized"),
         risk_summary=risk_summary,
         signals=signals,
+        bank_name=bank_name,
     )
 
     audit_payload = {
@@ -211,6 +248,7 @@ async def process_cheque_audit(
     }
     pdf_path = generate_report(audit_payload)
     pdf_filename = Path(pdf_path).name
+    update_audit_report_path(record_id, pdf_filename)
 
     # 7. Package Base64 visual crops for frontend display
     crops_base64 = {}
@@ -274,11 +312,39 @@ async def download_report(filename: str):
     )
 
 
+class OfficerDecisionPayload(BaseModel):
+    decision: str
+    officer_name: str = "Off. R. Sen"
+
+
 @app.get("/api/ledger")
 async def get_audit_ledger(limit: int = 50):
     """Fetches historical audit records from SQLite."""
     records = fetch_audit_records(limit=limit)
     return {"records": records}
+
+
+@app.post("/api/ledger/{record_id}/decision")
+async def stamp_officer_decision(record_id: int, payload: OfficerDecisionPayload):
+    """Persists a clearing officer's Approve/Hold/Reject stamp into SQLite."""
+    try:
+        updated = update_officer_decision(
+            record_id=record_id,
+            decision=payload.decision,
+            officer_name=payload.officer_name,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    if not updated:
+        raise HTTPException(status_code=404, detail=f"Audit record #{record_id} not found.")
+
+    return {
+        "status": "SUCCESS",
+        "record_id": record_id,
+        "officer_decision": payload.decision.strip().upper(),
+        "officer_name": payload.officer_name.strip(),
+    }
 
 
 if __name__ == "__main__":

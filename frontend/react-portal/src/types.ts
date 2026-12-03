@@ -114,6 +114,8 @@ export interface LedgerItem {
   risk_level?: string;
   missing_checks_count?: number;
   reasons_summary?: string;
+  officer_decision?: string;
+  officer_name?: string;
 }
 
 export type LedgerRecord = LedgerItem;

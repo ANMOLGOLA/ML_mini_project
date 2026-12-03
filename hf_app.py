@@ -40,6 +40,15 @@ if not sample_check.exists():
     build_full_dataset(num_clean=30, output_dir=str(PROJECT_ROOT / "data_synthetic"))
     print("[HF Startup] Synthetic dataset ready.", flush=True)
 
+# Ensure trained SiameseSignatureNet weights exist in container (avoids binary .pt in git)
+siamese_weights = PROJECT_ROOT / "models" / "siamese_signature.pt"
+if not siamese_weights.exists():
+    print("[HF Startup] Training SiameseSignatureNet weights on container startup...", flush=True)
+    from backend.train_siamese import train_and_save_model
+
+    train_and_save_model(output_path=siamese_weights, epochs=6, batch_size=32)
+    print("[HF Startup] Trained Siamese weights ready.", flush=True)
+
 print("[HF Startup] Importing FastAPI backend...", flush=True)
 from backend.api import app as fastapi_app
 

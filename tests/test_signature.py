@@ -114,3 +114,16 @@ def test_compare_signature_contract_keys():
         "baseline_score", "siamese_score", "threshold", "reason"
     }
     assert expected_keys.issubset(set(res.keys()))
+
+
+def test_trained_siamese_weights_exist_and_separate_identities():
+    """Verify trained models/siamese_signature.pt exists and separates genuine vs forged strokes."""
+    from pathlib import Path
+    weights_file = Path(__file__).resolve().parent.parent / "models" / "siamese_signature.pt"
+    assert weights_file.exists(), "Trained models/siamese_signature.pt weights missing."
+
+    sig1 = create_synthetic_signature_image(variant=1)
+    sig2 = create_synthetic_signature_image(variant=2)
+    same = compare_signature(sig1, sig1, method="siamese_cnn")
+    diff = compare_signature(sig1, sig2, method="siamese_cnn")
+    assert same["siamese_score"] > diff["siamese_score"]

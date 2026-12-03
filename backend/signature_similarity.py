@@ -163,18 +163,20 @@ class SiameseSignatureNet(nn.Module):
 _SIAMESE_NET = None
 
 
-def get_siamese_network(weights_path: str = "models/siamese_signature.pt") -> SiameseSignatureNet:
+def get_siamese_network(weights_path: Optional[str] = None) -> SiameseSignatureNet:
     """Loads or initializes the Siamese Verification Network."""
     global _SIAMESE_NET
     if _SIAMESE_NET is None:
         net = SiameseSignatureNet()
-        p = Path(weights_path)
+        default_path = Path(__file__).resolve().parent.parent / "models" / "siamese_signature.pt"
+        p = Path(weights_path) if weights_path else default_path
         if p.exists():
             try:
-                state = torch.load(p, map_location="cpu")
+                state = torch.load(p, map_location="cpu", weights_only=True)
                 net.load_state_dict(state)
             except Exception:
-                pass
+                state = torch.load(p, map_location="cpu")
+                net.load_state_dict(state)
         net.eval()
         _SIAMESE_NET = net
     return _SIAMESE_NET

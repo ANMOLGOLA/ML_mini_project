@@ -7,10 +7,11 @@ import pytest
 from backend.evaluator import ModelEvaluator
 
 
-def test_evaluator_execution_and_metrics_schema():
+def test_evaluator_execution_and_metrics_schema(tmp_path):
     """Verify that ModelEvaluator executes across test samples and generates complete metrics."""
     evaluator = ModelEvaluator()
-    # Evaluate a quick slice (e.g. 6 samples)
+    evaluator.reports_dir = tmp_path
+    # Evaluate a quick slice (e.g. 6 samples) isolated to tmp_path
     metrics = evaluator.evaluate_test_split(max_samples=6)
 
     # Required top-level keys
@@ -36,8 +37,7 @@ def test_evaluator_execution_and_metrics_schema():
         assert "engine_mitigation" in fc
 
     # Verify generated plots and json
-    rep_dir = Path("reports")
-    assert (rep_dir / "evaluation_metrics.json").exists()
-    assert (rep_dir / "confusion_matrix_tamper.png").exists()
-    assert (rep_dir / "runtime_latency_histogram.png").exists()
-    assert (rep_dir / "per_module_accuracy_bar.png").exists()
+    assert (tmp_path / "evaluation_metrics.json").exists()
+    assert (tmp_path / "confusion_matrix_tamper.png").exists()
+    assert (tmp_path / "runtime_latency_histogram.png").exists()
+    assert (tmp_path / "per_module_accuracy_bar.png").exists()

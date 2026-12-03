@@ -225,7 +225,14 @@ export const LedgerPage: React.FC<LedgerPageProps> = () => {
                         {row.risk_score?.toFixed(1) || '0.0'}/100
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-center">{getStatusBadge(row.status)}</td>
+                    <td className="px-4 py-3 text-center">
+                      <div>{getStatusBadge(row.status)}</div>
+                      {row.officer_decision && row.officer_decision !== 'PENDING' && (
+                        <div className="text-[10px] font-mono text-slate-500 mt-1">
+                          {row.officer_decision} ({row.officer_name || 'Officer'})
+                        </div>
+                      )}
+                    </td>
                     <td className="px-4 py-3 text-center">
                       {row.report_path ? (
                         <a

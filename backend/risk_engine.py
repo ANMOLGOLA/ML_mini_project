@@ -36,9 +36,26 @@ def init_audit_db(db_path: Path = DB_PATH):
                 risk_score INTEGER,
                 risk_level TEXT,
                 missing_checks_count INTEGER,
-                reasons_summary TEXT
+                reasons_summary TEXT,
+                officer_decision TEXT DEFAULT 'PENDING',
+                officer_name TEXT DEFAULT '',
+                report_path TEXT DEFAULT '',
+                bank_name TEXT DEFAULT 'State Bank of India'
             )
         """)
+        # Safe schema migration for existing SQLite databases
+        existing_cols = {
+            row[1] for row in conn.execute("PRAGMA table_info(audit_history)").fetchall()
+        }
+        migrations = {
+            "officer_decision": "TEXT DEFAULT 'PENDING'",
+            "officer_name": "TEXT DEFAULT ''",
+            "report_path": "TEXT DEFAULT ''",
+            "bank_name": "TEXT DEFAULT 'State Bank of India'",
+        }
+        for col_name, col_def in migrations.items():
+            if col_name not in existing_cols:
+                conn.execute(f"ALTER TABLE audit_history ADD COLUMN {col_name} {col_def}")
         conn.commit()
 
 
@@ -50,6 +67,8 @@ def log_audit_record(
     risk_summary: Dict[str, Any],
     signals: Dict[str, Any],
     db_path: Path = DB_PATH,
+    report_path: str = "",
+    bank_name: str = "State Bank of India",
 ) -> int:
     """Logs an audit record to SQLite and returns the record ID."""
     init_audit_db(db_path)
@@ -69,26 +88,95 @@ def log_audit_record(
             INSERT INTO audit_history (
                 timestamp, cheque_id, layout_used, payee_extracted, amount_extracted,
                 amount_status, signature_status, signature_score, forensic_anomaly_score,
-                risk_score, risk_level, missing_checks_count, reasons_summary
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                risk_score, risk_level, missing_checks_count, reasons_summary,
+                officer_decision, officer_name, report_path, bank_name
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             now, cheque_id, layout_used, payee, amount,
             amt_status, sig_status, sig_score, forensic_score,
             risk_summary["risk_score"], risk_summary["risk_level"],
-            len(risk_summary["missing_checks"]), reasons_str
+            len(risk_summary["missing_checks"]), reasons_str,
+            "PENDING", "", report_path, bank_name,
         ))
         conn.commit()
         return cur.lastrowid
 
 
+def update_audit_report_path(
+    record_id: int,
+    report_path: str,
+    db_path: Path = DB_PATH,
+) -> None:
+    """Attaches generated PDF report filename to an existing audit row."""
+    init_audit_db(db_path)
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(
+            "UPDATE audit_history SET report_path = ? WHERE id = ?",
+            (report_path, record_id),
+        )
+        conn.commit()
+
+
+def update_officer_decision(
+    record_id: int,
+    decision: str,
+    officer_name: str = "Off. R. Sen",
+    db_path: Path = DB_PATH,
+) -> bool:
+    """Persists clearing officer decision (APPROVED / HOLD / REJECTED / PENDING) in SQLite."""
+    valid_decisions = {"APPROVED", "HOLD", "REJECTED", "PENDING"}
+    norm_decision = decision.strip().upper()
+    if norm_decision not in valid_decisions:
+        raise ValueError(f"Invalid decision '{decision}'. Must be one of {valid_decisions}.")
+
+    init_audit_db(db_path)
+    with sqlite3.connect(db_path) as conn:
+        cur = conn.cursor()
+        cur.execute(
+            "UPDATE audit_history SET officer_decision = ?, officer_name = ? WHERE id = ?",
+            (norm_decision, officer_name.strip(), record_id),
+        )
+        conn.commit()
+        return cur.rowcount > 0
+
+
+def _derive_settlement_status(row: Dict[str, Any]) -> str:
+    """Maps officer decision (if stamped) or risk band to Clearing Ledger settlement status."""
+    decision = (row.get("officer_decision") or "PENDING").upper()
+    if decision == "APPROVED":
+        return "CLEARED"
+    if decision == "HOLD":
+        return "UNDER_REVIEW"
+    if decision == "REJECTED":
+        return "REJECTED"
+
+    risk_level = (row.get("risk_level") or "").upper()
+    if "LOW" in risk_level:
+        return "CLEARED"
+    if "HIGH" in risk_level:
+        return "REJECTED"
+    return "UNDER_REVIEW"
+
+
 def fetch_audit_records(limit: int = 50, db_path: Path = DB_PATH) -> List[Dict[str, Any]]:
-    """Retrieves recent audit log records."""
+    """Retrieves recent audit log records with normalized frontend aliases."""
     init_audit_db(db_path)
     with sqlite3.connect(db_path) as conn:
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
         cur.execute("SELECT * FROM audit_history ORDER BY id DESC LIMIT ?", (limit,))
-        return [dict(row) for row in cur.fetchall()]
+        records = []
+        for raw_row in cur.fetchall():
+            rec = dict(raw_row)
+            rec["payee"] = rec.get("payee_extracted") or "Unparsed Payee"
+            rec["amount"] = rec.get("amount_extracted")
+            rec["bank"] = rec.get("bank_name") or "State Bank of India"
+            rec["officer_decision"] = rec.get("officer_decision") or "PENDING"
+            rec["officer_name"] = rec.get("officer_name") or ""
+            rec["report_path"] = rec.get("report_path") or ""
+            rec["status"] = _derive_settlement_status(rec)
+            records.append(rec)
+        return records
 
 
 def build_risk_summary(

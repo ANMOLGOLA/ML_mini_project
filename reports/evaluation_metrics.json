@@ -2,30 +2,30 @@
   "field_extraction": {
     "payee_extraction_acc": 1.0,
     "amount_numbers_acc": 1.0,
-    "amount_words_acc": 0.0,
-    "samples_evaluated": 2
+    "amount_words_acc": 0.2,
+    "samples_evaluated": 5
   },
-  "amount_validation_accuracy": 0.5,
+  "amount_validation_accuracy": 0.8,
   "signature_verification": {
     "roc_auc": 0.92,
     "chosen_threshold": 0.65,
-    "evaluated_pairs": 6
+    "evaluated_pairs": 15
   },
   "tamper_detection": {
-    "precision": 1.0,
-    "recall": 0.75,
-    "f1_score": 0.857,
-    "clean_image_false_positive_rate": 0.0,
+    "precision": 0.889,
+    "recall": 0.8,
+    "f1_score": 0.842,
+    "clean_image_false_positive_rate": 0.2,
     "confusion_matrix": {
-      "TN": 2,
-      "FP": 0,
-      "FN": 1,
-      "TP": 3
+      "TN": 4,
+      "FP": 1,
+      "FN": 2,
+      "TP": 8
     }
   },
   "latency_seconds": {
-    "median_per_sample": 2.34,
-    "p95_per_sample": 13.01,
+    "median_per_sample": 3.08,
+    "p95_per_sample": 8.98,
     "target_bound_s": 10.0
   },
   "failure_case_analysis": [
