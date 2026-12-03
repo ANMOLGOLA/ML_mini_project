@@ -37,6 +37,11 @@ layouts:
         y: 0.88
         w: 0.64
         h: 0.10
+      stamp:
+        x: 0.44
+        y: 0.60
+        w: 0.20
+        h: 0.24
 
   layout_cts2010_b:
     name: "CTS-2010 Standard Template B (HDFC / Private Bank Style)"
@@ -72,4 +77,49 @@ layouts:
         y: 0.88
         w: 0.70
         h: 0.10
+      stamp:
+        x: 0.42
+        y: 0.58
+        w: 0.20
+        h: 0.24
+
+  layout_cts2010_c:
+    name: "CTS-2010 Standard Template C (ICICI / Axis Corporate Style)"
+    aspect_ratio: 2.18
+    regions:
+      date:
+        x: 0.75
+        y: 0.05
+        w: 0.22
+        h: 0.11
+      payee:
+        x: 0.11
+        y: 0.21
+        w: 0.68
+        h: 0.11
+      amount_words:
+        x: 0.11
+        y: 0.33
+        w: 0.64
+        h: 0.18
+      amount_numbers:
+        x: 0.76
+        y: 0.37
+        w: 0.21
+        h: 0.13
+      signature:
+        x: 0.66
+        y: 0.63
+        w: 0.29
+        h: 0.25
+      micr_band:
+        x: 0.16
+        y: 0.88
+        w: 0.68
+        h: 0.10
+      stamp:
+        x: 0.43
+        y: 0.59
+        w: 0.20
+        h: 0.24
 

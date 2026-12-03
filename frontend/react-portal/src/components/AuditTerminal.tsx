@@ -37,8 +37,28 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
   const [auditResult, setAuditResult] = useState<AuditResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [officerDecision, setOfficerDecision] = useState<'PENDING' | 'APPROVED' | 'HOLD' | 'REJECTED'>('PENDING');
+  const [authToken, setAuthToken] = useState<string | null>(null);
   const [isSavingDecision, setIsSavingDecision] = useState<boolean>(false);
   const [decisionSavedMsg, setDecisionSavedMsg] = useState<string | null>(null);
+
+  const ensureAuthToken = useCallback(async (): Promise<string | null> => {
+    if (authToken) return authToken;
+    try {
+      const res = await fetch(`${apiBaseUrl}/api/auth/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'auditor', password: 'auditor123' }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setAuthToken(data.access_token);
+        return data.access_token;
+      }
+    } catch (err) {
+      console.error('Auth token fetch failed:', err);
+    }
+    return null;
+  }, [apiBaseUrl, authToken]);
 
   const fetchSamples = useCallback(async () => {
     try {
@@ -69,8 +89,10 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
         formData.append('reference_signature', refSignatureFile);
       }
 
+      const token = await ensureAuthToken();
       const res = await fetch(`${apiBaseUrl}/api/audit`, {
         method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: formData,
       });
 
@@ -135,8 +157,10 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
         formData.append('reference_signature', activeRef);
       }
 
+      const token = await ensureAuthToken();
       const res = await fetch(`${apiBaseUrl}/api/audit`, {
         method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: formData,
       });
 
@@ -183,21 +207,39 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
   };
 
   const handleOfficerStamp = async (decision: 'APPROVED' | 'HOLD' | 'REJECTED') => {
-    if (!auditResult?.record_id) return;
+    if (!auditResult?.record_id && !auditResult?.check_id) return;
     setOfficerDecision(decision);
     setIsSavingDecision(true);
     setDecisionSavedMsg(null);
     try {
-      const res = await fetch(`${apiBaseUrl}/api/ledger/${auditResult.record_id}/decision`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision, officer_name: 'Off. R. Sen' }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.detail || 'Failed to save officer decision');
+      if (auditResult?.check_id) {
+        const mapped = decision === 'APPROVED' ? 'approve' : decision === 'REJECTED' ? 'reject' : 'hold';
+        const token = await ensureAuthToken();
+        const res = await fetch(`${apiBaseUrl}/api/checks/${auditResult.check_id}/review`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ decision: mapped }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || 'Failed to save officer decision');
+        }
+        setDecisionSavedMsg(`Saved to Audit Ledger • ${auditResult.check_id.slice(0, 8)}`);
+      } else if (auditResult?.record_id) {
+        const res = await fetch(`${apiBaseUrl}/api/ledger/${auditResult.record_id}/decision`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ decision, officer_name: 'Off. R. Sen' }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || 'Failed to save officer decision');
+        }
+        setDecisionSavedMsg(`Saved to SQLite Ledger • REC#${auditResult.record_id}`);
       }
-      setDecisionSavedMsg(`Saved to SQLite Ledger • REC#${auditResult.record_id}`);
     } catch (err: any) {
       setDecisionSavedMsg(`Save failed: ${err.message || 'Network error'}`);
     } finally {

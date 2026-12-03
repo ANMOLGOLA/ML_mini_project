@@ -116,8 +116,24 @@ def test_compare_signature_contract_keys():
     assert expected_keys.issubset(set(res.keys()))
 
 
+def test_siamese_embedding_genuine_vs_forged():
+    """Verify trained Siamese embedding distinguishes genuine vs forged signatures."""
+    from backend.signature_similarity import extract_signature_embedding, compare_signature_embedding
+
+    sig_gen_1 = create_synthetic_signature_image(variant=1)
+    sig_gen_2 = create_synthetic_signature_image(variant=2)
+    sig_forg = create_synthetic_signature_image(variant=3)
+
+    emb_ref = extract_signature_embedding(sig_gen_1)
+    assert emb_ref is not None and emb_ref.shape == (128,)
+
+    res_gen = compare_signature_embedding(sig_gen_2, emb_ref)
+    res_forg = compare_signature_embedding(sig_forg, emb_ref)
+    assert res_gen["similarity_score"] > res_forg["similarity_score"]
+
+
 def test_trained_siamese_weights_exist_and_separate_identities():
-    """Verify trained models/siamese_signature.pt exists and separates genuine vs forged strokes."""
+    """Verify trained models/siamese_signature.pt exists and separates identical vs distinct strokes."""
     from pathlib import Path
     weights_file = Path(__file__).resolve().parent.parent / "models" / "siamese_signature.pt"
     assert weights_file.exists(), "Trained models/siamese_signature.pt weights missing."

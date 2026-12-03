@@ -1,0 +1,27 @@
+{
+  "cheque_id": "CHK_0024",
+  "layout_key": "layout_cts2010_a",
+  "bank_name": "HERITAGE BANK OF INDIA",
+  "payee": "Ananya Verma",
+  "amount_numeric": 120000,
+  "amount_numeric_str": "1,20,000/-",
+  "amount_words": "One Lakh Twenty Thousand Only",
+  "date": "26052026",
+  "is_tampered": true,
+  "tamper_type": "blur_erasure",
+  "tamper_regions": [
+    {
+      "region": "amount_words_blur",
+      "bbox": [
+        451,
+        181,
+        758,
+        280
+      ]
+    }
+  ],
+  "dimensions": {
+    "width": 1200,
+    "height": 550
+  }
+}

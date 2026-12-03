@@ -162,3 +162,36 @@ def test_validate_amounts_contract_keys():
         "numeric_raw", "words_raw", "difference", "reason"
     }
     assert expected_keys.issubset(set(res.keys()))
+
+
+@pytest.mark.parametrize("hindi_words,expected", [
+    ("बारह हजार पांच सौ रुपये मात्र", 12500.0),
+    ("एक लाख पच्चीस हजार रुपये मात्र", 125000.0),
+    ("पचास हजार और पचास पैसे मात्र", 50000.50),
+    ("barah hazaar paanch sau only", 12500.0),
+])
+def test_parse_hindi_words_valid(hindi_words, expected):
+    assert parse_indian_words_to_number(hindi_words) == expected
+
+
+def test_validate_amounts_hindi_mismatch():
+    res = validate_amounts("₹ 72,500/-", "बारह हजार पांच सौ रुपये मात्र")
+    assert res["status"] == "MISMATCH"
+    assert res["numeric_normalized"] == 72500.0
+    assert res["words_normalized"] == 12500.0
+    assert res["difference"] == 60000.0
+
+
+def test_payee_validation_rapidfuzz():
+    from backend.payee_validation import validate_payee
+
+    m = validate_payee("Aarav Sharrna", "Aarav Sharma")
+    assert m["status"] == "MATCH"
+    assert m["similarity_score"] >= 0.85
+
+    mm = validate_payee("Kishore Fraudulent Corp", "Aarav Sharma")
+    assert mm["status"] == "MISMATCH"
+    assert mm["similarity_score"] < 0.65
+
+    none_res = validate_payee("Aarav Sharma", None)
+    assert none_res["status"] == "NO_EXPECTED_PAYEE"

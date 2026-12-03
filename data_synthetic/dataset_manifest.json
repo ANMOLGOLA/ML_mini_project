@@ -1,1577 +1,119 @@
 {
   "summary": {
-    "total_clean": 100,
-    "total_tampered": 200,
+    "total_clean": 30,
+    "total_tampered": 60,
     "splits": {
-      "train": 210,
-      "val": 45,
-      "test": 45
+      "train": 63,
+      "val": 12,
+      "test": 15
     }
   },
   "samples": [
     {
-      "cheque_id": "CHK_0043",
+      "cheque_id": "CHK_0020",
       "variant": "clean",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0043_clean.png",
-      "meta_path": "data_synthetic\\CHK_0043_clean.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0020_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0020_clean.json",
       "is_tampered": false,
-      "layout": "layout_cts2010_a"
+      "layout": "layout_cts2010_c"
     },
     {
-      "cheque_id": "CHK_0043",
-      "variant": "amount_alteration",
+      "cheque_id": "CHK_0020",
+      "variant": "forged_signature",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0043_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0043_tamper_amount_alteration.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0020_tamper_forged_signature.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0020_tamper_forged_signature.json",
       "is_tampered": true,
-      "layout": "layout_cts2010_a"
+      "layout": "layout_cts2010_c"
     },
     {
-      "cheque_id": "CHK_0043",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0043_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0043_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0042",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0042_clean.png",
-      "meta_path": "data_synthetic\\CHK_0042_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0042",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0042_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0042_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0042",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0042_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0042_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0092",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0092_clean.png",
-      "meta_path": "data_synthetic\\CHK_0092_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0092",
+      "cheque_id": "CHK_0020",
       "variant": "scan_noise_compression",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0092_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0092_tamper_scan_noise_compression.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0020_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0020_tamper_scan_noise_compression.json",
       "is_tampered": true,
-      "layout": "layout_cts2010_b"
+      "layout": "layout_cts2010_c"
     },
     {
-      "cheque_id": "CHK_0092",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0092_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0092_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0010",
+      "cheque_id": "CHK_0015",
       "variant": "clean",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0010_clean.png",
-      "meta_path": "data_synthetic\\CHK_0010_clean.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0015_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0015_clean.json",
       "is_tampered": false,
-      "layout": "layout_cts2010_b"
+      "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0010",
+      "cheque_id": "CHK_0015",
+      "variant": "forged_signature",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0015_tamper_forged_signature.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0015_tamper_forged_signature.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0015",
       "variant": "scan_noise_compression",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0010_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0010_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0010",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0010_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0010_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0066",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0066_clean.png",
-      "meta_path": "data_synthetic\\CHK_0066_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0066",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0066_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0066_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0066",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0066_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0066_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0051",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0051_clean.png",
-      "meta_path": "data_synthetic\\CHK_0051_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0051",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0051_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0051_tamper_blur_erasure.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0015_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0015_tamper_scan_noise_compression.json",
       "is_tampered": true,
       "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0051",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0051_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0051_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0002",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0002_clean.png",
-      "meta_path": "data_synthetic\\CHK_0002_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0002",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0002_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0002_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0002",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0002_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0002_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0071",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0071_clean.png",
-      "meta_path": "data_synthetic\\CHK_0071_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0071",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0071_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0071_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0071",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0071_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0071_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0016",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0016_clean.png",
-      "meta_path": "data_synthetic\\CHK_0016_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0016",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0016_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0016_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0016",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0016_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0016_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0079",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0079_clean.png",
-      "meta_path": "data_synthetic\\CHK_0079_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0079",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0079_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0079_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0079",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0079_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0079_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0074",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0074_clean.png",
-      "meta_path": "data_synthetic\\CHK_0074_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0074",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0074_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0074_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0074",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0074_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0074_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
     },
     {
       "cheque_id": "CHK_0011",
       "variant": "clean",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0011_clean.png",
-      "meta_path": "data_synthetic\\CHK_0011_clean.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0011_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0011_clean.json",
       "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0011",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0011_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0011_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
+      "layout": "layout_cts2010_c"
     },
     {
       "cheque_id": "CHK_0011",
       "variant": "amount_alteration",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0011_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0011_tamper_amount_alteration.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0011_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0011_tamper_amount_alteration.json",
       "is_tampered": true,
-      "layout": "layout_cts2010_a"
+      "layout": "layout_cts2010_c"
     },
     {
-      "cheque_id": "CHK_0056",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0056_clean.png",
-      "meta_path": "data_synthetic\\CHK_0056_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0056",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0056_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0056_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0056",
+      "cheque_id": "CHK_0011",
       "variant": "scan_noise_compression",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0056_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0056_tamper_scan_noise_compression.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0011_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0011_tamper_scan_noise_compression.json",
       "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0057",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0057_clean.png",
-      "meta_path": "data_synthetic\\CHK_0057_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0057",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0057_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0057_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0057",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0057_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0057_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0073",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0073_clean.png",
-      "meta_path": "data_synthetic\\CHK_0073_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0073",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0073_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0073_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0073",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0073_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0073_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0046",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0046_clean.png",
-      "meta_path": "data_synthetic\\CHK_0046_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0046",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0046_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0046_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0046",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0046_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0046_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0049",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0049_clean.png",
-      "meta_path": "data_synthetic\\CHK_0049_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0049",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0049_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0049_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0049",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0049_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0049_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0093",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0093_clean.png",
-      "meta_path": "data_synthetic\\CHK_0093_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0093",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0093_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0093_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0093",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0093_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0093_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0077",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0077_clean.png",
-      "meta_path": "data_synthetic\\CHK_0077_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0077",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0077_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0077_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0077",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0077_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0077_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0038",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0038_clean.png",
-      "meta_path": "data_synthetic\\CHK_0038_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0038",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0038_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0038_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0038",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0038_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0038_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0031",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0031_clean.png",
-      "meta_path": "data_synthetic\\CHK_0031_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0031",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0031_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0031_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0031",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0031_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0031_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0022",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0022_clean.png",
-      "meta_path": "data_synthetic\\CHK_0022_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0022",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0022_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0022_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0022",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0022_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0022_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0033",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0033_clean.png",
-      "meta_path": "data_synthetic\\CHK_0033_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0033",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0033_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0033_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0033",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0033_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0033_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0097",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0097_clean.png",
-      "meta_path": "data_synthetic\\CHK_0097_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0097",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0097_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0097_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0097",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0097_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0097_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0081",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0081_clean.png",
-      "meta_path": "data_synthetic\\CHK_0081_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0081",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0081_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0081_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0081",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0081_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0081_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0050",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0050_clean.png",
-      "meta_path": "data_synthetic\\CHK_0050_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0050",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0050_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0050_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0050",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0050_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0050_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0084",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0084_clean.png",
-      "meta_path": "data_synthetic\\CHK_0084_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0084",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0084_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0084_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0084",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0084_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0084_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
+      "layout": "layout_cts2010_c"
     },
     {
       "cheque_id": "CHK_0027",
       "variant": "clean",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0027_clean.png",
-      "meta_path": "data_synthetic\\CHK_0027_clean.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0027_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0027_clean.json",
       "is_tampered": false,
       "layout": "layout_cts2010_a"
     },
     {
       "cheque_id": "CHK_0027",
-      "variant": "scan_noise_compression",
+      "variant": "payee_alteration",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0027_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0027_tamper_scan_noise_compression.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0027_tamper_payee_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0027_tamper_payee_alteration.json",
       "is_tampered": true,
       "layout": "layout_cts2010_a"
     },
     {
       "cheque_id": "CHK_0027",
-      "variant": "blur_erasure",
+      "variant": "forged_signature",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0027_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0027_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0088",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0088_clean.png",
-      "meta_path": "data_synthetic\\CHK_0088_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0088",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0088_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0088_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0088",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0088_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0088_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0034",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0034_clean.png",
-      "meta_path": "data_synthetic\\CHK_0034_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0034",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0034_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0034_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0034",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0034_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0034_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0009",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0009_clean.png",
-      "meta_path": "data_synthetic\\CHK_0009_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0009",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0009_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0009_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0009",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0009_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0009_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0048",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0048_clean.png",
-      "meta_path": "data_synthetic\\CHK_0048_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0048",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0048_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0048_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0048",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0048_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0048_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0060",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0060_clean.png",
-      "meta_path": "data_synthetic\\CHK_0060_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0060",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0060_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0060_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0060",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0060_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0060_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0064",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0064_clean.png",
-      "meta_path": "data_synthetic\\CHK_0064_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0064",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0064_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0064_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0064",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0064_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0064_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0075",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0075_clean.png",
-      "meta_path": "data_synthetic\\CHK_0075_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0075",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0075_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0075_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0075",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0075_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0075_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0045",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0045_clean.png",
-      "meta_path": "data_synthetic\\CHK_0045_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0045",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0045_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0045_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0045",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0045_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0045_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0099",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0099_clean.png",
-      "meta_path": "data_synthetic\\CHK_0099_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0099",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0099_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0099_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0099",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0099_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0099_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0053",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0053_clean.png",
-      "meta_path": "data_synthetic\\CHK_0053_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0053",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0053_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0053_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0053",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0053_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0053_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0086",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0086_clean.png",
-      "meta_path": "data_synthetic\\CHK_0086_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0086",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0086_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0086_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0086",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0086_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0086_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0013",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0013_clean.png",
-      "meta_path": "data_synthetic\\CHK_0013_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0013",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0013_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0013_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0013",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0013_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0013_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0037",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0037_clean.png",
-      "meta_path": "data_synthetic\\CHK_0037_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0037",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0037_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0037_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0037",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0037_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0037_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0024",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0024_clean.png",
-      "meta_path": "data_synthetic\\CHK_0024_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0024",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0024_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0024_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0024",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0024_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0024_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0040",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0040_clean.png",
-      "meta_path": "data_synthetic\\CHK_0040_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0040",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0040_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0040_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0040",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0040_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0040_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0041",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0041_clean.png",
-      "meta_path": "data_synthetic\\CHK_0041_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0041",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0041_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0041_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0041",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0041_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0041_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0019",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0019_clean.png",
-      "meta_path": "data_synthetic\\CHK_0019_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0019",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0019_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0019_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0019",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0019_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0019_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0067",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0067_clean.png",
-      "meta_path": "data_synthetic\\CHK_0067_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0067",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0067_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0067_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0067",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0067_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0067_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0062",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0062_clean.png",
-      "meta_path": "data_synthetic\\CHK_0062_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0062",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0062_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0062_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0062",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0062_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0062_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0061",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0061_clean.png",
-      "meta_path": "data_synthetic\\CHK_0061_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0061",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0061_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0061_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0061",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0061_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0061_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0008",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0008_clean.png",
-      "meta_path": "data_synthetic\\CHK_0008_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0008",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0008_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0008_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0008",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0008_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0008_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0035",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0035_clean.png",
-      "meta_path": "data_synthetic\\CHK_0035_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0035",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0035_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0035_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0035",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0035_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0035_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0100",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0100_clean.png",
-      "meta_path": "data_synthetic\\CHK_0100_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0100",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0100_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0100_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0100",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0100_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0100_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0047",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0047_clean.png",
-      "meta_path": "data_synthetic\\CHK_0047_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0047",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0047_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0047_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0047",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0047_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0047_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0003",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0003_clean.png",
-      "meta_path": "data_synthetic\\CHK_0003_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0003",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0003_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0003_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0003",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0003_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0003_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0052",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0052_clean.png",
-      "meta_path": "data_synthetic\\CHK_0052_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0052",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0052_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0052_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0052",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0052_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0052_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0017",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0017_clean.png",
-      "meta_path": "data_synthetic\\CHK_0017_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0017",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0017_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0017_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0017",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0017_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0017_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0039",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0039_clean.png",
-      "meta_path": "data_synthetic\\CHK_0039_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0039",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0039_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0039_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0039",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0039_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0039_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0059",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0059_clean.png",
-      "meta_path": "data_synthetic\\CHK_0059_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0059",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0059_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0059_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0059",
-      "variant": "payee_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0059_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0059_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0069",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0069_clean.png",
-      "meta_path": "data_synthetic\\CHK_0069_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0069",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0069_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0069_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0069",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0069_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0069_tamper_blur_erasure.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0027_tamper_forged_signature.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0027_tamper_forged_signature.json",
       "is_tampered": true,
       "layout": "layout_cts2010_a"
     },
@@ -1579,1061 +121,656 @@
       "cheque_id": "CHK_0023",
       "variant": "clean",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0023_clean.png",
-      "meta_path": "data_synthetic\\CHK_0023_clean.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0023_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0023_clean.json",
       "is_tampered": false,
-      "layout": "layout_cts2010_a"
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0023",
+      "variant": "scan_noise_compression",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0023_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0023_tamper_scan_noise_compression.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
     },
     {
       "cheque_id": "CHK_0023",
       "variant": "payee_alteration",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0023_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0023_tamper_payee_alteration.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0023_tamper_payee_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0023_tamper_payee_alteration.json",
       "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0023",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0023_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0023_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0063",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0063_clean.png",
-      "meta_path": "data_synthetic\\CHK_0063_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0063",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0063_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0063_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0063",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0063_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0063_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0025",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0025_clean.png",
-      "meta_path": "data_synthetic\\CHK_0025_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0025",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0025_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0025_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0025",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0025_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0025_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0006",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0006_clean.png",
-      "meta_path": "data_synthetic\\CHK_0006_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0006",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0006_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0006_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0006",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0006_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0006_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
+      "layout": "layout_cts2010_c"
     },
     {
       "cheque_id": "CHK_0007",
       "variant": "clean",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0007_clean.png",
-      "meta_path": "data_synthetic\\CHK_0007_clean.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0007_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0007_clean.json",
       "is_tampered": false,
-      "layout": "layout_cts2010_a"
+      "layout": "layout_cts2010_b"
     },
     {
       "cheque_id": "CHK_0007",
-      "variant": "blur_erasure",
+      "variant": "scan_noise_compression",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0007_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0007_tamper_blur_erasure.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0007_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0007_tamper_scan_noise_compression.json",
       "is_tampered": true,
-      "layout": "layout_cts2010_a"
+      "layout": "layout_cts2010_b"
     },
     {
       "cheque_id": "CHK_0007",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0007_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0007_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0068",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0068_clean.png",
-      "meta_path": "data_synthetic\\CHK_0068_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0068",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0068_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0068_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0068",
       "variant": "amount_alteration",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0068_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0068_tamper_amount_alteration.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0007_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0007_tamper_amount_alteration.json",
       "is_tampered": true,
       "layout": "layout_cts2010_b"
     },
     {
-      "cheque_id": "CHK_0083",
+      "cheque_id": "CHK_0006",
       "variant": "clean",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0083_clean.png",
-      "meta_path": "data_synthetic\\CHK_0083_clean.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0006_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0006_clean.json",
       "is_tampered": false,
       "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0083",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0083_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0083_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0083",
+      "cheque_id": "CHK_0006",
       "variant": "copy_move_patch",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0083_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0083_tamper_copy_move_patch.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0006_tamper_copy_move_patch.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0006_tamper_copy_move_patch.json",
       "is_tampered": true,
       "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0020",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0020_clean.png",
-      "meta_path": "data_synthetic\\CHK_0020_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0020",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0020_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0020_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0020",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0020_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0020_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0080",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0080_clean.png",
-      "meta_path": "data_synthetic\\CHK_0080_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0080",
-      "variant": "scan_noise_compression",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0080_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0080_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0080",
+      "cheque_id": "CHK_0006",
       "variant": "payee_alteration",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0080_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0080_tamper_payee_alteration.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0006_tamper_payee_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0006_tamper_payee_alteration.json",
       "is_tampered": true,
-      "layout": "layout_cts2010_b"
+      "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0044",
+      "cheque_id": "CHK_0013",
       "variant": "clean",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0044_clean.png",
-      "meta_path": "data_synthetic\\CHK_0044_clean.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0013_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0013_clean.json",
       "is_tampered": false,
       "layout": "layout_cts2010_b"
     },
     {
-      "cheque_id": "CHK_0044",
+      "cheque_id": "CHK_0013",
       "variant": "blur_erasure",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0044_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0044_tamper_blur_erasure.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0013_tamper_blur_erasure.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0013_tamper_blur_erasure.json",
       "is_tampered": true,
       "layout": "layout_cts2010_b"
     },
     {
-      "cheque_id": "CHK_0044",
+      "cheque_id": "CHK_0013",
       "variant": "amount_alteration",
       "split": "train",
-      "image_path": "data_synthetic\\CHK_0044_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0044_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0091",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0091_clean.png",
-      "meta_path": "data_synthetic\\CHK_0091_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0091",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0091_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0091_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0091",
-      "variant": "amount_alteration",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0091_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0091_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0021",
-      "variant": "clean",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0021_clean.png",
-      "meta_path": "data_synthetic\\CHK_0021_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0021",
-      "variant": "copy_move_patch",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0021_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0021_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0021",
-      "variant": "blur_erasure",
-      "split": "train",
-      "image_path": "data_synthetic\\CHK_0021_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0021_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0001",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0001_clean.png",
-      "meta_path": "data_synthetic\\CHK_0001_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0001",
-      "variant": "blur_erasure",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0001_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0001_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0001",
-      "variant": "copy_move_patch",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0001_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0001_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0096",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0096_clean.png",
-      "meta_path": "data_synthetic\\CHK_0096_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0096",
-      "variant": "amount_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0096_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0096_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0096",
-      "variant": "scan_noise_compression",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0096_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0096_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0058",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0058_clean.png",
-      "meta_path": "data_synthetic\\CHK_0058_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0058",
-      "variant": "payee_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0058_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0058_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0058",
-      "variant": "copy_move_patch",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0058_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0058_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0094",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0094_clean.png",
-      "meta_path": "data_synthetic\\CHK_0094_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0094",
-      "variant": "payee_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0094_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0094_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0094",
-      "variant": "blur_erasure",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0094_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0094_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0054",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0054_clean.png",
-      "meta_path": "data_synthetic\\CHK_0054_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0054",
-      "variant": "copy_move_patch",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0054_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0054_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0054",
-      "variant": "blur_erasure",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0054_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0054_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0090",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0090_clean.png",
-      "meta_path": "data_synthetic\\CHK_0090_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0090",
-      "variant": "payee_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0090_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0090_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0090",
-      "variant": "copy_move_patch",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0090_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0090_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0026",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0026_clean.png",
-      "meta_path": "data_synthetic\\CHK_0026_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0026",
-      "variant": "blur_erasure",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0026_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0026_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0026",
-      "variant": "payee_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0026_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0026_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0072",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0072_clean.png",
-      "meta_path": "data_synthetic\\CHK_0072_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0072",
-      "variant": "copy_move_patch",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0072_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0072_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0072",
-      "variant": "payee_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0072_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0072_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0085",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0085_clean.png",
-      "meta_path": "data_synthetic\\CHK_0085_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0085",
-      "variant": "amount_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0085_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0085_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0085",
-      "variant": "scan_noise_compression",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0085_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0085_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0078",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0078_clean.png",
-      "meta_path": "data_synthetic\\CHK_0078_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0078",
-      "variant": "copy_move_patch",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0078_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0078_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0078",
-      "variant": "amount_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0078_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0078_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0065",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0065_clean.png",
-      "meta_path": "data_synthetic\\CHK_0065_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0065",
-      "variant": "amount_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0065_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0065_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0065",
-      "variant": "scan_noise_compression",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0065_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0065_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0030",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0030_clean.png",
-      "meta_path": "data_synthetic\\CHK_0030_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0030",
-      "variant": "amount_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0030_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0030_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0030",
-      "variant": "blur_erasure",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0030_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0030_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0028",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0028_clean.png",
-      "meta_path": "data_synthetic\\CHK_0028_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0028",
-      "variant": "copy_move_patch",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0028_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0028_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0028",
-      "variant": "payee_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0028_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0028_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0089",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0089_clean.png",
-      "meta_path": "data_synthetic\\CHK_0089_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0089",
-      "variant": "amount_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0089_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0089_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0089",
-      "variant": "payee_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0089_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0089_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0098",
-      "variant": "clean",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0098_clean.png",
-      "meta_path": "data_synthetic\\CHK_0098_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0098",
-      "variant": "scan_noise_compression",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0098_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0098_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0098",
-      "variant": "payee_alteration",
-      "split": "val",
-      "image_path": "data_synthetic\\CHK_0098_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0098_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0005",
-      "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0005_clean.png",
-      "meta_path": "data_synthetic\\CHK_0005_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0005",
-      "variant": "blur_erasure",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0005_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0005_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0005",
-      "variant": "scan_noise_compression",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0005_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0005_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0055",
-      "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0055_clean.png",
-      "meta_path": "data_synthetic\\CHK_0055_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0055",
-      "variant": "payee_alteration",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0055_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0055_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0055",
-      "variant": "blur_erasure",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0055_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0055_tamper_blur_erasure.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0076",
-      "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0076_clean.png",
-      "meta_path": "data_synthetic\\CHK_0076_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0076",
-      "variant": "scan_noise_compression",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0076_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0076_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0076",
-      "variant": "amount_alteration",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0076_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0076_tamper_amount_alteration.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0013_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0013_tamper_amount_alteration.json",
       "is_tampered": true,
       "layout": "layout_cts2010_b"
     },
     {
       "cheque_id": "CHK_0012",
       "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0012_clean.png",
-      "meta_path": "data_synthetic\\CHK_0012_clean.json",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0012_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0012_clean.json",
       "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0012",
-      "variant": "scan_noise_compression",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0012_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0012_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
+      "layout": "layout_cts2010_a"
     },
     {
       "cheque_id": "CHK_0012",
       "variant": "blur_erasure",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0012_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0012_tamper_blur_erasure.json",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0012_tamper_blur_erasure.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0012_tamper_blur_erasure.json",
       "is_tampered": true,
-      "layout": "layout_cts2010_b"
+      "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0070",
+      "cheque_id": "CHK_0012",
+      "variant": "scan_noise_compression",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0012_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0012_tamper_scan_noise_compression.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0016",
       "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0070_clean.png",
-      "meta_path": "data_synthetic\\CHK_0070_clean.json",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0016_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0016_clean.json",
       "is_tampered": false,
       "layout": "layout_cts2010_b"
     },
     {
-      "cheque_id": "CHK_0070",
-      "variant": "payee_alteration",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0070_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0070_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0070",
+      "cheque_id": "CHK_0016",
       "variant": "scan_noise_compression",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0070_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0070_tamper_scan_noise_compression.json",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0016_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0016_tamper_scan_noise_compression.json",
       "is_tampered": true,
       "layout": "layout_cts2010_b"
     },
     {
-      "cheque_id": "CHK_0087",
+      "cheque_id": "CHK_0016",
+      "variant": "payee_alteration",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0016_tamper_payee_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0016_tamper_payee_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0010",
       "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0087_clean.png",
-      "meta_path": "data_synthetic\\CHK_0087_clean.json",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0010_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0010_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0010",
+      "variant": "amount_alteration",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0010_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0010_tamper_amount_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0010",
+      "variant": "scan_noise_compression",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0010_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0010_tamper_scan_noise_compression.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0026",
+      "variant": "clean",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0026_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0026_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0026",
+      "variant": "amount_alteration",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0026_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0026_tamper_amount_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0026",
+      "variant": "copy_move_patch",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0026_tamper_copy_move_patch.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0026_tamper_copy_move_patch.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0030",
+      "variant": "clean",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0030_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0030_clean.json",
       "is_tampered": false,
       "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0087",
+      "cheque_id": "CHK_0030",
+      "variant": "payee_alteration",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0030_tamper_payee_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0030_tamper_payee_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0030",
+      "variant": "amount_alteration",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0030_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0030_tamper_amount_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0022",
+      "variant": "clean",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0022_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0022_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0022",
+      "variant": "amount_alteration",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0022_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0022_tamper_amount_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0022",
+      "variant": "blur_erasure",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0022_tamper_blur_erasure.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0022_tamper_blur_erasure.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0017",
+      "variant": "clean",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0017_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0017_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0017",
+      "variant": "forged_signature",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0017_tamper_forged_signature.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0017_tamper_forged_signature.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0017",
+      "variant": "scan_noise_compression",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0017_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0017_tamper_scan_noise_compression.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0028",
+      "variant": "clean",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0028_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0028_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0028",
+      "variant": "scan_noise_compression",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0028_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0028_tamper_scan_noise_compression.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0028",
+      "variant": "amount_alteration",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0028_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0028_tamper_amount_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0002",
+      "variant": "clean",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0002_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0002_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0002",
+      "variant": "scan_noise_compression",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0002_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0002_tamper_scan_noise_compression.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0002",
+      "variant": "payee_alteration",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0002_tamper_payee_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0002_tamper_payee_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0014",
+      "variant": "clean",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0014_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0014_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0014",
+      "variant": "payee_alteration",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0014_tamper_payee_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0014_tamper_payee_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0014",
+      "variant": "blur_erasure",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0014_tamper_blur_erasure.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0014_tamper_blur_erasure.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0019",
+      "variant": "clean",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0019_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0019_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0019",
+      "variant": "scan_noise_compression",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0019_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0019_tamper_scan_noise_compression.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0019",
+      "variant": "forged_signature",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0019_tamper_forged_signature.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0019_tamper_forged_signature.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0003",
+      "variant": "clean",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0003_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0003_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0003",
+      "variant": "payee_alteration",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0003_tamper_payee_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0003_tamper_payee_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0003",
+      "variant": "amount_alteration",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0003_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0003_tamper_amount_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0018",
+      "variant": "clean",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0018_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0018_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0018",
+      "variant": "copy_move_patch",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0018_tamper_copy_move_patch.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0018_tamper_copy_move_patch.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0018",
+      "variant": "forged_signature",
+      "split": "train",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0018_tamper_forged_signature.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0018_tamper_forged_signature.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0029",
+      "variant": "clean",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0029_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0029_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0029",
+      "variant": "blur_erasure",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0029_tamper_blur_erasure.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0029_tamper_blur_erasure.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0029",
+      "variant": "amount_alteration",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0029_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0029_tamper_amount_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0005",
+      "variant": "clean",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0005_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0005_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0005",
+      "variant": "payee_alteration",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0005_tamper_payee_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0005_tamper_payee_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0005",
+      "variant": "scan_noise_compression",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0005_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0005_tamper_scan_noise_compression.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0025",
+      "variant": "clean",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0025_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0025_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0025",
+      "variant": "forged_signature",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0025_tamper_forged_signature.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0025_tamper_forged_signature.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0025",
+      "variant": "amount_alteration",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0025_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0025_tamper_amount_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_b"
+    },
+    {
+      "cheque_id": "CHK_0008",
+      "variant": "clean",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0008_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0008_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0008",
+      "variant": "copy_move_patch",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0008_tamper_copy_move_patch.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0008_tamper_copy_move_patch.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0008",
+      "variant": "blur_erasure",
+      "split": "val",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0008_tamper_blur_erasure.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0008_tamper_blur_erasure.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_c"
+    },
+    {
+      "cheque_id": "CHK_0009",
+      "variant": "clean",
+      "split": "test",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0009_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0009_clean.json",
+      "is_tampered": false,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0009",
       "variant": "copy_move_patch",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0087_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0087_tamper_copy_move_patch.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0009_tamper_copy_move_patch.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0009_tamper_copy_move_patch.json",
       "is_tampered": true,
       "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0087",
-      "variant": "scan_noise_compression",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0087_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0087_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0014",
-      "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0014_clean.png",
-      "meta_path": "data_synthetic\\CHK_0014_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0014",
+      "cheque_id": "CHK_0009",
       "variant": "amount_alteration",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0014_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0014_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0014",
-      "variant": "scan_noise_compression",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0014_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0014_tamper_scan_noise_compression.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0018",
-      "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0018_clean.png",
-      "meta_path": "data_synthetic\\CHK_0018_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0018",
-      "variant": "copy_move_patch",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0018_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0018_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0018",
-      "variant": "payee_alteration",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0018_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0018_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0029",
-      "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0029_clean.png",
-      "meta_path": "data_synthetic\\CHK_0029_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0029",
-      "variant": "scan_noise_compression",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0029_tamper_scan_noise_compression.png",
-      "meta_path": "data_synthetic\\CHK_0029_tamper_scan_noise_compression.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0009_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0009_tamper_amount_alteration.json",
       "is_tampered": true,
       "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0029",
-      "variant": "copy_move_patch",
+      "cheque_id": "CHK_0024",
+      "variant": "clean",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0029_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0029_tamper_copy_move_patch.json",
-      "is_tampered": true,
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0024_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0024_clean.json",
+      "is_tampered": false,
       "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0032",
-      "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0032_clean.png",
-      "meta_path": "data_synthetic\\CHK_0032_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0032",
-      "variant": "copy_move_patch",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0032_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0032_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0032",
+      "cheque_id": "CHK_0024",
       "variant": "blur_erasure",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0032_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0032_tamper_blur_erasure.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0024_tamper_blur_erasure.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0024_tamper_blur_erasure.json",
       "is_tampered": true,
-      "layout": "layout_cts2010_b"
+      "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0036",
+      "cheque_id": "CHK_0024",
+      "variant": "amount_alteration",
+      "split": "test",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0024_tamper_amount_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0024_tamper_amount_alteration.json",
+      "is_tampered": true,
+      "layout": "layout_cts2010_a"
+    },
+    {
+      "cheque_id": "CHK_0001",
       "variant": "clean",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0036_clean.png",
-      "meta_path": "data_synthetic\\CHK_0036_clean.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0001_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0001_clean.json",
       "is_tampered": false,
       "layout": "layout_cts2010_b"
     },
     {
-      "cheque_id": "CHK_0036",
+      "cheque_id": "CHK_0001",
       "variant": "copy_move_patch",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0036_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0036_tamper_copy_move_patch.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0001_tamper_copy_move_patch.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0001_tamper_copy_move_patch.json",
       "is_tampered": true,
       "layout": "layout_cts2010_b"
     },
     {
-      "cheque_id": "CHK_0036",
+      "cheque_id": "CHK_0001",
       "variant": "payee_alteration",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0036_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0036_tamper_payee_alteration.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0001_tamper_payee_alteration.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0001_tamper_payee_alteration.json",
       "is_tampered": true,
       "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0095",
-      "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0095_clean.png",
-      "meta_path": "data_synthetic\\CHK_0095_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0095",
-      "variant": "payee_alteration",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0095_tamper_payee_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0095_tamper_payee_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0095",
-      "variant": "copy_move_patch",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0095_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0095_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_a"
     },
     {
       "cheque_id": "CHK_0004",
       "variant": "clean",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0004_clean.png",
-      "meta_path": "data_synthetic\\CHK_0004_clean.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0004_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0004_clean.json",
       "is_tampered": false,
       "layout": "layout_cts2010_b"
     },
@@ -2641,73 +778,46 @@
       "cheque_id": "CHK_0004",
       "variant": "blur_erasure",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0004_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0004_tamper_blur_erasure.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0004_tamper_blur_erasure.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0004_tamper_blur_erasure.json",
       "is_tampered": true,
       "layout": "layout_cts2010_b"
     },
     {
       "cheque_id": "CHK_0004",
-      "variant": "amount_alteration",
+      "variant": "forged_signature",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0004_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0004_tamper_amount_alteration.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0004_tamper_forged_signature.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0004_tamper_forged_signature.json",
       "is_tampered": true,
       "layout": "layout_cts2010_b"
     },
     {
-      "cheque_id": "CHK_0015",
+      "cheque_id": "CHK_0021",
       "variant": "clean",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0015_clean.png",
-      "meta_path": "data_synthetic\\CHK_0015_clean.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0021_clean.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0021_clean.json",
       "is_tampered": false,
       "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0015",
+      "cheque_id": "CHK_0021",
       "variant": "blur_erasure",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0015_tamper_blur_erasure.png",
-      "meta_path": "data_synthetic\\CHK_0015_tamper_blur_erasure.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0021_tamper_blur_erasure.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0021_tamper_blur_erasure.json",
       "is_tampered": true,
       "layout": "layout_cts2010_a"
     },
     {
-      "cheque_id": "CHK_0015",
-      "variant": "amount_alteration",
+      "cheque_id": "CHK_0021",
+      "variant": "scan_noise_compression",
       "split": "test",
-      "image_path": "data_synthetic\\CHK_0015_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0015_tamper_amount_alteration.json",
+      "image_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0021_tamper_scan_noise_compression.png",
+      "meta_path": "D:\\ACTIVE_PROJECTS\\Check_Forgery_Audit_Engine\\ML_mini_project\\data_synthetic\\CHK_0021_tamper_scan_noise_compression.json",
       "is_tampered": true,
       "layout": "layout_cts2010_a"
-    },
-    {
-      "cheque_id": "CHK_0082",
-      "variant": "clean",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0082_clean.png",
-      "meta_path": "data_synthetic\\CHK_0082_clean.json",
-      "is_tampered": false,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0082",
-      "variant": "copy_move_patch",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0082_tamper_copy_move_patch.png",
-      "meta_path": "data_synthetic\\CHK_0082_tamper_copy_move_patch.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
-    },
-    {
-      "cheque_id": "CHK_0082",
-      "variant": "amount_alteration",
-      "split": "test",
-      "image_path": "data_synthetic\\CHK_0082_tamper_amount_alteration.png",
-      "meta_path": "data_synthetic\\CHK_0082_tamper_amount_alteration.json",
-      "is_tampered": true,
-      "layout": "layout_cts2010_b"
     }
   ]
 }

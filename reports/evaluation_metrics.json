@@ -7,7 +7,7 @@
   },
   "amount_validation_accuracy": 0.8,
   "signature_verification": {
-    "roc_auc": 0.92,
+    "roc_auc": 1.0,
     "chosen_threshold": 0.65,
     "evaluated_pairs": 15
   },
@@ -24,9 +24,9 @@
     }
   },
   "latency_seconds": {
-    "median_per_sample": 3.08,
-    "p95_per_sample": 8.98,
-    "target_bound_s": 10.0
+    "median_per_sample": 1.52,
+    "p95_per_sample": 1.57,
+    "target_bound_s": 5.0
   },
   "failure_case_analysis": [
     {

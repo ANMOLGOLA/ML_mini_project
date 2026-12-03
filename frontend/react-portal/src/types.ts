@@ -58,6 +58,7 @@ export interface RiskAssessment {
 
 export interface AuditResponse {
   status: string;
+  check_id?: string;
   record_id: number;
   cheque_id: string;
   layout_used: string;
