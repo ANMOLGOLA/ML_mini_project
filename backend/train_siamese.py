@@ -148,6 +148,9 @@ def train_and_save_model(
     model = SiameseSignatureNet(embedding_dim=128)
     criterion = nn.CosineEmbeddingLoss(margin=0.35)
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)
+    # Prevent PyTorch 2.x Adam from probing CUDA streams on ZeroGPU CPU containers
+    if hasattr(optimizer, "_accelerator_graph_capture_health_check"):
+        optimizer._accelerator_graph_capture_health_check = lambda: None
 
     print(f"Training SiameseSignatureNet on {len(train_ds)} pairs, validating on {len(val_ds)} disjoint-signer pairs...")
 
