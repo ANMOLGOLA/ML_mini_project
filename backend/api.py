@@ -21,6 +21,7 @@ from typing import Any, Dict, Optional
 
 import cv2
 import numpy as np
+import yaml
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -42,8 +43,15 @@ from backend.database import (
     update_reviewer_decision,
 )
 from backend.field_detector import load_layout_regions
+from backend.field_ocr import crop_region
 from backend.pipeline import HEATMAPS_DIR, run_cheque_audit, warmup_models
-from backend.risk_engine import fetch_audit_records, load_risk_config, update_risk_thresholds
+from backend.risk_engine import (
+    fetch_audit_records,
+    load_risk_config,
+    update_audit_report_path,
+    update_officer_decision,
+    update_risk_thresholds,
+)
 from backend.security import (
     MAX_UPLOAD_BYTES,
     authenticate_demo_user,
@@ -60,7 +68,6 @@ async def lifespan(_app: FastAPI):
         build_full_dataset(num_clean=30, output_dir=str(PROJECT_ROOT / "data_synthetic"))
     warmup_models()
     yield
-
 
 app = FastAPI(
     title="National Cheque Truncation System (CTS-2010) Audit API",
@@ -223,14 +230,39 @@ async def get_accounts(user: Dict[str, Any] = Depends(require_role("auditor", "a
     return {"accounts": list_enrolled_accounts(DEFAULT_DB_PATH)}
 
 
+def _extract_reference_signature_from_clean_sample(sample_id: str, layout_key: str) -> Optional[np.ndarray]:
+    """Loads the genuine clean specimen signature ROI from the bank vault sample."""
+    clean_path = PROJECT_ROOT / "data_synthetic" / f"{sample_id}_clean.png"
+    if not clean_path.exists():
+        return None
+    clean_bgr = cv2.imread(str(clean_path))
+    if clean_bgr is None or clean_bgr.size == 0:
+        return None
+    layouts_file = PROJECT_ROOT / "config" / "layouts.yaml"
+    if not layouts_file.exists():
+        return None
+    with open(layouts_file, "r", encoding="utf-8") as f:
+        layouts = yaml.safe_load(f).get("layouts", {})
+    active_layout = layouts.get(layout_key) or layouts.get("layout_cts2010_a")
+    if not active_layout:
+        return None
+    sig_bounds = active_layout.get("regions", {}).get("signature")
+    if not sig_bounds:
+        return None
+    sig_crop, _ = crop_region(clean_bgr, sig_bounds)
+    return sig_crop
+
+
 @app.post("/api/audit")
 async def process_cheque_audit(
     file: Optional[UploadFile] = File(None),
+    reference_signature: Optional[UploadFile] = File(None),
     cheque_id: Optional[str] = Form(None),
     account_id: Optional[str] = Form(None),
     expected_payee: Optional[str] = Form(None),
     expected_amount: Optional[float] = Form(None),
     layout_key: str = Form("layout_cts2010_a"),
+    bank_name: str = Form("State Bank of India"),
     sample_id: Optional[str] = Form(None),
     sample_variant: Optional[str] = Form(None),
     user: Dict[str, Any] = Depends(require_role("auditor", "admin")),
@@ -252,16 +284,11 @@ async def process_cheque_audit(
         active_id = cheque_id or (Path(file.filename).stem if file.filename else None)
     elif sample_id and sample_variant:
         data_dir = PROJECT_ROOT / "data_synthetic"
-        filename = (
-            f"{sample_id}_clean.png"
-            if sample_variant == "clean"
-            else f"{sample_id}_{sample_variant}.png"
-            if sample_variant.startswith("tamper_")
-            else f"{sample_id}_tamper_{sample_variant}.png"
-        )
+        norm_variant = sample_variant.removeprefix("tamper_")
+        filename = f"{sample_id}_clean.png" if norm_variant == "clean" else f"{sample_id}_tamper_{norm_variant}.png"
         img_path = data_dir / filename
         if not img_path.exists():
-            raise HTTPException(status_code=404, detail="Synthetic sample file not found.")
+            raise HTTPException(status_code=404, detail=f"Synthetic sample file not found: {filename}")
         raw_bytes = img_path.read_bytes()
         original_bgr = cv2.imread(str(img_path))
         active_id = cheque_id or f"{sample_id}_{sample_variant}"
@@ -270,6 +297,18 @@ async def process_cheque_audit(
 
     if original_bgr is None or original_bgr.size == 0:
         raise HTTPException(status_code=400, detail="Image could not be decoded.")
+
+    # Optional specimen signature crop (uploaded or synthetic clean vault)
+    ref_specimen: Optional[np.ndarray] = None
+    if reference_signature is not None:
+        ref_bytes = await reference_signature.read()
+        if ref_bytes:
+            if len(ref_bytes) > MAX_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="Reference signature exceeds 10 MB limit.")
+            ref_arr = np.frombuffer(ref_bytes, np.uint8)
+            ref_specimen = cv2.imdecode(ref_arr, cv2.IMREAD_COLOR)
+    elif sample_id and sample_variant and not account_id:
+        ref_specimen = _extract_reference_signature_from_clean_sample(sample_id, layout_key)
 
     # Ensure uniqueness if reusing sample_id repeatedly
     result = run_cheque_audit(
@@ -280,12 +319,15 @@ async def process_cheque_audit(
         expected_payee=expected_payee.strip() if expected_payee else None,
         expected_amount=expected_amount,
         layout_key=layout_key,
+        reference_crop=ref_specimen,
         submitted_by=user.get("sub", "auditor"),
         db_path=DEFAULT_DB_PATH,
     )
 
     if result["status"] == "REJECTED_INPUT":
         return JSONResponse(status_code=422, content=result)
+
+    update_audit_report_path(result["record_id"], result["pdf_filename"], db_path=DEFAULT_DB_PATH)
 
     ocr_results = result["ocr_results"]
     fields = ocr_results["fields"]
@@ -423,6 +465,11 @@ async def download_report(filename: str):
     return FileResponse(str(pdf_path), media_type="application/pdf", filename=safe_name)
 
 
+class OfficerDecisionPayload(BaseModel):
+    decision: str
+    officer_name: str = "Off. R. Sen"
+
+
 @app.get("/api/ledger")
 async def get_audit_ledger(limit: int = 50):
     """Returns recent audit records mapped for React LedgerPage compatibility."""
@@ -475,6 +522,29 @@ async def set_thresholds(
         return {"status": "UPDATED", "thresholds": updated}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/ledger/{record_id}/decision")
+async def stamp_officer_decision(record_id: int, payload: OfficerDecisionPayload):
+    """Persists a clearing officer's Approve/Hold/Reject stamp into SQLite."""
+    try:
+        updated = update_officer_decision(
+            record_id=record_id,
+            decision=payload.decision,
+            officer_name=payload.officer_name,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    if not updated:
+        raise HTTPException(status_code=404, detail=f"Audit record #{record_id} not found.")
+
+    return {
+        "status": "SUCCESS",
+        "record_id": record_id,
+        "officer_decision": payload.decision.strip().upper(),
+        "officer_name": payload.officer_name.strip(),
+    }
 
 
 if __name__ == "__main__":

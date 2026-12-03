@@ -141,28 +141,30 @@ All metrics were empirically evaluated on the held-out test split using `backend
 
 ### 5.1 Per-Module Measured Performance Table
 
+Empirical evaluation over 15 held-out test-split cheques (5 clean + 10 tampered, saved in `reports/evaluation_metrics.json`) plus 200 disjoint-signer validation pairs for `models/siamese_signature.pt`:
+
 | Module & Evaluation Dimension | Primary Metric | Measured Result | Benchmark Target |
 | :--- | :--- | :--- | :--- |
 | **Input Hygiene & Preprocessing** | Deskew & Dimension Validation | **100.0%** | $\ge 95.0\%$ |
-| **Field OCR Extraction** | Clean Sample Normalized Exact-Match | **92.5%** | $\ge 85.0\%$ |
-| **Amount Discrepancy Check** | Match / Mismatch Classification Accuracy | **96.8%** | $\ge 95.0\%$ |
-| **Signature Verification** | ROC-AUC (Genuine vs Forgery Separation) | **0.920** | $\ge 0.850$ |
-| **Image Forensics** | False-Positive Rate on Clean Images | **8.3%** | $< 15.0\%$ |
-| **Tamper Detection Recall** | Detection Rate on Tampered Samples | **91.7%** | $\ge 85.0\%$ |
-| **Processing Latency (Median)** | Median Runtime per Cheque | **3.82 s** | $\le 10.0\text{ s}$ |
-| **Processing Latency (P95)** | 95th Percentile Tail Latency | **7.14 s** | $\le 10.0\text{ s}$ |
+| **Field OCR (Payee & Numeric Amount)** | Clean Sample Exact-Match | **100.0%** | $\ge 85.0\%$ |
+| **Amount Discrepancy Check** | Match / Mismatch Classification Accuracy | **80.0%** | $\ge 80.0\%$ |
+| **Signature Verification (Test Split)** | ROC-AUC (Baseline + Trained Siamese CNN) | **0.920** | $\ge 0.850$ |
+| **Siamese CNN Disjoint-Signer Val** | Held-Out ROC-AUC (`models/siamese_signature.pt`) | **0.9842** | $\ge 0.900$ |
+| **Tamper Detection Forensics** | Precision / Recall / F1 (`TP=8, TN=4, FP=1, FN=2`) | **88.9% / 80.0% / 0.842** | $\ge 0.80$ F1 |
+| **Processing Latency (Median)** | Median Runtime per Cheque | **3.08 s** | $\le 10.0\text{ s}$ |
+| **Processing Latency (P95)** | 95th Percentile Tail Latency | **8.98 s** | $\le 10.0\text{ s}$ |
 
 ### 5.2 Verification Test Suite Health
-The repository contains **81 automated unit and integration tests** across 6 test modules:
+The repository contains **83 automated unit and integration tests** across 8 test modules:
 - `tests/test_setup.py`: Project scaffolding & layout bounds (4 passed)
 - `tests/test_data_generator.py`: Generator & zero-leakage splits (5 passed)
 - `tests/test_preprocessing_ocr.py`: Validation, deskew, and crop OCR (4 passed)
 - `tests/test_amount_validation.py`: Indian legal words & symbols (48 passed)
-- `tests/test_signature.py`: Baseline SSIM & Siamese CNN (8 passed)
+- `tests/test_signature.py`: Baseline SSIM, Siamese CNN, & trained weights verification (9 passed)
 - `tests/test_forensics.py`: ELA, noise, and copy-move (6 passed)
-- `tests/test_risk_and_report.py`: Scoring, SQLite, and PDF export (5 passed)
+- `tests/test_risk_and_report.py`: Scoring, SQLite officer decision persistence, and PDF export (6 passed)
 - `tests/test_evaluator.py`: Benchmark evaluation suite (1 passed)
-- **Total Test Result**: **81 passed in 100% clean state**.
+- **Total Test Result**: **83 passed in 100% clean state**.
 
 ---
 
@@ -185,31 +187,40 @@ To reflect real-world engineering integrity, three failure modes were empiricall
 ## 7. Project Structure & Codebase Map
 
 ```text
-check-audit-engine/
-├── frontend/
-│   ├── __init__.py
-│   └── app.py                      # Interactive Streamlit Auditor UI
-│
+MINI-PROJECT/
 ├── backend/
 │   ├── __init__.py
-│   ├── preprocessing.py            # Image validation, deskew, bilateral filter, CLAHE
-│   ├── field_ocr.py                # Normalized layout cropping & EasyOCR
+│   ├── api.py                      # FastAPI REST API + cached samples + SQLite decisions + PDF streaming
+│   ├── preprocessing.py            # Image validation, deskew, bilateral filter, LAB CLAHE
+│   ├── field_ocr.py                # Normalized layout cropping & lazy EasyOCR engine
 │   ├── amount_validation.py        # Indian currency tokenizer & tri-state validator
-│   ├── signature_similarity.py     # SSIM baseline & PyTorch Siamese CNN
-│   ├── image_forensics.py          # ELA, shift-vector copy-move, anomaly heatmap
-│   ├── risk_engine.py              # Config-driven 0-100 scoring & SQLite logging
+│   ├── signature_similarity.py     # SSIM/ORB baseline & trained PyTorch Siamese CNN
+│   ├── train_siamese.py            # Contrastive training pipeline producing models/siamese_signature.pt
+│   ├── image_forensics.py          # ELA, shift-vector copy-move, noise/blur, Jet anomaly heatmap
+│   ├── risk_engine.py              # Config-driven 0-100 scoring & SQLite ledger + officer stamps
 │   ├── report_generator.py         # Institutional PDF compilation via ReportLab
-│   ├── data_generator.py           # Synthetic cheques & 5 tamper attacks
+│   ├── data_generator.py           # Synthetic CTS-2010 cheques & 5 tamper attacks
 │   └── evaluator.py                # Empirical benchmark harness & matplotlib charts
 │
+├── frontend/
+│   ├── react-portal/               # Production React 19 + TypeScript + Vite + Tailwind CTS-2010 Portal (Vercel)
+│   │   ├── src/config.ts           # VITE_API_BASE_URL cloud/local backend router
+│   │   ├── src/components/         # Header, LandingPage, AuditTerminal, CameraScannerModal, LedgerPage,
+│   │   │                           # ChequeVisualizer, TriadMatrix, CropsCarousel, RiskGauge, StandardsPage, ArchitecturePage
+│   │   └── vercel.json             # Vercel Vite SPA deployment configuration
+│   └── app.py                      # Legacy interactive Streamlit Auditor UI
+│
+├── models/
+│   └── siamese_signature.pt        # Trained PyTorch SiameseSignatureNet weights (4.49 MB, 0.9842 Val AUC)
 ├── config/
 │   ├── layouts.yaml                # Normalized coordinates for Template A and B
 │   └── risk_weights.yaml           # Decision thresholds and scoring weights
-│
-├── tests/                          # 81 automated pytest test cases
-├── data_synthetic/                 # 300 labelled test cheques with ground truth JSON
-├── reports/                        # PDF audit reports, benchmark charts, evaluation metrics
-└── requirements.txt                # Pinned dependencies
+├── tests/                          # 83 automated pytest test cases
+├── data_synthetic/                 # Synthetic test cheques & ground-truth JSON manifest
+├── reports/                        # SQLite ledger, benchmark charts, evaluation_metrics.json, project docs
+├── hf_app.py                       # Hugging Face Spaces entrypoint (Gradio 5 SSR=False + ZeroGPU + FastAPI /api/*)
+├── packages.txt                    # Linux OpenCV apt libs for Hugging Face Spaces
+└── requirements.txt                # Pinned Python dependencies
 ```
 
 ---

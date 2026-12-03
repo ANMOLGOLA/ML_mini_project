@@ -167,19 +167,25 @@ def reset_siamese_cache() -> None:
     _SIAMESE_WEIGHTS_LOADED = False
 
 
-def get_siamese_network(weights_path: Union[str, Path] = DEFAULT_SIAMESE_WEIGHTS) -> SiameseSignatureNet:
+def get_siamese_network(weights_path: Union[str, Path, None] = DEFAULT_SIAMESE_WEIGHTS) -> SiameseSignatureNet:
     """Loads or initializes the Siamese Verification Network."""
     global _SIAMESE_NET, _SIAMESE_WEIGHTS_LOADED
     if _SIAMESE_NET is None:
         net = SiameseSignatureNet()
-        p = Path(weights_path)
+        default_path = Path(__file__).resolve().parent.parent / "models" / "siamese_signature.pt"
+        p = Path(weights_path) if weights_path else default_path
         if p.exists():
             try:
                 state = torch.load(p, map_location="cpu", weights_only=True)
                 net.load_state_dict(state)
                 _SIAMESE_WEIGHTS_LOADED = True
             except Exception:
-                _SIAMESE_WEIGHTS_LOADED = False
+                try:
+                    state = torch.load(p, map_location="cpu")
+                    net.load_state_dict(state)
+                    _SIAMESE_WEIGHTS_LOADED = True
+                except Exception:
+                    _SIAMESE_WEIGHTS_LOADED = False
         net.eval()
         _SIAMESE_NET = net
     return _SIAMESE_NET

@@ -4,7 +4,14 @@ from pathlib import Path
 import os
 import pytest
 
-from backend.risk_engine import build_risk_summary, log_audit_record, fetch_audit_records, init_audit_db
+from backend.risk_engine import (
+    build_risk_summary,
+    log_audit_record,
+    fetch_audit_records,
+    init_audit_db,
+    update_audit_report_path,
+    update_officer_decision,
+)
 from backend.report_generator import generate_report
 
 
@@ -135,3 +142,30 @@ def test_pdf_report_generation(tmp_path, mock_clean_signals):
 
     assert os.path.exists(generated_path)
     assert os.path.getsize(generated_path) > 1000  # Valid non-empty PDF
+
+
+def test_officer_decision_and_report_path_persistence(tmp_path, mock_clean_signals):
+    """Verify officer decision stamps and PDF filenames persist cleanly in SQLite."""
+    test_db = tmp_path / "test_decisions.db"
+    summary = build_risk_summary(mock_clean_signals)
+    row_id = log_audit_record(
+        cheque_id="CHK_STAMP_001",
+        layout_used="layout_cts2010_a",
+        payee="Priya Nair",
+        amount=75000.0,
+        risk_summary=summary,
+        signals=mock_clean_signals,
+        db_path=test_db,
+        bank_name="State Bank of India",
+    )
+    update_audit_report_path(row_id, "audit_report_CHK_STAMP_001.pdf", db_path=test_db)
+    updated = update_officer_decision(row_id, "HOLD", "Off. R. Sen", db_path=test_db)
+    assert updated is True
+
+    rec = fetch_audit_records(limit=5, db_path=test_db)[0]
+    assert rec["officer_decision"] == "HOLD"
+    assert rec["officer_name"] == "Off. R. Sen"
+    assert rec["status"] == "UNDER_REVIEW"
+    assert rec["report_path"] == "audit_report_CHK_STAMP_001.pdf"
+    assert rec["payee"] == "Priya Nair"
+    assert rec["amount"] == 75000.0

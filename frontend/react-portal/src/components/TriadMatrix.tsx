@@ -85,22 +85,28 @@ export const TriadMatrix: React.FC<TriadMatrixProps> = ({ auditResult }) => {
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-red-100 text-red-800 border border-red-300">
                 <AlertOctagon className="w-3.5 h-3.5" /> DIVERGENT
               </span>
+            ) : signature_check.status === 'UNABLE_TO_DETERMINE' ? (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 border border-amber-300">
+                <HelpCircle className="w-3.5 h-3.5" /> INCONCLUSIVE
+              </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 border border-amber-300">
-                <HelpCircle className="w-3.5 h-3.5" /> NO REF CARD
+                <HelpCircle className="w-3.5 h-3.5" /> NO REF SPECIMEN
               </span>
             )}
           </div>
 
           <div className="space-y-2 py-1">
             <div className="flex justify-between items-center bg-slate-50 p-2 rounded border border-slate-200 text-xs font-mono">
-              <span className="text-slate-500 font-sans font-bold text-[11px]">SSIM + ORB Metric:</span>
+              <span className="text-slate-500 font-sans font-bold text-[11px]">SSIM + ORB Baseline:</span>
               <span className="font-bold text-slate-900">
-                {(signature_check.baseline_score * 100).toFixed(1)}%
+                {signature_check.status === 'NO_REFERENCE_PROVIDED'
+                  ? 'N/A'
+                  : `${(signature_check.baseline_score * 100).toFixed(1)}%`}
               </span>
             </div>
             <div className="flex justify-between items-center bg-slate-50 p-2 rounded border border-slate-200 text-xs font-mono">
-              <span className="text-slate-500 font-sans font-bold text-[11px]">Siamese Embedding:</span>
+              <span className="text-slate-500 font-sans font-bold text-[11px]">Trained Siamese CNN:</span>
               <span className="font-bold text-purple-700">
                 {signature_check.siamese_score != null
                   ? `${(signature_check.siamese_score * 100).toFixed(1)}%`
