@@ -11,6 +11,7 @@ from typing import Optional
 
 import cv2
 import numpy as np
+import yaml
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -23,7 +24,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from backend.preprocessing import preprocess_image
-from backend.field_ocr import extract_fields, load_layout_config, crop_region
+from backend.field_ocr import extract_fields, crop_region
 from backend.amount_validation import validate_amounts
 from backend.signature_similarity import compare_signature
 from backend.image_forensics import detect_image_anomalies
@@ -134,14 +135,19 @@ def _extract_reference_signature_from_clean_sample(sample_id: str, layout_key: s
     clean_bgr = cv2.imread(str(clean_path))
     if clean_bgr is None or clean_bgr.size == 0:
         return None
-    layouts = load_layout_config()
+    layouts_file = PROJECT_ROOT / "config" / "layouts.yaml"
+    if not layouts_file.exists():
+        return None
+    with open(layouts_file, "r", encoding="utf-8") as f:
+        layouts = yaml.safe_load(f).get("layouts", {})
     active_layout = layouts.get(layout_key) or layouts.get("layout_cts2010_a")
     if not active_layout:
         return None
     sig_bounds = active_layout.get("regions", {}).get("signature")
     if not sig_bounds:
         return None
-    return crop_region(clean_bgr, sig_bounds)
+    sig_crop, _ = crop_region(clean_bgr, sig_bounds)
+    return sig_crop
 
 
 @app.post("/api/audit")
