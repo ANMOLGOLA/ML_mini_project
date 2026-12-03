@@ -116,7 +116,7 @@ class SyntheticChequeGenerator:
         self.font_title = self._get_font(["arialbd.ttf", "calibrib.ttf", "segoeuib.ttf"], 26)
         self.font_subtitle = self._get_font(["arial.ttf", "calibri.ttf"], 15)
         self.font_body = self._get_font(["arial.ttf", "calibri.ttf"], 20)
-        self.font_handwriting = self._get_font(["segoepr.ttf", "comic.ttf", "ariali.ttf"], 22)
+        self.font_handwriting = self._get_font(["ariali.ttf", "calibrii.ttf", "segoepr.ttf"], 22)
         self.font_micr = self._get_font(["consola.ttf", "cour.ttf"], 22)
 
     def _get_font(self, font_names: List[str], size: int) -> ImageFont.ImageFont:
@@ -216,22 +216,22 @@ class SyntheticChequeGenerator:
         for i in range(8):
             bx = dx + i * box_w
             draw.line([(bx, dy), (bx, dy + dh)], fill=(180, 180, 180), width=1)
-            draw.text((bx + 3, dy + 2), date_str[i], fill=(20, 20, 20), font=self.font_subtitle)
+            draw.text((bx + 8, dy + 14), date_str[i], fill=(20, 20, 20), font=self.font_body)
 
         # Payee Region
         p_cfg = regions["payee"]
         px, py, pw, ph = int(p_cfg["x"] * w), int(p_cfg["y"] * h), int(p_cfg["w"] * w), int(p_cfg["h"] * h)
-        draw.text((px, py - 18), "PAY", fill=(50, 50, 50), font=self.font_subtitle)
-        draw.line([(px, py + ph - 5), (px + pw, py + ph - 5)], fill=(170, 170, 170), width=1)
-        draw.text((px + 20, py), payee_name, fill=(20, 20, 40), font=self.font_handwriting)
+        draw.text((30, py + 10), "PAY", fill=(50, 50, 50), font=self.font_subtitle)
+        draw.line([(px, py + ph - 4), (px + pw, py + ph - 4)], fill=(170, 170, 170), width=1)
+        draw.text((px + 20, py + 8), payee_name, fill=(20, 20, 40), font=self.font_handwriting)
 
         # Amount in Words Region
         w_cfg = regions["amount_words"]
         wx, wy, ww, wh = int(w_cfg["x"] * w), int(w_cfg["y"] * h), int(w_cfg["w"] * w), int(w_cfg["h"] * h)
-        draw.text((wx, wy - 18), "RUPEES", fill=(50, 50, 50), font=self.font_subtitle)
-        draw.line([(wx, wy + int(wh * 0.45)), (wx + ww, wy + int(wh * 0.45))], fill=(170, 170, 170), width=1)
+        draw.text((30, wy + 10), "RUPEES", fill=(50, 50, 50), font=self.font_subtitle)
+        draw.line([(wx, wy + int(wh * 0.52)), (wx + ww, wy + int(wh * 0.52))], fill=(170, 170, 170), width=1)
         draw.line([(wx, wy + wh - 5), (wx + ww, wy + wh - 5)], fill=(170, 170, 170), width=1)
-        draw.text((wx + 20, wy), amt_words, fill=(20, 20, 40), font=self.font_handwriting)
+        draw.text((wx + 20, wy + 8), amt_words, fill=(20, 20, 40), font=self.font_handwriting)
 
         # Amount in Numbers Region
         n_cfg = regions["amount_numbers"]
@@ -240,14 +240,26 @@ class SyntheticChequeGenerator:
         draw.text((nx + 8, ny + int(nh * 0.2)), "₹", fill=(50, 50, 50), font=self.font_title)
         draw.text((nx + 35, ny + int(nh * 0.22)), amt_num_str, fill=(10, 10, 30), font=self.font_body)
 
-        # Account number box
-        draw.text((px, py + ph + 15), f"A/C NO. {account_no}", fill=(30, 30, 50), font=self.font_subtitle)
+        # Account number box cleanly placed below amount_words region
+        draw.text((wx, wy + wh + 14), f"A/C NO. {account_no}", fill=(30, 30, 50), font=self.font_subtitle)
 
         # Signature Region
         s_cfg = regions["signature"]
         sx, sy, sw, sh = int(s_cfg["x"] * w), int(s_cfg["y"] * h), int(s_cfg["w"] * w), int(s_cfg["h"] * h)
         draw.text((sx + 20, sy + sh - 20), "Authorised Signatory", fill=(80, 80, 80), font=self.font_subtitle)
         self._draw_simulated_signature(draw, (sx, sy, sw, sh - 25))
+
+        # Stamp / Bank Clearing Seal Region (if defined in layout)
+        if "stamp" in regions:
+            st_cfg = regions["stamp"]
+            stx, sty, stw, sth = int(st_cfg["x"] * w), int(st_cfg["y"] * h), int(st_cfg["w"] * w), int(st_cfg["h"] * h)
+            cx, cy = stx + stw // 2, sty + sth // 2
+            rad = min(stw, sth) // 2 - 8
+            if rad > 15:
+                draw.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=(30, 70, 150), width=2)
+                draw.ellipse([cx - rad + 5, cy - rad + 5, cx + rad - 5, cy + rad - 5], outline=(30, 70, 150), width=1)
+                draw.text((cx - rad + 12, cy - 10), "CTS CLEARED", fill=(30, 70, 150), font=self.font_subtitle)
+                draw.text((cx - rad + 18, cy + 8), bank["ifsc"][:4], fill=(30, 70, 150), font=self.font_subtitle)
 
         # MICR Band at bottom
         m_cfg = regions["micr_band"]
@@ -388,6 +400,36 @@ class ChequeTamperGenerator:
         tampered_meta["tamper_regions"].append({"region": "full_image", "bbox": [0, 0, img.size[0], img.size[1]]})
         return noisy_img, tampered_meta
 
+    def apply_forged_signature(self, img: Image.Image, meta: Dict[str, Any]) -> Tuple[Image.Image, Dict[str, Any]]:
+        """Replaces the genuine signature strokes with an impostor signature."""
+        tampered_img = img.copy()
+        draw = ImageDraw.Draw(tampered_img)
+        w, h = tampered_img.size
+        layout = self.layouts_cfg[meta["layout_key"]]
+        s_cfg = layout["regions"]["signature"]
+        sx, sy, sw, sh = int(s_cfg["x"] * w), int(s_cfg["y"] * h), int(s_cfg["w"] * w), int(s_cfg["h"] * h)
+
+        # Cleanly blank out genuine strokes while leaving label intact
+        patch_box = [sx + 4, sy + 4, sx + sw - 4, sy + sh - 24]
+        draw.rectangle(patch_box, fill=(250, 252, 255))
+
+        # Draw distinctly different angular impostor strokes
+        pts = [
+            (sx + int(sw * 0.12), sy + int(sh * 0.25)),
+            (sx + int(sw * 0.28), sy + int(sh * 0.65)),
+            (sx + int(sw * 0.45), sy + int(sh * 0.18)),
+            (sx + int(sw * 0.62), sy + int(sh * 0.68)),
+            (sx + int(sw * 0.82), sy + int(sh * 0.22)),
+        ]
+        draw.line(pts, fill=(10, 10, 60), width=3)
+        draw.ellipse([sx + int(sw * 0.35), sy + int(sh * 0.25), sx + int(sw * 0.55), sy + int(sh * 0.55)], outline=(10, 10, 60), width=2)
+
+        tampered_meta = json.loads(json.dumps(meta))
+        tampered_meta["is_tampered"] = True
+        tampered_meta["tamper_type"] = "forged_signature"
+        tampered_meta["tamper_regions"].append({"region": "signature", "bbox": patch_box})
+        return tampered_img, tampered_meta
+
 
 def build_full_dataset(
     output_dir: str = "data_synthetic",
@@ -443,11 +485,13 @@ def build_full_dataset(
         tamperer.apply_copy_move_patch,
         tamperer.apply_blur_erasure,
         tamperer.apply_scan_noise_and_compression,
+        tamperer.apply_forged_signature,
     ]
 
+    layout_keys = ["layout_cts2010_a", "layout_cts2010_b", "layout_cts2010_c"]
     for cid in cheque_ids:
         split = split_assignment[cid]
-        layout_key = "layout_cts2010_a" if (int(cid.split("_")[1]) % 2 == 1) else "layout_cts2010_b"
+        layout_key = layout_keys[int(cid.split("_")[1]) % len(layout_keys)]
 
         # 1. Generate clean cheque
         clean_img, clean_meta = generator.generate_single(cid, layout_key=layout_key)

@@ -12,14 +12,24 @@ risk_scoring:
   amount_validation:
     status_weights:
       MATCH: 0
-      MISMATCH: 45
-      UNABLE_TO_DETERMINE: 15
-      MISSING_CHECK: 10
+      MISMATCH: 65
+      UNABLE_TO_DETERMINE: 30
+      MISSING_CHECK: 15
+
+  # Weights contributed by payee fuzzy similarity check
+  payee_validation:
+    similarity_threshold: 0.85
+    weights:
+      MATCH: 0
+      PARTIAL_SUSPICIOUS: 20
+      MISMATCH: 35
+      NO_EXPECTED_PAYEE: 0
+      UNABLE_TO_DETERMINE: 10
 
   # Weights contributed by signature verification
   signature_verification:
     baseline_similarity_threshold: 0.65  # SSIM threshold for baseline check
-    siamese_similarity_threshold: 0.75   # Cosine similarity for Siamese embeddings
+    siamese_similarity_threshold: 0.78   # Cosine similarity for Siamese embeddings
     weights:
       PASS: 0
       SUSPICIOUS_DIVERGENCE: 35
@@ -29,10 +39,11 @@ risk_scoring:
   # Weights contributed by digital image forensics & tamper indicators
   image_forensics:
     weights:
-      ela_high_variance: 20            # Error Level Analysis anomaly on payee/amount
+      ela_high_variance: 30            # Error Level Analysis anomaly on payee/amount
       copy_move_match_found: 25        # High concentration of duplicate keypoints
       noise_variance_inconsistent: 15  # Inconsistent sensor noise across crops
       edge_blur_discontinuity: 10      # Smudge/erasure artifact around text lines
+      patch_cnn_tamper_detected: 25    # Deep patch classifier tamper hotspot
       max_forensics_cap: 45            # Maximum cumulative weight from forensic signals
 
   # Metadata & input hygiene checks

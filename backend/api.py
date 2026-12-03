@@ -1,59 +1,114 @@
 """FastAPI Backend Server for National Cheque Truncation & Forensic Audit Portal.
-Serves REST API endpoints for cheque processing, forensic analysis, and historical ledger.
+
+Implements all 5 core REST contracts + RBAC Auth + Health/Thresholds:
+- POST /api/auth/token                (Local JWT token issuance for Auditor/Admin)
+- POST /api/signatures/enroll         (Admin: encrypt & enroll Siamese embedding)
+- POST /api/audit                     (Auditor/Admin: 5-stage audit -> check_id, risk, reasons, heatmap_url)
+- GET  /api/checks/{id}               (Auditor/Admin: full stored Check + ExtractedField + AuditResult)
+- POST /api/checks/{id}/review        (Auditor/Admin: record approve/reject/hold reviewer_decision)
+- GET  /api/log                       (Auditor/Admin: paginated audit trail)
+- GET  /api/ledger                    (Alias formatted for React LedgerPage)
+- GET/PUT /api/thresholds             (Admin: view/tune risk thresholds)
 """
 
 import base64
 import json
 import sys
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, Optional
 
 import cv2
 import numpy as np
-from fastapi import FastAPI, File, UploadFile, Form, HTTPException
-from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
-# Universal import resolution
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from backend.preprocessing import preprocess_image
-from backend.field_ocr import extract_fields
-from backend.amount_validation import validate_amounts
-from backend.signature_similarity import compare_signature
-from backend.image_forensics import detect_image_anomalies
-from backend.risk_engine import build_risk_summary, log_audit_record, fetch_audit_records
-from backend.report_generator import generate_report
+from backend.data_generator import build_full_dataset
+from backend.database import (
+    DEFAULT_DB_PATH,
+    enroll_signature_reference,
+    fetch_paginated_log,
+    get_check_record,
+    init_database,
+    list_enrolled_accounts,
+    update_reviewer_decision,
+)
+from backend.field_detector import load_layout_regions
+from backend.pipeline import HEATMAPS_DIR, run_cheque_audit, warmup_models
+from backend.risk_engine import fetch_audit_records, load_risk_config, update_risk_thresholds
+from backend.security import (
+    MAX_UPLOAD_BYTES,
+    authenticate_demo_user,
+    require_role,
+)
+from backend.signature_similarity import extract_signature_embedding
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_database(DEFAULT_DB_PATH)
+    sample_check = PROJECT_ROOT / "data_synthetic" / "CHK_0001_clean.png"
+    if not sample_check.exists():
+        build_full_dataset(num_clean=30, output_dir=str(PROJECT_ROOT / "data_synthetic"))
+    warmup_models()
+    yield
+
 
 app = FastAPI(
     title="National Cheque Truncation System (CTS-2010) Audit API",
-    description="Government of India & RBI Electronic Cheque Clearing Engine",
-    version="1.0.0",
+    description="100% Local CPU-Only Autonomous Cheque Forgery & Payee Discrepancy Engine",
+    version="2.0.0",
+    lifespan=lifespan,
 )
 
+# Restrict CORS to explicit local dashboard origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+        "http://localhost:8501",
+        "http://127.0.0.1:8501",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 PORTAL_DIR = PROJECT_ROOT / "frontend" / "react-portal" / "dist"
 PORTAL_DIR.mkdir(parents=True, exist_ok=True)
-
-# Mount static assets from the React build if present
 REACT_ASSETS = PORTAL_DIR / "assets"
 if REACT_ASSETS.exists():
     app.mount("/assets", StaticFiles(directory=str(REACT_ASSETS)), name="assets")
 
 
+class AuthRequest(BaseModel):
+    username: str
+    password: str
+
+
+class ReviewRequest(BaseModel):
+    decision: str  # "approve" | "reject" | "hold"
+    notes: Optional[str] = None
+
+
+class ThresholdUpdateRequest(BaseModel):
+    low_risk_max: int
+    medium_risk_max: int
+
+
 def ndarray_to_base64_jpeg(arr: np.ndarray, quality: int = 85) -> str:
-    """Encodes OpenCV BGR image array to Base64 JPEG string."""
+    """Encodes OpenCV BGR image array to Base64 JPEG data URL."""
     if arr is None or arr.size == 0:
         return ""
     success, buffer = cv2.imencode(".jpg", arr, [int(cv2.IMWRITE_JPEG_QUALITY), quality])
@@ -64,16 +119,28 @@ def ndarray_to_base64_jpeg(arr: np.ndarray, quality: int = 85) -> str:
 
 @app.get("/", response_class=HTMLResponse)
 async def serve_portal():
-    """Serves the authentic National CTS Government Portal web interface."""
     index_file = PORTAL_DIR / "index.html"
     if not index_file.exists():
-        raise HTTPException(status_code=404, detail="Portal template not found.")
+        return HTMLResponse(
+            content="<h1>CTS-2010 Cheque Audit Engine API Online</h1><p>See <a href='/docs'>/docs</a></p>"
+        )
     return HTMLResponse(content=index_file.read_text(encoding="utf-8"))
+
+
+@app.post("/api/auth/token")
+async def login_for_access_token(body: AuthRequest):
+    """Issues a local JWT token for demo Auditor or Admin accounts."""
+    auth_res = authenticate_demo_user(body.username, body.password)
+    if auth_res is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid username or password.",
+        )
+    return auth_res
 
 
 @lru_cache(maxsize=1)
 def _load_sample_summaries(manifest_mtime: float) -> tuple:
-    """Caches parsed synthetic dataset manifest summaries keyed by file mtime."""
     manifest_path = PROJECT_ROOT / "data_synthetic" / "dataset_manifest.json"
     with open(manifest_path, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -91,7 +158,6 @@ def _load_sample_summaries(manifest_mtime: float) -> tuple:
 
 @app.get("/api/samples")
 async def get_synthetic_samples():
-    """Returns pre-generated CTS-2010 synthetic samples with metadata."""
     manifest_path = PROJECT_ROOT / "data_synthetic" / "dataset_manifest.json"
     if not manifest_path.exists():
         return {"samples": []}
@@ -100,17 +166,11 @@ async def get_synthetic_samples():
 
 @app.get("/api/sample-image/{cheque_id}/{variant}")
 async def get_sample_image(cheque_id: str, variant: str):
-    """Fetches sample image base64 data by cheque ID and variant."""
     data_dir = PROJECT_ROOT / "data_synthetic"
-    if variant == "clean":
-        img_name = f"{cheque_id}_clean.png"
-    else:
-        img_name = f"{cheque_id}_tamper_{variant}.png"
-
+    img_name = f"{cheque_id}_clean.png" if variant == "clean" else f"{cheque_id}_tamper_{variant}.png"
     img_path = data_dir / img_name
     if not img_path.exists():
         raise HTTPException(status_code=404, detail="Sample image not found.")
-
     bgr = cv2.imread(str(img_path))
     return {
         "cheque_id": cheque_id,
@@ -119,127 +179,158 @@ async def get_sample_image(cheque_id: str, variant: str):
     }
 
 
+@app.post("/api/signatures/enroll", status_code=status.HTTP_201_CREATED)
+async def enroll_signature(
+    account_id: str = Form(...),
+    holder_name: str = Form("Account Holder"),
+    bank_code: str = Form("CTS_INDIA"),
+    file: UploadFile = File(...),
+    user: Dict[str, Any] = Depends(require_role("admin")),
+):
+    """Admin-only: Enrolls a specimen signature as an encrypted 128-d Siamese embedding."""
+    contents = await file.read()
+    if len(contents) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Signature image exceeds 10 MB upload limit.")
+    nparr = np.frombuffer(contents, np.uint8)
+    bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+    if bgr is None or bgr.size == 0:
+        raise HTTPException(status_code=400, detail="Signature image could not be decoded.")
+
+    emb = extract_signature_embedding(bgr)
+    if emb is None:
+        raise HTTPException(status_code=422, detail="Insufficient ink strokes detected in specimen signature.")
+
+    rec = enroll_signature_reference(
+        account_id=account_id.strip(),
+        holder_name=holder_name.strip(),
+        embedding=emb,
+        enrolled_by=user.get("sub", "admin"),
+        bank_code=bank_code.strip(),
+        db_path=DEFAULT_DB_PATH,
+    )
+    return {
+        "status": "ENROLLED",
+        "ref_id": rec["ref_id"],
+        "account_id": rec["account_id"],
+        "holder_name": rec["holder_name"],
+        "embedding_sha256": rec["embedding_sha256"],
+        "created_at": rec["created_at"],
+    }
+
+
+@app.get("/api/accounts")
+async def get_accounts(user: Dict[str, Any] = Depends(require_role("auditor", "admin"))):
+    return {"accounts": list_enrolled_accounts(DEFAULT_DB_PATH)}
+
+
 @app.post("/api/audit")
 async def process_cheque_audit(
     file: Optional[UploadFile] = File(None),
-    cheque_id: str = Form("MANUAL_SCAN"),
+    cheque_id: Optional[str] = Form(None),
+    account_id: Optional[str] = Form(None),
+    expected_payee: Optional[str] = Form(None),
+    expected_amount: Optional[float] = Form(None),
     layout_key: str = Form("layout_cts2010_a"),
     sample_id: Optional[str] = Form(None),
     sample_variant: Optional[str] = Form(None),
+    user: Dict[str, Any] = Depends(require_role("auditor", "admin")),
 ):
-    """Master audit endpoint executing the full 5-stage verification pipeline."""
-    # 1. Acquire Image
+    """Executes the full 5-stage local CPU cheque audit and persists results."""
+    # Validate layout_key gracefully before image processing
+    try:
+        load_layout_regions(layout_key=layout_key)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    raw_bytes: Optional[bytes] = None
     if file is not None:
-        contents = await file.read()
-        nparr = np.frombuffer(contents, np.uint8)
+        raw_bytes = await file.read()
+        if len(raw_bytes) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="Uploaded cheque image exceeds 10 MB limit.")
+        nparr = np.frombuffer(raw_bytes, np.uint8)
         original_bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-        active_id = Path(file.filename).stem if file.filename else "MANUAL_UPLOAD"
+        active_id = cheque_id or (Path(file.filename).stem if file.filename else None)
     elif sample_id and sample_variant:
         data_dir = PROJECT_ROOT / "data_synthetic"
-        filename = f"{sample_id}_clean.png" if sample_variant == "clean" else f"{sample_id}_tamper_{sample_variant}.png"
+        filename = (
+            f"{sample_id}_clean.png"
+            if sample_variant == "clean"
+            else f"{sample_id}_{sample_variant}.png"
+            if sample_variant.startswith("tamper_")
+            else f"{sample_id}_tamper_{sample_variant}.png"
+        )
         img_path = data_dir / filename
         if not img_path.exists():
             raise HTTPException(status_code=404, detail="Synthetic sample file not found.")
+        raw_bytes = img_path.read_bytes()
         original_bgr = cv2.imread(str(img_path))
-        active_id = sample_id
+        active_id = cheque_id or f"{sample_id}_{sample_variant}"
     else:
         raise HTTPException(status_code=400, detail="No image file or sample specified.")
 
     if original_bgr is None or original_bgr.size == 0:
         raise HTTPException(status_code=400, detail="Image could not be decoded.")
 
-    # 2. Stage 1: Preprocessing & Hygiene
-    cleaned_bgr, preproc_meta = preprocess_image(original_bgr)
-    val_info = preproc_meta["validation"]
+    # Ensure uniqueness if reusing sample_id repeatedly
+    result = run_cheque_audit(
+        image_bgr=original_bgr,
+        raw_bytes=raw_bytes,
+        cheque_id=None,  # UUID primary key guaranteed unique per audit submission
+        account_id=account_id.strip() if account_id else None,
+        expected_payee=expected_payee.strip() if expected_payee else None,
+        expected_amount=expected_amount,
+        layout_key=layout_key,
+        submitted_by=user.get("sub", "auditor"),
+        db_path=DEFAULT_DB_PATH,
+    )
 
-    if not val_info["is_valid"]:
-        return JSONResponse(status_code=422, content={
-            "status": "REJECTED_INPUT",
-            "validation": val_info,
-            "message": val_info.get("error", "Input failed banking clearing hygiene."),
-        })
+    if result["status"] == "REJECTED_INPUT":
+        return JSONResponse(status_code=422, content=result)
 
-    # 3. Stage 2: Field Extraction & OCR
-    ocr_results = extract_fields(cleaned_bgr, layout_key=layout_key)
+    ocr_results = result["ocr_results"]
     fields = ocr_results["fields"]
-
-    # 4. Stage 3: Triad Autonomous Checks
-    # Check 1: Amount Validation
-    num_text = fields.get("amount_numbers", {}).get("text", "")
-    words_text = fields.get("amount_words", {}).get("text", "")
-    amt_result = validate_amounts(
-        numeric_input=num_text,
-        words_input=words_text,
-        ocr_confidence=ocr_results.get("overall_confidence", 0.8),
-    )
-
-    # Check 2: Signature Similarity
     sig_crop = ocr_results.get("signature_crop")
-    ref_specimen = sig_crop.copy() if sig_crop is not None else None
-    sig_result = compare_signature(sig_crop, ref_specimen, method="combined")
 
-    # Check 3: Digital Image Forensics
-    forensic_result = detect_image_anomalies(cleaned_bgr, regions=ocr_results)
-
-    # 5. Stage 4: Risk Engine Synthesis
-    signals = {
-        "input_validation": {"is_valid": val_info["is_valid"], "skew_angle": preproc_meta.get("skew_angle", 0.0)},
-        "amount_validation": amt_result,
-        "signature_verification": sig_result,
-        "image_forensics": forensic_result,
-    }
-    risk_summary = build_risk_summary(signals)
-
-    # 6. Stage 5: SQLite Logging & ReportLab PDF Compilation
-    record_id = log_audit_record(
-        cheque_id=active_id,
-        layout_used=layout_key,
-        payee=fields.get("payee", {}).get("text", "Unknown"),
-        amount=amt_result.get("numeric_normalized"),
-        risk_summary=risk_summary,
-        signals=signals,
-    )
-
-    audit_payload = {
-        "cheque_id": active_id,
-        "layout_used": layout_key,
-        "extracted_fields": ocr_results,
-        "amount_validation": amt_result,
-        "signature_verification": sig_result,
-        "image_forensics": forensic_result,
-        "risk_summary": risk_summary,
-    }
-    pdf_path = generate_report(audit_payload)
-    pdf_filename = Path(pdf_path).name
-
-    # 7. Package Base64 visual crops for frontend display
     crops_base64 = {}
     for f_name, f_data in fields.items():
         if "crop" in f_data and f_data["crop"] is not None:
             crops_base64[f_name] = ndarray_to_base64_jpeg(f_data["crop"], quality=85)
-
     if sig_crop is not None:
         crops_base64["signature"] = ndarray_to_base64_jpeg(sig_crop, quality=85)
 
-    response_data = {
+    risk_summary = result["risk_summary"]
+    forensic_result = result["forensic_result"]
+
+    return {
         "status": "SUCCESS",
-        "record_id": record_id,
-        "cheque_id": active_id,
+        "check_id": result["check_id"],
+        "audit_id": result["audit_id"],
+        "record_id": result["record_id"],
+        "cheque_id": active_id or result["check_id"],
+        "image_hash": result["image_hash"],
+        "latency_seconds": result["latency_seconds"],
         "layout_used": layout_key,
+        "detector_source": result["detector_source"],
+        "risk": risk_summary["risk_level"],
+        "risk_score": risk_summary["risk_score"],
+        "reasons": risk_summary["reasons"],
+        "heatmap_url": result["heatmap_url"],
         "preprocessing": {
-            "validation": val_info,
-            "skew_angle": preproc_meta.get("skew_angle", 0.0),
-            "applied_steps": preproc_meta.get("applied_steps", []),
+            "validation": result["preproc_meta"]["validation"],
+            "skew_angle": result["preproc_meta"].get("skew_angle", 0.0),
+            "applied_steps": result["preproc_meta"].get("applied_steps", []),
         },
         "fields": {
-            "payee": {"text": fields.get("payee", {}).get("text", ""), "confidence": fields.get("payee", {}).get("confidence", 0.0)},
-            "amount_numbers": {"text": fields.get("amount_numbers", {}).get("text", ""), "confidence": fields.get("amount_numbers", {}).get("confidence", 0.0)},
-            "amount_words": {"text": fields.get("amount_words", {}).get("text", ""), "confidence": fields.get("amount_words", {}).get("confidence", 0.0)},
-            "date": {"text": fields.get("date", {}).get("text", ""), "confidence": fields.get("date", {}).get("confidence", 0.0)},
+            fname: {
+                "text": fields.get(fname, {}).get("text", ""),
+                "confidence": fields.get(fname, {}).get("confidence", 0.0),
+            }
+            for fname in ["payee", "amount_numbers", "amount_words", "date", "micr_band", "stamp"]
         },
         "triad_checks": {
-            "amount_check": amt_result,
-            "signature_check": sig_result,
+            "amount_check": result["amount_result"],
+            "payee_check": result["payee_result"],
+            "signature_check": result["sig_result"],
             "forensics_check": {
                 "anomaly_score": forensic_result["anomaly_score"],
                 "summary": forensic_result["summary"],
@@ -249,39 +340,145 @@ async def process_cheque_audit(
         },
         "risk_assessment": risk_summary,
         "visual_assets": {
-            "original_cheque": ndarray_to_base64_jpeg(cleaned_bgr, quality=85),
+            "original_cheque": ndarray_to_base64_jpeg(result["cleaned_bgr"], quality=85),
             "heatmap_overlay": ndarray_to_base64_jpeg(forensic_result["heatmap_overlay"], quality=85),
+            "gradcam_overlay": ndarray_to_base64_jpeg(forensic_result["gradcam_overlay"], quality=85),
             "crops": crops_base64,
         },
-        "pdf_download_url": f"/api/download-report/{pdf_filename}",
+        "pdf_download_url": result["pdf_download_url"],
     }
 
-    return response_data
+
+@app.get("/api/checks/{check_id}")
+async def get_check_audit(
+    check_id: str,
+    user: Dict[str, Any] = Depends(require_role("auditor", "admin")),
+):
+    """Returns stored normalized Check + ExtractedFields + AuditResult report."""
+    record = get_check_record(check_id, db_path=DEFAULT_DB_PATH)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"Check '{check_id}' not found.")
+    return record
+
+
+@app.post("/api/checks/{check_id}/review")
+async def review_check_decision(
+    check_id: str,
+    body: ReviewRequest,
+    user: Dict[str, Any] = Depends(require_role("auditor", "admin")),
+):
+    """Records human auditor approve/reject/hold decision on a check."""
+    try:
+        updated = update_reviewer_decision(
+            check_id=check_id,
+            decision=body.decision,
+            reviewed_by=user.get("sub", "auditor"),
+            reviewer_notes=body.notes,
+            db_path=DEFAULT_DB_PATH,
+        )
+        return {"status": "REVIEW_RECORDED", **updated}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+
+
+@app.get("/api/log")
+async def get_paginated_audit_log(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    risk_level: Optional[str] = Query(None),
+    decision: Optional[str] = Query(None),
+    q: Optional[str] = Query(None),
+    user: Dict[str, Any] = Depends(require_role("auditor", "admin")),
+):
+    """Returns paginated, filterable audit trail from normalized SQLite tables."""
+    return fetch_paginated_log(
+        page=page,
+        page_size=page_size,
+        risk_level=risk_level,
+        decision=decision,
+        query=q,
+        db_path=DEFAULT_DB_PATH,
+    )
+
+
+@app.get("/api/heatmaps/{filename}")
+async def get_heatmap_image(filename: str):
+    safe_name = Path(filename).name
+    path = HEATMAPS_DIR / safe_name
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Heatmap image not found.")
+    return FileResponse(str(path), media_type="image/jpeg")
 
 
 @app.get("/api/download-report/{filename}")
 async def download_report(filename: str):
-    """Serves the generated compliance PDF report."""
     safe_name = Path(filename).name
-    reports_dir = PROJECT_ROOT / "reports"
-    pdf_path = reports_dir / safe_name
+    pdf_path = PROJECT_ROOT / "reports" / safe_name
     if not pdf_path.exists() or pdf_path.suffix.lower() != ".pdf":
         raise HTTPException(status_code=404, detail="Requested PDF report does not exist.")
-    return FileResponse(
-        str(pdf_path),
-        media_type="application/pdf",
-        filename=safe_name,
-    )
+    return FileResponse(str(pdf_path), media_type="application/pdf", filename=safe_name)
 
 
 @app.get("/api/ledger")
 async def get_audit_ledger(limit: int = 50):
-    """Fetches historical audit records from SQLite."""
-    records = fetch_audit_records(limit=limit)
-    return {"records": records}
+    """Returns recent audit records mapped for React LedgerPage compatibility."""
+    norm = fetch_paginated_log(page=1, page_size=min(100, max(1, limit)), db_path=DEFAULT_DB_PATH)
+    if norm["items"]:
+        mapped = []
+        for idx, item in enumerate(norm["items"], start=1):
+            r_lvl = str(item.get("risk_level", ""))
+            dec = item.get("reviewer_decision")
+            if dec == "approve" or (dec is None and "LOW" in r_lvl):
+                ui_status = "CLEARED"
+            elif dec == "reject" or (dec is None and "HIGH" in r_lvl):
+                ui_status = "REJECTED"
+            else:
+                ui_status = "UNDER_REVIEW"
+            mapped.append(
+                {
+                    "id": idx,
+                    "check_id": item["check_id"],
+                    "cheque_id": item["check_id"],
+                    "timestamp": item["created_at"],
+                    "bank": item.get("layout_used", "CTS-2010"),
+                    "payee": item.get("payee_extracted") or item.get("expected_payee") or "Unknown",
+                    "amount": item.get("amount_extracted") or item.get("expected_amount") or 0,
+                    "status": ui_status,
+                    "reviewer_decision": dec,
+                    "risk_score": item.get("risk_score", 0),
+                    "risk_level": r_lvl,
+                    "report_path": item.get("report_path"),
+                }
+            )
+        return {"records": mapped}
+
+    legacy = fetch_audit_records(limit=limit, db_path=DEFAULT_DB_PATH)
+    return {"records": legacy}
+
+
+@app.get("/api/thresholds")
+async def get_thresholds(user: Dict[str, Any] = Depends(require_role("auditor", "admin"))):
+    return {"thresholds": load_risk_config()["thresholds"]}
+
+
+@app.put("/api/thresholds")
+async def set_thresholds(
+    body: ThresholdUpdateRequest,
+    user: Dict[str, Any] = Depends(require_role("admin")),
+):
+    try:
+        updated = update_risk_thresholds(body.low_risk_max, body.medium_risk_max)
+        return {"status": "UPDATED", "thresholds": updated}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 if __name__ == "__main__":
     import uvicorn
+
     print("Starting National Cheque Truncation Portal API on http://localhost:8000...")
-    uvicorn.run("backend.api:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("backend.api:app", host="127.0.0.1", port=8000, reload=False)

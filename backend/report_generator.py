@@ -118,6 +118,7 @@ def generate_report(
         ["Cheque ID:", audit_result.get("cheque_id", "N/A"), "Layout Template:", audit_result.get("layout_used", "N/A")],
         ["Extracted Payee:", fields.get("payee", {}).get("text", "N/A"), "Date:", fields.get("date", {}).get("text", "N/A")],
         ["Amount (Figures):", fields.get("amount_numbers", {}).get("text", "N/A"), "Amount (Words):", fields.get("amount_words", {}).get("text", "N/A")],
+        ["MICR Band:", fields.get("micr_band", {}).get("text", "N/A"), "Bank Stamp:", fields.get("stamp", {}).get("text", "N/A")],
     ]
     t_meta = Table(meta_data, colWidths=[110, 160, 110, 160])
     t_meta.setStyle(TableStyle([
@@ -137,6 +138,7 @@ def generate_report(
     story.append(Paragraph("2. Autonomous Verification Module Findings", h2_style))
 
     amt_val = audit_result.get("amount_validation", {})
+    payee_val = audit_result.get("payee_validation", {})
     sig_val = audit_result.get("signature_verification", {})
     forensics = audit_result.get("image_forensics", {})
 
@@ -155,6 +157,11 @@ def generate_report(
             "Amount Discrepancy Check",
             amt_val.get("status", "UNABLE_TO_DETERMINE"),
             Paragraph(amt_val.get("reason", "N/A"), body_style),
+        ],
+        [
+            "Payee Fuzzy Verification",
+            payee_val.get("status", "NO_EXPECTED_PAYEE"),
+            Paragraph(payee_val.get("reason", "No expected payee supplied."), body_style),
         ],
         [
             "Signature Verification",

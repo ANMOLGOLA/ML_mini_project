@@ -1,24 +1,58 @@
 """Explainable Rule-Based Risk Engine and SQLite Audit Logging.
 
 Contract:
-    build_risk_summary(signals) -> score, reasons, missing_checks, recommendation
-
-Implements transparent decision-support scoring adhering to config/risk_weights.yaml.
-Modules contribute only if they ran. Missing or uncertain checks are explicitly listed
-and penalized rather than cleared silently. Stores metadata-only audit history in SQLite.
+    build_risk_summary(signals) -> score, reasons, missing_checks, recommendation, breakdown
 """
 
 import sqlite3
-from pathlib import Path
 from datetime import datetime
-from typing import Dict, Any, List, Optional
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 import yaml
 
 DB_PATH = Path("reports/audit_history.db")
+DEFAULT_RISK_WEIGHTS_PATH = Path(__file__).resolve().parent.parent / "config" / "risk_weights.yaml"
+
+
+def load_risk_config(config_path: str = str(DEFAULT_RISK_WEIGHTS_PATH)) -> Dict[str, Any]:
+    """Loads risk scoring configuration from YAML with safe fallback."""
+    cfg_file = Path(config_path)
+    if cfg_file.exists():
+        with open(cfg_file, "r", encoding="utf-8") as f:
+            return yaml.safe_load(f)["risk_scoring"]
+    return {
+        "thresholds": {"low_risk_max": 29, "medium_risk_max": 64, "high_risk_min": 65},
+        "amount_validation": {"status_weights": {"MATCH": 0, "MISMATCH": 45, "UNABLE_TO_DETERMINE": 15, "MISSING_CHECK": 10}},
+        "payee_validation": {"similarity_threshold": 0.85, "weights": {"MATCH": 0, "PARTIAL_SUSPICIOUS": 20, "MISMATCH": 35, "NO_EXPECTED_PAYEE": 0, "UNABLE_TO_DETERMINE": 10}},
+        "signature_verification": {"weights": {"PASS": 0, "SUSPICIOUS_DIVERGENCE": 35, "UNABLE_TO_DETERMINE": 15, "NO_REFERENCE_PROVIDED": 10}},
+        "image_forensics": {"weights": {"ela_high_variance": 20, "copy_move_match_found": 25, "noise_variance_inconsistent": 15, "edge_blur_discontinuity": 10, "patch_cnn_tamper_detected": 25, "max_forensics_cap": 45}},
+        "input_validation": {"weights": {"low_resolution": 15, "excessive_skew": 10}},
+    }
+
+
+def update_risk_thresholds(
+    low_risk_max: int,
+    medium_risk_max: int,
+    config_path: str = str(DEFAULT_RISK_WEIGHTS_PATH),
+) -> Dict[str, Any]:
+    """Validates and updates risk thresholds in config/risk_weights.yaml."""
+    if not (5 <= low_risk_max < medium_risk_max <= 95):
+        raise ValueError("Thresholds must satisfy 5 <= low_risk_max < medium_risk_max <= 95.")
+    cfg_file = Path(config_path)
+    with open(cfg_file, "r", encoding="utf-8") as f:
+        full_cfg = yaml.safe_load(f)
+    full_cfg["risk_scoring"]["thresholds"] = {
+        "low_risk_max": int(low_risk_max),
+        "medium_risk_max": int(medium_risk_max),
+        "high_risk_min": int(medium_risk_max + 1),
+    }
+    with open(cfg_file, "w", encoding="utf-8") as f:
+        yaml.safe_dump(full_cfg, f, sort_keys=False)
+    return full_cfg["risk_scoring"]["thresholds"]
 
 
 def init_audit_db(db_path: Path = DB_PATH):
-    """Initializes SQLite audit table storing metadata only (no full images or raw PII)."""
+    """Initializes legacy audit_history table for backward compatibility."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(db_path) as conn:
         conn.execute("""
@@ -51,7 +85,7 @@ def log_audit_record(
     signals: Dict[str, Any],
     db_path: Path = DB_PATH,
 ) -> int:
-    """Logs an audit record to SQLite and returns the record ID."""
+    """Logs a summary record into audit_history and returns the row ID."""
     init_audit_db(db_path)
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -75,14 +109,14 @@ def log_audit_record(
             now, cheque_id, layout_used, payee, amount,
             amt_status, sig_status, sig_score, forensic_score,
             risk_summary["risk_score"], risk_summary["risk_level"],
-            len(risk_summary["missing_checks"]), reasons_str
+            len(risk_summary["missing_checks"]), reasons_str,
         ))
         conn.commit()
         return cur.lastrowid
 
 
 def fetch_audit_records(limit: int = 50, db_path: Path = DB_PATH) -> List[Dict[str, Any]]:
-    """Retrieves recent audit log records."""
+    """Retrieves recent legacy audit log records."""
     init_audit_db(db_path)
     with sqlite3.connect(db_path) as conn:
         conn.row_factory = sqlite3.Row
@@ -93,33 +127,17 @@ def fetch_audit_records(limit: int = 50, db_path: Path = DB_PATH) -> List[Dict[s
 
 def build_risk_summary(
     signals: Dict[str, Any],
-    config_path: str = "config/risk_weights.yaml",
+    config_path: str = str(DEFAULT_RISK_WEIGHTS_PATH),
 ) -> Dict[str, Any]:
-    """Function Contract:
-        build_risk_summary(signals) -> score, reasons, missing_checks, recommendation
-
-    Calculates transparent risk score [0, 100] based on weights from configuration.
-    """
-    cfg_file = Path(config_path)
-    if cfg_file.exists():
-        with open(cfg_file, "r", encoding="utf-8") as f:
-            cfg = yaml.safe_load(f)["risk_scoring"]
-    else:
-        # Fallback default configuration
-        cfg = {
-            "thresholds": {"low_risk_max": 29, "medium_risk_max": 64, "high_risk_min": 65},
-            "amount_validation": {"status_weights": {"MATCH": 0, "MISMATCH": 45, "UNABLE_TO_DETERMINE": 15, "MISSING_CHECK": 10}},
-            "signature_verification": {"weights": {"PASS": 0, "SUSPICIOUS_DIVERGENCE": 35, "UNABLE_TO_DETERMINE": 15, "NO_REFERENCE_PROVIDED": 10}},
-            "image_forensics": {"weights": {"ela_high_variance": 20, "copy_move_match_found": 25, "noise_variance_inconsistent": 15, "blur_or_edge_artifact": 10, "max_forensics_cap": 45}},
-            "input_validation": {"weights": {"low_resolution": 15, "excessive_skew": 10}},
-        }
+    """Calculates transparent risk score [0, 100] from Amount, Payee, Signature, Forensics, and Hygiene signals."""
+    cfg = load_risk_config(config_path)
 
     reasons: List[str] = []
     missing_checks: List[str] = []
     breakdown: Dict[str, int] = {}
     total_score = 0
 
-    # 1. Input Validation Hygiene Signals
+    # 1. Input Validation Hygiene
     val_info = signals.get("input_validation", {})
     val_points = 0
     if val_info:
@@ -127,12 +145,12 @@ def build_risk_summary(
             val_points += 20
             reasons.append(f"Image hygiene failure: {val_info.get('error', 'Unspecified error')}")
         if abs(val_info.get("skew_angle", 0.0)) > 5.0:
-            val_points += cfg["input_validation"]["weights"]["excessive_skew"]
+            val_points += cfg["input_validation"]["weights"].get("excessive_skew", 10)
             reasons.append(f"Excessive rotational skew detected ({val_info.get('skew_angle'):.1f} deg)")
     breakdown["input_hygiene"] = val_points
     total_score += val_points
 
-    # 2. Amount Discrepancy Signals
+    # 2. Amount Discrepancy
     amt_info = signals.get("amount_validation")
     amt_weights = cfg["amount_validation"]["status_weights"]
     if amt_info is None:
@@ -152,7 +170,26 @@ def build_risk_summary(
     breakdown["amount_check"] = amt_pts
     total_score += amt_pts
 
-    # 3. Signature Verification Signals
+    # 3. Payee RapidFuzz Verification (optional expected payee)
+    payee_info = signals.get("payee_validation")
+    payee_weights = cfg.get("payee_validation", {}).get(
+        "weights", {"MATCH": 0, "PARTIAL_SUSPICIOUS": 20, "MISMATCH": 35, "NO_EXPECTED_PAYEE": 0, "UNABLE_TO_DETERMINE": 10}
+    )
+    payee_pts = 0
+    if payee_info is not None:
+        p_status = payee_info.get("status", "NO_EXPECTED_PAYEE")
+        payee_pts = payee_weights.get(p_status, 0)
+        if p_status in ("MISMATCH", "PARTIAL_SUSPICIOUS"):
+            reasons.append(f"Payee verification flag (+{payee_pts} pts): {payee_info.get('reason', '')}")
+        elif p_status == "UNABLE_TO_DETERMINE":
+            missing_checks.append("Extracted payee was unreadable against expected payee.")
+            reasons.append(f"Payee verification inconclusive (+{payee_pts} pts)")
+        elif p_status == "MATCH":
+            reasons.append(payee_info.get("reason", "Payee matches expected recipient."))
+    breakdown["payee_check"] = payee_pts
+    total_score += payee_pts
+
+    # 4. Signature Verification
     sig_info = signals.get("signature_verification")
     sig_weights = cfg["signature_verification"]["weights"]
     if sig_info is None:
@@ -175,7 +212,7 @@ def build_risk_summary(
     breakdown["signature_check"] = sig_pts
     total_score += sig_pts
 
-    # 4. Image Forensics Signals
+    # 5. Image Forensics
     forensics_info = signals.get("image_forensics")
     f_weights = cfg["image_forensics"]["weights"]
     forensics_pts = 0
@@ -186,7 +223,7 @@ def build_risk_summary(
     else:
         flagged = forensics_info.get("flagged_regions", [])
         for flag in flagged:
-            atype = flag.get("anomaly_type")
+            atype = flag.get("anomaly_type", "")
             if "ela" in atype:
                 forensics_pts += f_weights.get("ela_high_variance", 20)
                 reasons.append(f"Forensic indicator: JPEG compression level discrepancy on {flag.get('region')}")
@@ -197,10 +234,12 @@ def build_risk_summary(
                 forensics_pts += f_weights.get("noise_variance_inconsistent", 15)
                 reasons.append("Forensic indicator: Non-uniform sensor noise across background")
             elif "blur" in atype:
-                forensics_pts += f_weights.get("blur_or_edge_artifact", 10)
+                forensics_pts += f_weights.get("edge_blur_discontinuity", f_weights.get("blur_or_edge_artifact", 10))
                 reasons.append(f"Forensic indicator: Smudge / localized blur artifact on {flag.get('region')}")
+            elif "patch_cnn" in atype:
+                forensics_pts += f_weights.get("patch_cnn_tamper_detected", 25)
+                reasons.append("Forensic indicator: Patch CNN detected localized tampering artifact (Grad-CAM highlighted)")
 
-        # Cap forensic contribution
         max_f_cap = f_weights.get("max_forensics_cap", 45)
         forensics_pts = min(forensics_pts, max_f_cap)
 
@@ -210,20 +249,18 @@ def build_risk_summary(
     breakdown["image_forensics"] = forensics_pts
     total_score += forensics_pts
 
-    # Clamp total score to [0, 100]
     final_score = min(100, max(0, total_score))
 
-    # Determine risk category
     thresh = cfg["thresholds"]
     if final_score <= thresh["low_risk_max"]:
         risk_level = "LOW RISK"
         recommendation = "ROUTINE PROCESSING: All verification checks passed or within acceptable variance. Proceed with standard clearing workflow."
     elif final_score <= thresh["medium_risk_max"]:
         risk_level = "MEDIUM RISK"
-        recommendation = "MANUAL REVIEW ADVISE: Secondary officer verification recommended. Check highlighted crops and clarify any inconclusive fields."
+        recommendation = "MANUAL REVIEW ADVISED: Secondary officer verification required. Inspect highlighted Grad-CAM/ELA crops and submit Approve or Reject decision."
     else:
         risk_level = "HIGH RISK"
-        recommendation = "IMMEDIATE SUPERVISOR ESCALATION: Severe discrepancy or forensic tampering indicators detected. Contact account holder and branch manager before honoring payment."
+        recommendation = "IMMEDIATE SUPERVISOR ESCALATION: Severe discrepancy or forensic tampering indicators detected. Hold/Reject payment pending account holder confirmation."
 
     return {
         "risk_score": final_score,

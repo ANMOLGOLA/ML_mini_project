@@ -7,25 +7,25 @@
   },
   "amount_validation_accuracy": 0.5,
   "signature_verification": {
-    "roc_auc": 0.92,
+    "roc_auc": 1.0,
     "chosen_threshold": 0.65,
     "evaluated_pairs": 6
   },
   "tamper_detection": {
-    "precision": 1.0,
-    "recall": 0.75,
-    "f1_score": 0.857,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1_score": 0.0,
     "clean_image_false_positive_rate": 0.0,
     "confusion_matrix": {
       "TN": 2,
       "FP": 0,
-      "FN": 1,
-      "TP": 3
+      "FN": 4,
+      "TP": 0
     }
   },
   "latency_seconds": {
-    "median_per_sample": 2.34,
-    "p95_per_sample": 13.01,
+    "median_per_sample": 1.52,
+    "p95_per_sample": 1.57,
     "target_bound_s": 10.0
   },
   "failure_case_analysis": [

@@ -93,12 +93,14 @@ def test_heatmap_overlay_generation(clean_and_tampered_cheques):
 
 
 def test_detect_image_anomalies_contract(clean_and_tampered_cheques):
-    """Verify function contract structure and required response keys."""
+    """Verify function contract structure, Grad-CAM overlay, and clean low false-positive score."""
     clean_bgr, _, _, _, _ = clean_and_tampered_cheques
     res = detect_image_anomalies(clean_bgr)
 
-    expected_keys = {"flagged_regions", "heatmap_overlay", "anomaly_score", "metrics", "summary"}
+    expected_keys = {"flagged_regions", "heatmap_overlay", "gradcam_overlay", "anomaly_score", "metrics", "summary"}
     assert expected_keys.issubset(set(res.keys()))
     assert isinstance(res["flagged_regions"], list)
     assert isinstance(res["anomaly_score"], float)
     assert 0.0 <= res["anomaly_score"] <= 1.0
+    assert res["gradcam_overlay"].shape == clean_bgr.shape
+    assert "patch_cnn_prob" in res["metrics"]

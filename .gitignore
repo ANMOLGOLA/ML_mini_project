@@ -42,15 +42,18 @@ ENV/
 *.bin
 *.onnx
 
-# Environment variables
+# Environment variables & local security keys
 .env
 .env.*
+config/.audit_master.key
+config/.audit_jwt.secret
 
 # Generated binary dataset images (keep git repository lean)
 data_synthetic/*.png
 
-# Generated runtime audit PDF reports
+# Generated runtime audit PDF reports & heatmaps
 reports/audit_report_*.pdf
+reports/heatmaps/
 
 # IDE
 .vscode/

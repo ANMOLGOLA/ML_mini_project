@@ -35,6 +35,26 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
   const [auditResult, setAuditResult] = useState<AuditResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [officerDecision, setOfficerDecision] = useState<'PENDING' | 'APPROVED' | 'HOLD' | 'REJECTED'>('PENDING');
+  const [authToken, setAuthToken] = useState<string | null>(null);
+
+  const ensureAuthToken = useCallback(async (): Promise<string | null> => {
+    if (authToken) return authToken;
+    try {
+      const res = await fetch(`${apiBaseUrl}/api/auth/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'auditor', password: 'auditor123' }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setAuthToken(data.access_token);
+        return data.access_token;
+      }
+    } catch (err) {
+      console.error('Auth token fetch failed:', err);
+    }
+    return null;
+  }, [apiBaseUrl, authToken]);
 
   const fetchSamples = useCallback(async () => {
     try {
@@ -60,8 +80,10 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
       formData.append('cheque_id', sampleId);
       formData.append('layout_key', layout);
 
+      const token = await ensureAuthToken();
       const res = await fetch(`${apiBaseUrl}/api/audit`, {
         method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: formData,
       });
 
@@ -120,8 +142,10 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
       formData.append('layout_key', layoutKey);
       formData.append('cheque_id', file.name.replace(/\.[^/.]+$/, ''));
 
+      const token = await ensureAuthToken();
       const res = await fetch(`${apiBaseUrl}/api/audit`, {
         method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: formData,
       });
 
@@ -341,7 +365,20 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
 
                   <div className="grid grid-cols-3 gap-1.5">
                     <button
-                      onClick={() => setOfficerDecision('APPROVED')}
+                      onClick={async () => {
+                        setOfficerDecision('APPROVED');
+                        if (auditResult?.check_id) {
+                          const token = await ensureAuthToken();
+                          await fetch(`${apiBaseUrl}/api/checks/${auditResult.check_id}/review`, {
+                            method: 'POST',
+                            headers: {
+                              'Content-Type': 'application/json',
+                              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                            },
+                            body: JSON.stringify({ decision: 'approve' }),
+                          });
+                        }
+                      }}
                       className={`py-2 px-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition flex flex-col items-center justify-center gap-1 border ${
                         officerDecision === 'APPROVED'
                           ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
@@ -353,7 +390,20 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                     </button>
 
                     <button
-                      onClick={() => setOfficerDecision('HOLD')}
+                      onClick={async () => {
+                        setOfficerDecision('HOLD');
+                        if (auditResult?.check_id) {
+                          const token = await ensureAuthToken();
+                          await fetch(`${apiBaseUrl}/api/checks/${auditResult.check_id}/review`, {
+                            method: 'POST',
+                            headers: {
+                              'Content-Type': 'application/json',
+                              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                            },
+                            body: JSON.stringify({ decision: 'hold' }),
+                          });
+                        }
+                      }}
                       className={`py-2 px-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition flex flex-col items-center justify-center gap-1 border ${
                         officerDecision === 'HOLD'
                           ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
@@ -365,7 +415,20 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                     </button>
 
                     <button
-                      onClick={() => setOfficerDecision('REJECTED')}
+                      onClick={async () => {
+                        setOfficerDecision('REJECTED');
+                        if (auditResult?.check_id) {
+                          const token = await ensureAuthToken();
+                          await fetch(`${apiBaseUrl}/api/checks/${auditResult.check_id}/review`, {
+                            method: 'POST',
+                            headers: {
+                              'Content-Type': 'application/json',
+                              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                            },
+                            body: JSON.stringify({ decision: 'reject' }),
+                          });
+                        }
+                      }}
                       className={`py-2 px-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition flex flex-col items-center justify-center gap-1 border ${
                         officerDecision === 'REJECTED'
                           ? 'bg-red-600 text-white border-red-700 shadow-sm'
