@@ -143,3 +143,27 @@ def test_trained_siamese_weights_exist_and_separate_identities():
     same = compare_signature(sig1, sig1, method="siamese_cnn")
     diff = compare_signature(sig1, sig2, method="siamese_cnn")
     assert same["siamese_score"] > diff["siamese_score"]
+
+
+def test_handwritten_cursive_signature_on_shaded_paper():
+    """Verify real-style cursive signatures on shaded cream paper isolate ink cleanly and match."""
+    # Simulate shaded cream cheque paper (background 175-205 with shadow gradient)
+    bg_a = np.tile(np.linspace(175, 205, 320, dtype=np.uint8), (120, 1))
+    bg_b = np.tile(np.linspace(195, 165, 320, dtype=np.uint8), (120, 1))
+    sig_gen_1 = cv2.cvtColor(bg_a, cv2.COLOR_GRAY2BGR)
+    sig_gen_2 = cv2.cvtColor(bg_b, cv2.COLOR_GRAY2BGR)
+    sig_other = cv2.cvtColor(bg_b, cv2.COLOR_GRAY2BGR)
+
+    cv2.putText(sig_gen_1, "R. K. Sharma", (25, 72), cv2.FONT_HERSHEY_SCRIPT_COMPLEX, 1.3, (25, 35, 95), 2, cv2.LINE_AA)
+    cv2.putText(sig_gen_2, "R. K. Sharma", (28, 74), cv2.FONT_HERSHEY_SCRIPT_COMPLEX, 1.3, (35, 45, 110), 2, cv2.LINE_AA)
+    cv2.putText(sig_other, "P. Malhotra", (25, 72), cv2.FONT_HERSHEY_SCRIPT_COMPLEX, 1.3, (25, 35, 95), 2, cv2.LINE_AA)
+
+    norm_1 = preprocess_signature_crop(sig_gen_1)
+    # Shaded paper corners should be cleaned to pure white (255), NOT treated as ink
+    assert norm_1[0, 0] == 255
+    assert norm_1[-1, -1] == 255
+
+    res_gen = compare_signature(sig_gen_2, sig_gen_1, method="combined")
+    res_forg = compare_signature(sig_other, sig_gen_1, method="combined")
+    assert res_gen["status"] == "PASS"
+    assert res_gen["similarity_score"] > res_forg["similarity_score"]

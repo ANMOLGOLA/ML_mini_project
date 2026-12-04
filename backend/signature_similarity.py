@@ -29,7 +29,7 @@ SIGNATURE_CANVAS_SIZE = (128, 256)
 
 
 def preprocess_signature_crop(img_input: Union[np.ndarray, Image.Image]) -> np.ndarray:
-    """Isolates ink strokes, removes whitespace borders, and normalizes to fixed canvas size."""
+    """Isolates real handwritten ink strokes (even on shaded/cream paper) onto a 128x256 white canvas."""
     if isinstance(img_input, Image.Image):
         img = np.array(img_input.convert("L"))
     elif isinstance(img_input, np.ndarray):
@@ -40,17 +40,37 @@ def preprocess_signature_crop(img_input: Union[np.ndarray, Image.Image]) -> np.n
     if img is None or img.size == 0:
         return np.full(SIGNATURE_CANVAS_SIZE, 255, dtype=np.uint8)
 
-    _, thresh = cv2.threshold(img, 220, 255, cv2.THRESH_BINARY_INV)
-    pts = np.column_stack(np.where(thresh > 0))
+    # Ignore nearly uniform/blank crops (std dev < 4 means no real ink strokes)
+    if float(np.std(img)) < 4.0 and float(np.min(img)) > 210.0:
+        return np.full(SIGNATURE_CANVAS_SIZE, 255, dtype=np.uint8)
 
+    # 1. Illumination & cream-paper normalization: divide by smooth local background
+    kh = min(31, max(7, (img.shape[0] // 2) | 1))
+    kw = min(31, max(7, (img.shape[1] // 2) | 1))
+    bg = cv2.GaussianBlur(img, (kw, kh), 0)
+    norm = np.clip((img.astype(np.float32) / np.maximum(bg.astype(np.float32), 1.0)) * 255.0, 0, 255).astype(np.uint8)
+
+    # 2. Adaptive Otsu threshold capped at 215 (handles faint blue/black pen & shaded paper)
+    otsu_val, _ = cv2.threshold(norm, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    ink_thresh = min(float(otsu_val), 215.0)
+    # Also require pixel to be noticeably darker than local paper background (delta >= 18)
+    bg_diff = bg.astype(np.int16) - img.astype(np.int16)
+    ink_mask = ((norm < ink_thresh) & (bg_diff >= 18)) | (img < 140)
+    thresh = (ink_mask.astype(np.uint8) * 255)
+
+    pts = np.column_stack(np.where(thresh > 0))
     if len(pts) < 15:
         return np.full(SIGNATURE_CANVAS_SIZE, 255, dtype=np.uint8)
 
     y_min, x_min = pts.min(axis=0)
     y_max, x_max = pts.max(axis=0)
 
-    cropped = img[max(0, y_min - 4):min(img.shape[0], y_max + 4),
-                  max(0, x_min - 4):min(img.shape[1], x_max + 4)]
+    # Preserve soft antialiased pen edges while zeroing shaded paper background to pure white (255)
+    soft_mask = cv2.dilate(thresh, np.ones((3, 3), np.uint8), iterations=1)
+    cleaned = np.where(soft_mask > 0, norm, 255).astype(np.uint8)
+
+    cropped = cleaned[max(0, y_min - 4):min(cleaned.shape[0], y_max + 4),
+                      max(0, x_min - 4):min(cleaned.shape[1], x_max + 4)]
 
     ch, cw = cropped.shape[:2]
     target_h, target_w = SIGNATURE_CANVAS_SIZE

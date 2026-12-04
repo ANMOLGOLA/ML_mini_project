@@ -1,28 +1,81 @@
 """Trains and saves the PyTorch SiameseSignatureNet weights (models/siamese_signature.pt).
 
-Generates realistic synthetic handwritten signature stroke topologies for distinct signer
-identities, creates genuine pairs (natural human pen jitter, slight scale/rotation/pressure)
-and forged pairs (different signer identities / altered stroke geometry), trains with
-CosineEmbeddingLoss, verifies held-out ROC-AUC, and saves deterministic weights.
+Generates realistic synthetic handwritten cursive-name signatures (proper handwritten
+names, initials, flourishes, and realistic cream-paper/shadow augmentations) across
+distinct signer identities, creates genuine pairs (natural human pen jitter, slight
+scale/rotation/slant) and forged pairs (different signer identities / altered strokes),
+trains with CosineEmbeddingLoss, verifies held-out ROC-AUC, and saves weights.
 """
 
 from pathlib import Path
 import random
 import math
+import sys
 import cv2
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import Dataset, DataLoader
 from sklearn.metrics import roc_auc_score
 
-import sys
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from backend.signature_similarity import SiameseSignatureNet, preprocess_signature_crop
+
+FIRST_INITIALS = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+LAST_NAMES = [
+    "Sharma", "Verma", "Gupta", "Nair", "Patel", "Deshmukh", "Iyer", "Banerjee",
+    "Mehra", "Chawla", "Joshi", "Kulkarni", "Reddy", "Malhotra", "Kapoor", "Bhat",
+    "Rao", "Singh", "Menon", "Das", "Bose", "Saxena", "Tiwari", "Pandey",
+    "Choudhary", "Agarwal", "Khanna", "Mishra", "Chopra", "Sinha", "Bansal", "Garg",
+    "Srivastava", "Yadav", "Thakur", "Sethi", "Trivedi", "Kaur", "Gill", "Bajaj",
+]
+
+SCRIPT_FONT_CANDIDATES = [
+    "segoesc.ttf",
+    "segoepr.ttf",
+    "SCRIPTBL.TTF",
+    "ariali.ttf",
+    "calibrii.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+]
+
+_CACHED_FONTS: dict[int, ImageFont.ImageFont] = {}
+
+
+def _get_script_font(size: int) -> ImageFont.ImageFont:
+    if size in _CACHED_FONTS:
+        return _CACHED_FONTS[size]
+    for path in SCRIPT_FONT_CANDIDATES:
+        try:
+            f = ImageFont.truetype(path, size)
+            _CACHED_FONTS[size] = f
+            return f
+        except Exception:
+            continue
+    f = ImageFont.load_default()
+    _CACHED_FONTS[size] = f
+    return f
+
+
+def _signer_display_name(signer_seed: int) -> str:
+    """Maps a signer ID deterministically to a realistic signature text."""
+    rng = np.random.default_rng(signer_seed * 131 + 7)
+    init1 = FIRST_INITIALS[int(rng.integers(0, len(FIRST_INITIALS)))]
+    init2 = FIRST_INITIALS[int(rng.integers(0, len(FIRST_INITIALS)))]
+    last = LAST_NAMES[signer_seed % len(LAST_NAMES)]
+    style = signer_seed % 3
+    if style == 0:
+        return f"{init1}. {last}"
+    if style == 1:
+        return f"{init1}. {init2}. {last}"
+    return f"{last} {init1}."
 
 
 def render_signer_signature(
@@ -30,87 +83,102 @@ def render_signer_signature(
     variation_seed: int = 0,
     is_genuine_variation: bool = True,
 ) -> np.ndarray:
-    """Renders a realistic procedural cursive signature stroke for a given signer identity."""
+    """Renders a realistic handwritten cursive-name signature with optional shaded paper."""
     rng_id = np.random.default_rng(signer_seed * 997 + 13)
     rng_var = np.random.default_rng(variation_seed * 7919 + signer_seed * 31)
 
-    h, w = 140, 320
-    canvas = np.full((h, w), 255, dtype=np.uint8)
+    h, w = 140, 340
+    # Simulate clean white or slightly shaded cream cheque paper on variations
+    bg_base = int(rng_var.integers(205, 255)) if variation_seed != 0 else 252
+    pil_img = Image.new("L", (w, h), color=bg_base)
+    draw = ImageDraw.Draw(pil_img)
 
-    # Signer-specific geometric parameters
-    num_loops = int(rng_id.integers(3, 8))
-    base_amp = float(rng_id.uniform(14.0, 34.0))
-    freq_x = float(rng_id.uniform(0.035, 0.085))
-    slant = float(rng_id.uniform(-0.35, 0.35))
-    underline = bool(rng_id.random() > 0.45)
-    start_x = float(rng_id.uniform(25.0, 55.0))
-    span_x = float(rng_id.uniform(160.0, 235.0))
-    phase = float(rng_id.uniform(0.0, 2 * math.pi))
-    stroke_thickness = int(rng_id.integers(2, 4))
+    sig_name = _signer_display_name(signer_seed)
+    base_font_size = int(rng_id.integers(28, 38))
+    has_underline = bool(rng_id.random() > 0.35)
+    has_initial_loop = bool(rng_id.random() > 0.50)
+    base_slant = float(rng_id.uniform(-0.18, 0.22))
 
-    # Natural genuine human variation (small jitter, rotation, stroke scale)
     if is_genuine_variation and variation_seed != 0:
-        amp_scale = float(rng_var.uniform(0.93, 1.07))
-        dx_shift = float(rng_var.uniform(-5.0, 5.0))
-        dy_shift = float(rng_var.uniform(-4.0, 4.0))
-        phase_jit = float(rng_var.uniform(-0.12, 0.12))
-        rot_deg = float(rng_var.uniform(-4.0, 4.0))
-        thickness = max(1, stroke_thickness + int(rng_var.integers(-1, 2)))
+        font_size = max(22, base_font_size + int(rng_var.integers(-2, 3)))
+        dx = int(rng_var.integers(-6, 7))
+        dy = int(rng_var.integers(-5, 6))
+        rot_deg = float(rng_var.uniform(-4.5, 4.5))
+        slant = base_slant + float(rng_var.uniform(-0.04, 0.04))
+        ink_val = int(rng_var.integers(18, 75))
     else:
-        amp_scale, dx_shift, dy_shift, phase_jit, rot_deg, thickness = 1.0, 0.0, 0.0, 0.0, 0.0, stroke_thickness
+        font_size, dx, dy, rot_deg, slant, ink_val = base_font_size, 0, 0, 0.0, base_slant, 25
 
-    # Build primary continuous cursive stroke
-    pts = []
-    steps = 90
-    for i in range(steps):
-        t = i / (steps - 1)
-        x = start_x + t * span_x + dx_shift
-        loop_term = math.sin(t * num_loops * 2.0 * math.pi + phase + phase_jit)
-        harm_term = 0.45 * math.cos(t * (num_loops + 2) * math.pi + phase * 1.3)
-        y = h * 0.52 + (base_amp * amp_scale) * (loop_term + harm_term) + slant * (x - w * 0.5) * 0.25 + dy_shift
-        x_curved = x + 10.0 * math.cos(t * num_loops * 2.0 * math.pi + phase)
-        pts.append([int(np.clip(x_curved, 5, w - 6)), int(np.clip(y, 8, h - 9))])
+    font = _get_script_font(font_size)
+    tx = 32 + dx
+    ty = 38 + dy
 
-    pts_arr = np.array(pts, dtype=np.int32).reshape((-1, 1, 2))
-    ink_val = int(rng_var.integers(15, 55)) if variation_seed != 0 else 25
-    cv2.polylines(canvas, [pts_arr], isClosed=False, color=ink_val, thickness=thickness, lineType=cv2.LINE_AA)
+    # Mix 60% handwritten cursive-name signatures + 40% abstract calligraphic stroke signatures
+    if signer_seed % 5 in (0, 1, 2):
+        draw.text((tx, ty), sig_name, fill=ink_val, font=font)
+        if has_initial_loop:
+            draw.arc([tx - 10, ty - 6, tx + 34, ty + 42], start=120, end=340, fill=ink_val, width=2)
+    else:
+        num_loops = int(rng_id.integers(3, 8))
+        base_amp = float(rng_id.uniform(16.0, 34.0))
+        phase = float(rng_id.uniform(0.0, 2.0 * math.pi))
+        span_x = float(rng_id.uniform(150.0, 230.0))
+        amp_scale = float(rng_var.uniform(0.94, 1.06)) if variation_seed != 0 else 1.0
+        pts_curve = []
+        for i in range(80):
+            t = i / 79.0
+            px = tx + t * span_x + 9.0 * math.cos(t * num_loops * 2.0 * math.pi + phase)
+            py = (h * 0.50) + dy + (base_amp * amp_scale) * (
+                math.sin(t * num_loops * 2.0 * math.pi + phase)
+                + 0.4 * math.cos(t * (num_loops + 2) * math.pi + phase)
+            )
+            pts_curve.append((int(np.clip(px, 6, w - 7)), int(np.clip(py, 8, h - 9))))
+        draw.line(pts_curve, fill=ink_val, width=int(rng_id.integers(2, 4)))
 
-    # Optional secondary stroke / flourish / underline
-    if underline:
-        u_y = int(np.clip(h * 0.78 + dy_shift, 10, h - 6))
-        cv2.line(
-            canvas,
-            (int(start_x + 10), u_y),
-            (int(min(w - 15, start_x + span_x * 0.85)), int(np.clip(u_y - rng_id.uniform(-6, 8), 10, h - 6))),
-            color=ink_val,
-            thickness=max(1, thickness - 1),
-            lineType=cv2.LINE_AA,
-        )
+    if has_underline:
+        pts = []
+        u_start = tx + 4
+        u_end = min(w - 20, tx + int(len(sig_name) * font_size * 0.58))
+        u_y = min(h - 16, ty + font_size + 10)
+        amp = float(rng_id.uniform(-5.0, 5.0))
+        for i in range(12):
+            t = i / 11.0
+            px = int(u_start + t * (u_end - u_start))
+            py = int(u_y + amp * math.sin(t * math.pi))
+            pts.append((px, py))
+        draw.line(pts, fill=ink_val, width=2)
 
-    # Slight rotation for genuine scan variation
+    arr = np.array(pil_img)
+
+    # Apply subtle shear (handwriting slant) + rotation
+    shear_m = np.array([[1.0, slant, -slant * (h / 2.0)], [0.0, 1.0, 0.0]], dtype=np.float32)
+    arr = cv2.warpAffine(arr, shear_m, (w, h), borderValue=bg_base)
     if abs(rot_deg) > 0.1:
-        M = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), rot_deg, 1.0)
-        canvas = cv2.warpAffine(canvas, M, (w, h), borderValue=255)
+        rot_m = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), rot_deg, 1.0)
+        arr = cv2.warpAffine(arr, rot_m, (w, h), borderValue=bg_base)
 
-    return preprocess_signature_crop(canvas)
+    # Slight natural camera shadow gradient + noise on variations
+    if variation_seed != 0 and rng_var.random() > 0.45:
+        grad = np.linspace(0, int(rng_var.integers(-25, 25)), w, dtype=np.float32)
+        arr = np.clip(arr.astype(np.float32) + grad[None, :], 0, 255).astype(np.uint8)
+
+    return preprocess_signature_crop(arr)
 
 
 class SignaturePairDataset(Dataset):
-    """Dataset of genuine (+1) and forged (-1) normalized signature pairs."""
+    """Dataset of genuine (+1) and forged (-1) normalized handwritten signature pairs."""
 
-    def __init__(self, signer_ids, pairs_per_signer: int = 12, seed: int = 42):
+    def __init__(self, signer_ids, pairs_per_signer: int = 10, seed: int = 42):
         rng = random.Random(seed)
         self.pairs = []
         signer_list = list(signer_ids)
 
         for sid in signer_list:
-            # Render reference + genuine variations for this signer
             ref_img = render_signer_signature(sid, variation_seed=0)
             for v in range(1, pairs_per_signer // 2 + 1):
                 gen_img = render_signer_signature(sid, variation_seed=v, is_genuine_variation=True)
                 self.pairs.append((ref_img, gen_img, 1.0))
 
-            # Render forged pairs from distinct signer identities
             other_ids = [o for o in signer_list if o != sid]
             for f_idx in range(pairs_per_signer // 2):
                 forger_id = rng.choice(other_ids)
@@ -124,21 +192,21 @@ class SignaturePairDataset(Dataset):
 
     def __getitem__(self, idx: int):
         img1, img2, label = self.pairs[idx]
-        t1 = torch.from_numpy(img1).float().unsqueeze(0) / 255.0
-        t2 = torch.from_numpy(img2).float().unsqueeze(0) / 255.0
+        # Match signature_similarity._to_ink_tensor: 1.0 = ink stroke, 0.0 = white paper
+        t1 = torch.from_numpy((255.0 - img1.astype(np.float32)) / 255.0).unsqueeze(0)
+        t2 = torch.from_numpy((255.0 - img2.astype(np.float32)) / 255.0).unsqueeze(0)
         return t1, t2, torch.tensor(label, dtype=torch.float32)
 
 
 def train_and_save_model(
     output_path: Path = PROJECT_ROOT / "models" / "siamese_signature.pt",
-    epochs: int = 12,
+    epochs: int = 10,
     batch_size: int = 32,
 ) -> dict:
     torch.manual_seed(42)
     np.random.seed(42)
     random.seed(42)
 
-    # Disjoint signer identities between train (0..79) and validation (80..99) — zero leakage
     train_ds = SignaturePairDataset(range(0, 80), pairs_per_signer=10, seed=42)
     val_ds = SignaturePairDataset(range(80, 100), pairs_per_signer=10, seed=123)
 
@@ -146,13 +214,12 @@ def train_and_save_model(
     val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False, pin_memory=False)
 
     model = SiameseSignatureNet(embedding_dim=128)
-    criterion = nn.CosineEmbeddingLoss(margin=0.35)
+    criterion = nn.CosineEmbeddingLoss(margin=0.50)
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)
-    # Prevent PyTorch 2.x Adam from probing CUDA streams on ZeroGPU CPU containers
     if hasattr(optimizer, "_accelerator_graph_capture_health_check"):
         optimizer._accelerator_graph_capture_health_check = lambda: None
 
-    print(f"Training SiameseSignatureNet on {len(train_ds)} pairs, validating on {len(val_ds)} disjoint-signer pairs...")
+    print(f"Training SiameseSignatureNet on {len(train_ds)} handwritten pairs, validating on {len(val_ds)} disjoint-signer pairs...")
 
     best_auc = 0.0
     best_state = None
@@ -170,7 +237,6 @@ def train_and_save_model(
 
         train_loss = running_loss / len(train_ds)
 
-        # Validation evaluation
         model.eval()
         y_true, y_scores = [], []
         gen_scores, forg_scores = [], []

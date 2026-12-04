@@ -129,6 +129,10 @@ class SyntheticChequeGenerator:
             ["ariali.ttf", "calibrii.ttf", "segoepr.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"],
             22,
         )
+        self.font_signature = self._get_font(
+            ["segoesc.ttf", "segoepr.ttf", "SCRIPTBL.TTF", "ariali.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"],
+            30,
+        )
         self.font_micr = self._get_font(
             ["consola.ttf", "cour.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "DejaVuSansMono.ttf"],
             22,
@@ -158,29 +162,39 @@ class SyntheticChequeGenerator:
         # Border line
         draw.rectangle([8, 8, w - 8, h - 8], outline=(180, 190, 205), width=2)
 
-    def _draw_simulated_signature(self, draw: ImageDraw.ImageDraw, box: Tuple[int, int, int, int]):
-        """Draws realistic randomized signature strokes within the bounding box."""
+    def _draw_simulated_signature(
+        self,
+        draw: ImageDraw.ImageDraw,
+        box: Tuple[int, int, int, int],
+        signer_name: Optional[str] = None,
+    ):
+        """Draws a realistic handwritten cursive-name signature with natural flourish."""
         bx, by, bw, bh = box
-        start_x = bx + int(bw * 0.15)
-        start_y = by + int(bh * 0.55)
-        curr_x, curr_y = start_x, start_y
-        
-        points = [(curr_x, curr_y)]
-        num_segments = random.randint(7, 12)
-        for _ in range(num_segments):
-            dx = random.randint(10, max(15, int(bw * 0.15)))
-            dy = random.randint(-int(bh * 0.35), int(bh * 0.35))
-            curr_x = min(bx + bw - 10, curr_x + dx)
-            curr_y = max(by + 10, min(by + bh - 10, curr_y + dy))
-            points.append((curr_x, curr_y))
+        sample_signers = [
+            "A. Sharma", "R. K. Gupta", "P. Nair", "K. Deshmukh",
+            "V. Malhotra", "A. Verma", "S. Banerjee", "R. Mehra",
+            "M. Iyer", "D. Chawla", "N. Joshi", "S. Kulkarni",
+        ]
+        sig_text = signer_name or random.choice(sample_signers)
+        ink_color = (18, 32, 95)
 
-        # Underline loop
-        points.append((curr_x, by + int(bh * 0.75)))
-        points.append((bx + int(bw * 0.1), by + int(bh * 0.78)))
-        points.append((bx + int(bw * 0.6), by + int(bh * 0.78)))
+        # Render stylized slanted cursive signature text
+        tx = bx + int(bw * 0.10) + random.randint(-4, 6)
+        ty = by + int(bh * 0.18) + random.randint(-3, 5)
+        draw.text((tx, ty), sig_text, fill=ink_color, font=self.font_signature)
 
-        # Draw smooth-like stroke
-        draw.line(points, fill=(15, 25, 80), width=2)
+        # Add subtle natural curved flourish underneath the handwritten name
+        flourish_pts = []
+        fx_start = tx + 6
+        fx_end = min(bx + bw - 14, tx + int(bw * 0.72))
+        fy_base = min(by + bh - 28, ty + 38)
+        for step in range(10):
+            t = step / 9.0
+            px = int(fx_start + t * (fx_end - fx_start))
+            py = int(fy_base + math.sin(t * math.pi) * random.uniform(-4.5, 2.5) - t * 3.0)
+            flourish_pts.append((px, py))
+        if len(flourish_pts) >= 2:
+            draw.line(flourish_pts, fill=ink_color, width=2)
 
     def generate_single(
         self,
@@ -428,16 +442,16 @@ class ChequeTamperGenerator:
         patch_box = [sx + 4, sy + 4, sx + sw - 4, sy + sh - 24]
         draw.rectangle(patch_box, fill=(250, 252, 255))
 
-        # Draw distinctly different angular impostor strokes
-        pts = [
-            (sx + int(sw * 0.12), sy + int(sh * 0.25)),
-            (sx + int(sw * 0.28), sy + int(sh * 0.65)),
-            (sx + int(sw * 0.45), sy + int(sh * 0.18)),
-            (sx + int(sw * 0.62), sy + int(sh * 0.68)),
-            (sx + int(sw * 0.82), sy + int(sh * 0.22)),
-        ]
-        draw.line(pts, fill=(10, 10, 60), width=3)
-        draw.ellipse([sx + int(sw * 0.35), sy + int(sh * 0.25), sx + int(sw * 0.55), sy + int(sh * 0.55)], outline=(10, 10, 60), width=2)
+        # Draw a distinctly different forged handwritten signature identity
+        impostor_font = ImageFont.load_default()
+        for fname in ["segoesc.ttf", "segoepr.ttf", "ariali.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"]:
+            try:
+                impostor_font = ImageFont.truetype(fname, 28)
+                break
+            except Exception:
+                continue
+        draw.text((sx + int(sw * 0.14), sy + int(sh * 0.18)), "X. Impostor", fill=(12, 16, 68), font=impostor_font)
+        draw.arc([sx + int(sw * 0.10), sy + int(sh * 0.48), sx + int(sw * 0.80), sy + int(sh * 0.72)], start=190, end=350, fill=(12, 16, 68), width=2)
 
         tampered_meta = json.loads(json.dumps(meta))
         tampered_meta["is_tampered"] = True
