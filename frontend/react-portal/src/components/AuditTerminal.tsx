@@ -326,7 +326,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
             <button
               onClick={() => {
                 setUploadedFile(null);
-                void executeScenario('CHK_0001', 'blur_erasure', layoutKey);
+                void executeScenario('CHK_0004', 'blur_erasure', layoutKey);
               }}
               className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5"
             >
@@ -336,7 +336,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
             <button
               onClick={() => {
                 setUploadedFile(null);
-                void executeScenario('CHK_0004', 'amount_alteration', layoutKey);
+                void executeScenario('CHK_0003', 'amount_alteration', layoutKey);
               }}
               className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
             >

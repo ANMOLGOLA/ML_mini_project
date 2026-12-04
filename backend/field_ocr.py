@@ -27,7 +27,7 @@ _EASYOCR_INIT_ATTEMPTED = False
 
 
 def get_ocr_reader():
-    """Initializes and caches offline-only EasyOCR reader for English recognition."""
+    """Initializes and caches EasyOCR reader (prefers cached offline weights, downloads once if absent)."""
     global _EASYOCR_READER, _EASYOCR_INIT_ATTEMPTED
     if _EASYOCR_INIT_ATTEMPTED:
         return _EASYOCR_READER
@@ -36,15 +36,18 @@ def get_ocr_reader():
     try:
         import easyocr
 
-        kwargs: Dict[str, Any] = {
+        base_kwargs: Dict[str, Any] = {
             "gpu": False,
             "verbose": False,
-            "download_enabled": False,
         }
         if LOCAL_EASYOCR_DIR.exists() and any(LOCAL_EASYOCR_DIR.glob("*.pth")):
-            kwargs["model_storage_directory"] = str(LOCAL_EASYOCR_DIR)
+            base_kwargs["model_storage_directory"] = str(LOCAL_EASYOCR_DIR)
 
-        _EASYOCR_READER = easyocr.Reader(["en"], **kwargs)
+        try:
+            _EASYOCR_READER = easyocr.Reader(["en"], download_enabled=False, **base_kwargs)
+        except Exception:
+            # Fresh cloud container without pre-cached weights: allow one-time model fetch
+            _EASYOCR_READER = easyocr.Reader(["en"], download_enabled=True, **base_kwargs)
     except Exception:
         _EASYOCR_READER = None
     return _EASYOCR_READER

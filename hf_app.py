@@ -108,6 +108,13 @@ if __name__ == "__main__":
 
         torch.utils.data.DataLoader.__init__ = _cpu_safe_dl_init
 
+        # Pre-warm EasyOCR weights on startup so first user audit is fast & accurate
+        print("[HF Startup] Warming up EasyOCR reader...", flush=True)
+        from backend.field_ocr import get_ocr_reader
+
+        reader = get_ocr_reader()
+        print(f"[HF Startup] EasyOCR reader ready: {reader is not None}", flush=True)
+
         demo.block_thread()
     except BaseException as exc:
         print(f"[HF Startup ERROR] {type(exc).__name__}: {exc}", flush=True)

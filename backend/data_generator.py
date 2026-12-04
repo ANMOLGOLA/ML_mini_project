@@ -112,12 +112,27 @@ class SyntheticChequeGenerator:
         with open(self.config_path, "r", encoding="utf-8") as f:
             self.layouts_cfg = yaml.safe_load(f)["layouts"]
 
-        # Attempt to load nice Windows system fonts, otherwise fallback to default
-        self.font_title = self._get_font(["arialbd.ttf", "calibrib.ttf", "segoeuib.ttf"], 26)
-        self.font_subtitle = self._get_font(["arial.ttf", "calibri.ttf"], 15)
-        self.font_body = self._get_font(["arial.ttf", "calibri.ttf"], 20)
-        self.font_handwriting = self._get_font(["ariali.ttf", "calibrii.ttf", "segoepr.ttf"], 22)
-        self.font_micr = self._get_font(["consola.ttf", "cour.ttf"], 22)
+        # Load crisp cross-platform TrueType fonts (Windows + Linux/HF Spaces)
+        self.font_title = self._get_font(
+            ["arialbd.ttf", "calibrib.ttf", "segoeuib.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "DejaVuSans-Bold.ttf"],
+            26,
+        )
+        self.font_subtitle = self._get_font(
+            ["arial.ttf", "calibri.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "DejaVuSans.ttf"],
+            15,
+        )
+        self.font_body = self._get_font(
+            ["arial.ttf", "calibri.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "DejaVuSans.ttf"],
+            20,
+        )
+        self.font_handwriting = self._get_font(
+            ["ariali.ttf", "calibrii.ttf", "segoepr.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"],
+            22,
+        )
+        self.font_micr = self._get_font(
+            ["consola.ttf", "cour.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "DejaVuSansMono.ttf"],
+            22,
+        )
 
     def _get_font(self, font_names: List[str], size: int) -> ImageFont.ImageFont:
         for name in font_names:
