@@ -108,7 +108,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     } finally {
       setIsProcessing(false);
     }
-  }, [apiBaseUrl, selectedBank, refSignatureFile]);
+  }, [apiBaseUrl, selectedBank, refSignatureFile, ensureAuthToken]);
 
   useEffect(() => {
     let active = true;

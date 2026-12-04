@@ -49,8 +49,11 @@ if not siamese_weights.exists():
     train_and_save_model(output_path=siamese_weights, epochs=4, batch_size=32)
     print("[HF Startup] Trained Siamese weights ready.", flush=True)
 
-print("[HF Startup] Importing FastAPI backend...", flush=True)
+print("[HF Startup] Importing FastAPI backend & initializing SQLite vault...", flush=True)
+from backend.database import DEFAULT_DB_PATH, init_database
 from backend.api import app as fastapi_app
+
+init_database(DEFAULT_DB_PATH)
 
 with gr.Blocks(title="National CTS-2010 Audit API") as demo:
     gr.Markdown(

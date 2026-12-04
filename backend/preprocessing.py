@@ -146,8 +146,8 @@ def estimate_skew_angle(gray_image: np.ndarray) -> float:
 
     angles = []
     if lines is not None:
-        for line in lines:
-            x1, y1, x2, y2 = line[0]
+        for line in np.asarray(lines).reshape(-1, 4):
+            x1, y1, x2, y2 = int(line[0]), int(line[1]), int(line[2]), int(line[3])
             if x2 == x1:
                 continue
             ang = float(np.degrees(np.arctan2(y2 - y1, x2 - x1)))
