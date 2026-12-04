@@ -471,6 +471,17 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
         </div>
       ) : auditResult ? (
         <div className="space-y-6">
+          {/* Prominent Non-Cheque / Unverifiable Document Alert */}
+          {auditResult.risk_assessment.reasons.some((r) => r.includes('NON-CHEQUE')) && (
+            <div className="bg-red-50 border-2 border-red-400 rounded-2xl p-4 shadow-sm flex items-center gap-3 text-red-900">
+              <AlertOctagon className="w-6 h-6 text-red-600 flex-shrink-0" />
+              <div className="text-xs font-bold">
+                <span className="uppercase tracking-wider text-red-700 mr-2">Non-Cheque Document Flagged:</span>
+                No valid CTS-2010 bank cheque fields detected. Escalated to HIGH RISK ({auditResult.risk_assessment.risk_score}/100).
+              </div>
+            </div>
+          )}
+
           {/* Main Visualizer + Bank Decision Cockpit Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left 8 Cols: High-Res Cheque Inspector */}

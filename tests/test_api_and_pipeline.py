@@ -119,3 +119,30 @@ def test_full_api_workflows_rbac_and_latency(isolated_client):
 
     big_payload = b"0" * (10 * 1024 * 1024 + 10)
     assert client.post("/api/audit", headers=aud_headers, files={"file": ("big.png", big_payload, "image/png")}).status_code == 413
+
+
+def test_non_cheque_images_flagged_high_risk(isolated_client):
+    """Verify non-cheque webcam photos (room/object/blank paper) are NEVER scored LOW RISK."""
+    client = isolated_client
+    tok = _get_token(client, "auditor", "auditor123")
+    headers = {"Authorization": f"Bearer {tok}"}
+
+    # 1. Colorful / dark natural non-cheque scene with cheque aspect ratio (1200x550)
+    rng = np.random.default_rng(123)
+    scene = rng.integers(20, 120, size=(550, 1200, 3), dtype=np.uint8)
+    _, scene_png = cv2.imencode(".png", scene)
+    r1 = client.post("/api/audit", headers=headers, files={"file": ("room.png", scene_png.tobytes(), "image/png")})
+    assert r1.status_code == 200
+    body1 = r1.json()
+    assert body1["risk_assessment"]["risk_score"] >= 65
+    assert body1["risk_assessment"]["risk_level"] == "HIGH RISK"
+    assert any("NON-CHEQUE" in r for r in body1["risk_assessment"]["reasons"])
+
+    # 2. Blank white sheet with cheque aspect ratio (zero text fields)
+    blank = np.full((550, 1200, 3), 245, dtype=np.uint8)
+    _, blank_png = cv2.imencode(".png", blank)
+    r2 = client.post("/api/audit", headers=headers, files={"file": ("blank.png", blank_png.tobytes(), "image/png")})
+    assert r2.status_code == 200
+    body2 = r2.json()
+    assert body2["risk_assessment"]["risk_score"] >= 65
+    assert body2["risk_assessment"]["risk_level"] == "HIGH RISK"

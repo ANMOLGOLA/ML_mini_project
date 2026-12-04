@@ -238,6 +238,24 @@ def build_risk_summary(
     breakdown["input_hygiene"] = val_points
     total_score += val_points
 
+    # 1B. Cheque Document Presence / Authenticity Gate (blocks non-cheque photos from getting LOW RISK)
+    doc_info = signals.get("document_check")
+    doc_points = 0
+    is_non_cheque = False
+    if doc_info is not None:
+        doc_status = doc_info.get("status", "CHEQUE_DETECTED")
+        if doc_status == "NOT_A_CHEQUE":
+            doc_points = 60
+            is_non_cheque = True
+            missing_checks.append("No valid CTS-2010 bank cheque leaf detected in image.")
+            reasons.append(f"NON-CHEQUE DOCUMENT DETECTED (+{doc_points} pts): {doc_info.get('reason', '')}")
+        elif doc_status == "UNREADABLE_DOCUMENT":
+            doc_points = 40
+            missing_checks.append("Critical cheque fields missing or unreadable.")
+            reasons.append(f"Unverifiable document (+{doc_points} pts): {doc_info.get('reason', '')}")
+    breakdown["document_authenticity"] = doc_points
+    total_score += doc_points
+
     # 2. Amount Discrepancy
     amt_info = signals.get("amount_validation")
     amt_weights = cfg["amount_validation"]["status_weights"]
@@ -348,7 +366,10 @@ def build_risk_summary(
         recommendation = "MANUAL REVIEW ADVISED: Secondary officer verification required. Inspect highlighted Grad-CAM/ELA crops and submit Approve or Reject decision."
     else:
         risk_level = "HIGH RISK"
-        recommendation = "IMMEDIATE SUPERVISOR ESCALATION: Severe discrepancy or forensic tampering indicators detected. Hold/Reject payment pending account holder confirmation."
+        if is_non_cheque:
+            recommendation = "REJECT / NON-CHEQUE INPUT: Uploaded or scanned image does not appear to be a valid CTS-2010 bank cheque leaf. Capture a clear, well-lit cheque image."
+        else:
+            recommendation = "IMMEDIATE SUPERVISOR ESCALATION: Severe discrepancy or forensic tampering indicators detected. Hold/Reject payment pending account holder confirmation."
 
     return {
         "risk_score": final_score,

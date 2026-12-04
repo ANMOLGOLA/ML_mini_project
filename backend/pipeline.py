@@ -62,6 +62,73 @@ def warmup_models() -> None:
         pass
 
 
+def _evaluate_cheque_document_presence(
+    cleaned_bgr: np.ndarray,
+    ocr_results: Dict[str, Any],
+    amt_result: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Verifies whether the uploaded/scanned image actually resembles a readable CTS-2010 cheque."""
+    fields = ocr_results.get("fields", {})
+    core_keys = ("payee", "amount_numbers", "amount_words", "date", "micr_band")
+
+    populated_fields = 0
+    for key in core_keys:
+        f_info = fields.get(key, {})
+        txt = (f_info.get("text") or "").strip()
+        conf = float(f_info.get("confidence") or 0.0)
+        # Require at least 2 alphanumeric chars with non-trivial OCR confidence
+        alnum_len = sum(ch.isalnum() for ch in txt)
+        if alnum_len >= 2 and conf >= 0.20:
+            populated_fields += 1
+
+    gray = cv2.cvtColor(cleaned_bgr, cv2.COLOR_BGR2GRAY)
+    hsv = cv2.cvtColor(cleaned_bgr, cv2.COLOR_BGR2HSV)
+    mean_brightness = float(np.mean(gray))
+    bright_pixel_ratio = float(np.mean(gray > 145))
+    mean_saturation = float(np.mean(hsv[:, :, 1]))
+
+    has_valid_amount = amt_result.get("numeric_normalized") is not None or amt_result.get("words_normalized") is not None
+
+    # Non-cheque natural scene, dark room, face, desk, blank/unreadable frame
+    is_non_paper_scene = (bright_pixel_ratio < 0.45) or (mean_saturation > 75.0) or (mean_brightness < 110.0)
+
+    if populated_fields == 0 or (populated_fields <= 1 and is_non_paper_scene) or (is_non_paper_scene and populated_fields < 3 and not has_valid_amount):
+        return {
+            "status": "NOT_A_CHEQUE",
+            "populated_fields": populated_fields,
+            "mean_brightness": round(mean_brightness, 1),
+            "bright_pixel_ratio": round(bright_pixel_ratio, 3),
+            "mean_saturation": round(mean_saturation, 1),
+            "reason": (
+                f"Input does not appear to be a valid CTS-2010 bank cheque leaf "
+                f"({populated_fields}/5 cheque fields readable; paper brightness={mean_brightness:.0f}, "
+                f"saturation={mean_saturation:.0f})."
+            ),
+        }
+
+    if populated_fields == 1 and not has_valid_amount:
+        return {
+            "status": "UNREADABLE_DOCUMENT",
+            "populated_fields": populated_fields,
+            "mean_brightness": round(mean_brightness, 1),
+            "bright_pixel_ratio": round(bright_pixel_ratio, 3),
+            "mean_saturation": round(mean_saturation, 1),
+            "reason": (
+                f"Only {populated_fields}/5 cheque fields readable and no valid currency amount found — "
+                f"document authenticity cannot be confirmed."
+            ),
+        }
+
+    return {
+        "status": "CHEQUE_DETECTED",
+        "populated_fields": populated_fields,
+        "mean_brightness": round(mean_brightness, 1),
+        "bright_pixel_ratio": round(bright_pixel_ratio, 3),
+        "mean_saturation": round(mean_saturation, 1),
+        "reason": f"Valid CTS-2010 cheque structure detected ({populated_fields}/5 fields readable).",
+    }
+
+
 def run_cheque_audit(
     image_bgr: np.ndarray,
     raw_bytes: Optional[bytes] = None,
@@ -134,6 +201,7 @@ def run_cheque_audit(
     amt_result, payee_result = _run_text_integrity()
     sig_result = _run_signature_check()
     forensic_result = _run_forensics()
+    doc_check = _evaluate_cheque_document_presence(cleaned_bgr, ocr_results, amt_result)
 
     # Stage 4: Risk Fusion
     signals = {
@@ -141,6 +209,7 @@ def run_cheque_audit(
             "is_valid": val_info["is_valid"],
             "skew_angle": preproc_meta.get("skew_angle", 0.0),
         },
+        "document_check": doc_check,
         "amount_validation": amt_result,
         "payee_validation": payee_result,
         "signature_verification": sig_result,
