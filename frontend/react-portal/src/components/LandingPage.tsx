@@ -32,30 +32,30 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     {
       value: '3.08 s',
       title: 'Median Audit Latency',
-      icon: <Clock className="w-7 h-7 text-[#1E4E8C]" />,
-      accentBorder: 'border-l-[#2563EB]',
-      tintBg: 'from-blue-50/90 via-white to-white',
+      icon: <Clock className="w-7 h-7 text-[#1E4E8C] stroke-[1.9]" />,
+      accentBorder: 'border-l-[#3B82F6]',
+      tintBg: 'from-[#EFF6FF] via-white to-white',
     },
     {
       value: '0.977',
       title: 'Siamese Signature Val AUC',
-      icon: <Fingerprint className="w-7 h-7 text-[#4338CA]" />,
+      icon: <Fingerprint className="w-7 h-7 text-[#4F46E5] stroke-[1.9]" />,
       accentBorder: 'border-l-[#6366F1]',
-      tintBg: 'from-indigo-50/90 via-white to-white',
+      tintBg: 'from-[#EEF2FF] via-white to-white',
     },
     {
       value: '93 / 93',
       title: 'Automated Tests Passed',
-      icon: <CheckCircle2 className="w-7 h-7 text-[#16A34A]" />,
+      icon: <CheckCircle2 className="w-7 h-7 text-[#16A34A] stroke-[1.9]" />,
       accentBorder: 'border-l-[#22C55E]',
-      tintBg: 'from-emerald-50/90 via-white to-white',
+      tintBg: 'from-[#F0FDF4] via-white to-white',
     },
     {
       value: '100%',
       title: 'Zero-PII Synthetic Compliance',
-      icon: <Database className="w-7 h-7 text-[#D97706]" />,
+      icon: <Database className="w-7 h-7 text-[#D97706] stroke-[1.9]" />,
       accentBorder: 'border-l-[#F59E0B]',
-      tintBg: 'from-amber-50/90 via-white to-white',
+      tintBg: 'from-[#FFFBEB] via-white to-white',
     },
   ];
 
@@ -63,73 +63,75 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     {
       title: 'Layout Detection',
       image: '/images/card-layout.jpg',
-      icon: <ScanLine className="w-4 h-4 text-sky-300" />,
+      icon: <ScanLine className="w-4 h-4 text-white/95" />,
       action: onLaunchTerminal,
     },
     {
       title: 'Currency & Payee Check',
       image: '/images/card-currency.jpg',
-      icon: <IndianRupee className="w-4 h-4 text-emerald-300" />,
+      icon: <IndianRupee className="w-4 h-4 text-white/95" />,
       action: onLaunchTerminal,
     },
     {
       title: 'Signature Similarity',
       image: '/images/card-signature.jpg',
-      icon: <Fingerprint className="w-4 h-4 text-indigo-300" />,
+      icon: <Fingerprint className="w-4 h-4 text-white/95" />,
       action: onLaunchTerminal,
     },
     {
       title: 'Spectral Analysis',
       image: '/images/card-spectral.jpg',
-      icon: <Search className="w-4 h-4 text-amber-300" />,
+      icon: <Search className="w-4 h-4 text-white/95" />,
       action: onNavigateToArchitecture || onLaunchTerminal,
     },
   ];
 
   return (
-    <div className="space-y-6 pb-4">
-      {/* 1. Full-Bleed Photorealistic Hero Banner with Interactive Forensic Split-Slider */}
-      <section className="relative overflow-hidden border-b border-[#D5E1EE] bg-[#E8F0F8]">
-        {/* Architectural RBI Background Image */}
+    <div className="space-y-4 pb-2">
+      {/* 1. Full-Bleed Institutional Hero Banner (Exact Reference Proportions) */}
+      <section className="relative overflow-hidden border-b border-[#CFDCEB] bg-[#EAF1F9]">
+        {/* Crisp RBI Headquarters + CTS Scanner Desk Background */}
         <img
           src="/images/hero-rbi-bg.jpg"
-          alt="Reserve Bank of India Headquarters"
-          className="absolute inset-0 w-full h-full object-cover object-left select-none pointer-events-none"
+          alt="Reserve Bank of India Headquarters and CTS Cheque Scanner"
+          className="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
         />
-        {/* Clean Daylight Luminance Veil for Razor-Sharp Foreground Contrast */}
+        {/* Gentle contrast veil ONLY on mobile / narrow screens so desktop keeps building & scanner 100% crisp */}
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0 pointer-events-none lg:hidden"
           style={{
             background:
-              'linear-gradient(90deg, rgba(255,255,255,0.06) 0%, rgba(244,248,253,0.78) 26%, rgba(240,246,252,0.88) 54%, rgba(226,236,248,0.68) 100%)',
+              'linear-gradient(180deg, rgba(246,250,255,0.78) 0%, rgba(240,246,252,0.88) 100%)',
           }}
         />
 
-        <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-9 lg:py-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left-Center: Bold Headline + Tricolor Accent + Primary/Secondary CTAs */}
-            <div className="lg:col-span-5 lg:col-start-2 xl:col-start-3 xl:col-span-4 space-y-5">
-              <div className="space-y-3">
-                <h2 className="text-4xl sm:text-5xl font-bold text-[#0B1F3A] leading-[1.08] tracking-tight drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]">
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            {/* Left-Center (25%-45% luminous white zone, clear of RBI Building & Scanner) */}
+            <div className="lg:col-span-3 lg:col-start-4 space-y-4">
+              <div className="space-y-2.5">
+                <h2 className="text-4xl sm:text-[42px] xl:text-[46px] font-extrabold text-[#0B1F3A] leading-[1.06] tracking-tight">
                   Cheque
                   <br />
                   Forensic Audit
                 </h2>
-                {/* Tricolor Horizontal Accent Bar */}
-                <div className="flex items-center gap-1 pt-0.5">
-                  <span className="h-1.5 w-10 rounded-full bg-[#FF9933]" />
-                  <span className="h-1.5 w-4 rounded-full bg-white border border-slate-200" />
-                  <span className="h-1.5 w-10 rounded-full bg-[#138808]" />
-                </div>
+                {/* Smooth Blended Indian Tricolor Accent Bar */}
+                <div
+                  className="h-1.5 w-24 rounded-full"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, #FF9933 0%, #FF9933 38%, #FFFFFF 46%, #FFFFFF 54%, #138808 62%, #138808 100%)',
+                  }}
+                />
               </div>
 
-              <div className="flex flex-col gap-3 max-w-[260px]">
+              <div className="flex flex-col gap-2.5 max-w-[248px]">
                 <button
                   onClick={onLaunchTerminal}
-                  className="w-full px-5 py-3.5 rounded-xl bg-[#0B1F3A] hover:bg-[#132F56] text-white font-bold text-sm shadow-lg shadow-[#0B1F3A]/20 transition-all duration-150 flex items-center justify-between group"
+                  className="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-[#0B1F3A] to-[#132E52] hover:from-[#122C50] hover:to-[#1B3E6B] text-white font-bold text-sm shadow-lg shadow-[#0B1F3A]/25 transition-all duration-150 flex items-center justify-between group"
                 >
                   <span className="flex items-center gap-2.5">
-                    <ScanLine className="w-4 h-4 text-sky-300" />
+                    <ScanLine className="w-4 h-4 text-sky-200" />
                     <span>Open Audit Terminal</span>
                   </span>
                   <ArrowRight className="w-4 h-4 text-sky-200 group-hover:translate-x-0.5 transition-transform" />
@@ -137,143 +139,147 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                 <button
                   onClick={onNavigateToLedger}
-                  className="w-full px-5 py-3 rounded-xl bg-white/95 hover:bg-white text-[#0B1F3A] font-bold text-sm border border-[#CBD8E6] shadow-sm transition-all duration-150 flex items-center justify-between group"
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/95 hover:bg-white text-[#0B1F3A] font-bold text-sm border border-[#BFCFE0] shadow-sm transition-all duration-150 flex items-center justify-between group"
                 >
                   <span className="flex items-center gap-2.5">
                     <Database className="w-4 h-4 text-[#0B1F3A]" />
                     <span>Clearing Ledger</span>
                   </span>
-                  <ArrowRight className="w-4 h-4 text-slate-500 group-hover:translate-x-0.5 transition-transform" />
+                  <ArrowRight className="w-4 h-4 text-[#0B1F3A] group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>
             </div>
 
-            {/* Right: Sleek Dark-Bezel Interactive Original <-> Forensic Heatmap Monitor */}
-            <div className="lg:col-span-6 xl:col-span-6 flex justify-center lg:justify-end">
-              <div className="w-full max-w-[540px] rounded-2xl bg-[#111E32] p-3.5 shadow-2xl border border-slate-600/60 ring-1 ring-white/10">
-                {/* Screen Top Mode Pills */}
-                <div className="flex items-center justify-between mb-2.5 px-1">
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-100 border border-white/15">
-                    Original
-                  </span>
-                  <span className="text-[10px] font-mono text-sky-300/90 uppercase tracking-wider">
-                    Drag to Inspect ELA Spectrum
-                  </span>
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30">
-                    Forensic Heatmap
-                  </span>
-                </div>
-
-                {/* Interactive Split Cheque Canvas */}
-                <div className="relative rounded-xl overflow-hidden bg-gradient-to-br from-[#F7FAFF] to-[#E9F1FC] border border-slate-300 shadow-inner select-none aspect-[16/8.2]">
-                  {/* Subtle Guilloche Cheque Grid Lines */}
-                  <div
-                    className="absolute inset-0 opacity-25 pointer-events-none"
-                    style={{
-                      backgroundImage:
-                        'repeating-linear-gradient(0deg, transparent, transparent 15px, #93C5FD 16px), repeating-linear-gradient(90deg, transparent, transparent 31px, #BFDBFE 32px)',
-                    }}
-                  />
-
-                  {/* Base Layer: Crisp Original CTS-2010 Cheque */}
-                  <div className="relative z-10 h-full p-4 sm:p-5 flex flex-col justify-between text-[#0B1F3A]">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-md bg-[#0B1F3A] text-white flex items-center justify-center">
-                          <Landmark className="w-4 h-4" />
-                        </div>
-                        <span className="font-bold text-sm tracking-wide text-[#0B1F3A]">BANK</span>
-                      </div>
-                      <span className="text-[10px] font-mono font-semibold text-slate-500 border border-slate-300 bg-white/80 px-2 py-0.5 rounded">
-                        CTS-2010
+            {/* Right: Sleek Dark-Bezel Laptop Display with Interactive Original <-> Forensic Heatmap Split */}
+            <div className="lg:col-span-5 lg:col-start-8 flex flex-col items-center lg:items-end">
+              <div className="w-full max-w-[530px]">
+                {/* Dark Glass Laptop Display Bezel */}
+                <div className="rounded-t-2xl rounded-b-md bg-gradient-to-b from-[#1A283D] via-[#111C2E] to-[#0D1626] p-3 pb-3.5 shadow-[0_18px_42px_rgba(11,31,58,0.38)] border border-slate-500/50 ring-1 ring-white/10">
+                  {/* Top Split Mode Pills */}
+                  <div className="relative grid grid-cols-2 items-center mb-2 px-2">
+                    <div className="flex justify-center">
+                      <span className="px-3.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-white border border-white/15 shadow-xs">
+                        Original
                       </span>
                     </div>
+                    <div className="flex justify-center">
+                      <span className="px-3.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#2E4A73]/80 text-sky-100 border border-sky-300/30 shadow-xs">
+                        Forensic Heatmap
+                      </span>
+                    </div>
+                  </div>
 
-                    <div className="space-y-2.5 my-auto">
-                      <div className="flex items-baseline gap-2 border-b border-slate-300/90 pb-1">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase">Pay</span>
-                        <span className="text-xs sm:text-sm font-semibold italic text-slate-800">
-                          ABC Traders Pvt. Ltd.
+                  {/* Interactive Split Cheque Canvas */}
+                  <div className="relative rounded-xl overflow-hidden bg-gradient-to-br from-[#FAFCFF] via-[#F2F7FE] to-[#E5EFFB] border border-white/70 shadow-inner select-none aspect-[16/8.1]">
+                    {/* Subtle CTS Cheque Guilloche Pattern */}
+                    <div
+                      className="absolute inset-0 opacity-25 pointer-events-none"
+                      style={{
+                        backgroundImage:
+                          'repeating-linear-gradient(0deg, transparent, transparent 14px, #93C5FD 15px), repeating-linear-gradient(90deg, transparent, transparent 28px, #BFDBFE 29px)',
+                      }}
+                    />
+
+                    {/* Base Layer: Crisp Original CTS-2010 Cheque */}
+                    <div className="relative z-10 h-full px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col justify-between text-[#0B1F3A]">
+                      {/* Bank Header */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded bg-[#0B1F3A] text-white flex items-center justify-center">
+                            <Landmark className="w-3.5 h-3.5" />
+                          </div>
+                          <span className="font-extrabold text-sm tracking-wide text-[#0B1F3A]">BANK</span>
+                        </div>
+                        <span className="text-[9px] font-mono font-bold text-slate-400 tracking-wider">
+                          CTS-2010
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex-1 flex items-baseline gap-2 border-b border-slate-300/90 pb-1">
-                          <span className="text-[10px] font-bold text-slate-500 uppercase">Rupees</span>
-                          <span className="text-xs sm:text-sm font-semibold italic text-slate-800">
-                            Twenty Five Thousand Only
+                      {/* Payee & Rupees Rows */}
+                      <div className="space-y-2 my-auto">
+                        <div className="flex items-baseline gap-2.5 border-b border-slate-300/90 pb-0.5">
+                          <span className="text-[10px] font-bold text-slate-500">Pay</span>
+                          <span className="text-xs sm:text-[13px] font-semibold italic text-slate-800">
+                            ABC Traders Pvt. Ltd.
                           </span>
                         </div>
-                        <div className="px-2.5 py-1 rounded bg-white border-2 border-[#0B1F3A]/30 font-mono font-bold text-xs sm:text-sm text-[#0B1F3A] shadow-xs whitespace-nowrap">
-                          ₹ 25,000.00
+
+                        <div className="flex items-center justify-between gap-2.5">
+                          <div className="flex-1 flex items-baseline gap-2 border-b border-slate-300/90 pb-0.5">
+                            <span className="text-[10px] font-bold text-slate-500">Rupees</span>
+                            <span className="text-xs sm:text-[13px] font-semibold italic text-slate-800">
+                              Twenty Five Thousand Only
+                            </span>
+                          </div>
+                          <div className="px-2.5 py-1 rounded bg-[#FFFDF0] border-[1.5px] border-[#1E3A5F]/40 font-mono font-extrabold text-xs sm:text-[13px] text-[#0B1F3A] shadow-xs whitespace-nowrap">
+                            ₹ 25,000.00
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="flex items-end justify-between pt-1">
-                      <div className="font-mono text-[10px] sm:text-xs tracking-[0.18em] text-slate-700 font-semibold">
-                        &ldquo;123456&rdquo; &nbsp; 282002018: &nbsp; 000123&rdquo; &nbsp; 10
+                      {/* MICR Band + Signature */}
+                      <div className="flex items-end justify-between pt-0.5">
+                        <div className="font-mono text-[10px] sm:text-[11px] tracking-[0.14em] text-slate-800 font-bold">
+                          &ldquo;123456&rdquo; &nbsp; 282002018: &nbsp; 000123&rdquo; &nbsp; 10
+                        </div>
+                        <svg viewBox="0 0 110 34" className="w-20 h-7 flex-shrink-0" aria-label="Handwritten Signature">
+                          <path
+                            d="M10,25 C20,4 28,27 36,15 C42,8 48,25 56,17 C64,10 70,23 80,14 C86,10 92,21 100,15 M12,28 Q54,23 96,26"
+                            fill="none"
+                            stroke="#1D4ED8"
+                            strokeWidth="2.1"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
                       </div>
-                      {/* Handwritten Cursive Signature SVG */}
-                      <svg viewBox="0 0 110 34" className="w-24 h-8 flex-shrink-0" aria-label="Handwritten Signature">
-                        <path
-                          d="M8,26 C18,6 28,28 36,16 C42,8 48,26 56,18 C64,10 70,24 80,14 C86,10 92,22 102,16 M12,29 Q54,24 98,27"
-                          fill="none"
-                          stroke="#1D4ED8"
-                          strokeWidth="2.1"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
                     </div>
-                  </div>
 
-                  {/* Right Clipped Layer: Vibrant Jet Forensic Spectral Heatmap Overlay */}
-                  <div
-                    className="absolute inset-0 z-20 pointer-events-none"
-                    style={{ clipPath: `inset(0 0 0 ${splitPos}%)` }}
-                  >
-                    {/* Base Royal-Blue Spectral Tint */}
+                    {/* Right Clipped Layer: Vivid OpenCV Jet Forensic Spectral Heatmap */}
                     <div
-                      className="w-full h-full mix-blend-multiply opacity-80"
-                      style={{
-                        background:
-                          'radial-gradient(circle at 82% 48%, rgba(239,68,68,0.95) 0%, rgba(250,204,21,0.9) 14%, rgba(34,211,238,0.72) 28%, rgba(37,99,235,0.68) 52%, rgba(30,58,138,0.75) 100%)',
-                      }}
-                    />
-                    {/* Secondary ELA Hotspot Glow around Amount & Signature */}
-                    <div
-                      className="absolute inset-0 opacity-65"
-                      style={{
-                        background:
-                          'radial-gradient(ellipse 26% 24% at 83% 50%, rgba(254,240,138,0.95) 0%, rgba(249,115,22,0.85) 38%, rgba(56,189,248,0.35) 75%, transparent 100%)',
-                      }}
-                    />
-                    {/* Crisp Green Detection Frame around Amount Box */}
-                    <div className="absolute right-4 sm:right-5 top-[41%] w-[26%] h-[21%] border-2 border-emerald-400 rounded shadow-[0_0_12px_rgba(52,211,153,0.8)]" />
-                  </div>
-
-                  {/* Vertical Split Divider + Draggable Handle */}
-                  <div
-                    className="absolute top-0 bottom-0 z-30 w-0.5 bg-white shadow-[0_0_10px_rgba(11,31,58,0.6)] pointer-events-none"
-                    style={{ left: `${splitPos}%` }}
-                  >
-                    <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white text-[#0B1F3A] shadow-lg border border-slate-300 flex items-center justify-center">
-                      <ChevronsLeftRight className="w-4 h-4" />
+                      className="absolute inset-0 z-20 pointer-events-none"
+                      style={{ clipPath: `inset(0 0 0 ${splitPos}%)` }}
+                    >
+                      <div
+                        className="w-full h-full mix-blend-multiply opacity-80"
+                        style={{
+                          background:
+                            'radial-gradient(ellipse 30% 26% at 83% 43%, rgba(239,68,68,0.96) 0%, rgba(250,204,21,0.95) 22%, rgba(74,222,128,0.82) 40%, rgba(56,189,248,0.75) 60%, rgba(59,130,246,0.72) 82%, rgba(30,64,175,0.78) 100%)',
+                        }}
+                      />
+                      <div
+                        className="absolute inset-0 opacity-65"
+                        style={{
+                          background:
+                            'radial-gradient(ellipse 22% 20% at 84% 48%, rgba(254,240,138,0.92) 0%, rgba(249,115,22,0.8) 38%, rgba(34,211,238,0.35) 75%, transparent 100%)',
+                        }}
+                      />
                     </div>
-                  </div>
 
-                  {/* Accessible Full-Area Invisible Range Input for Smooth Dragging */}
-                  <input
-                    type="range"
-                    min={12}
-                    max={88}
-                    value={splitPos}
-                    onChange={(e) => setSplitPos(Number(e.target.value))}
-                    aria-label="Compare Original Cheque and Forensic Heatmap"
-                    className="absolute inset-0 z-40 w-full h-full opacity-0 cursor-ew-resize"
-                  />
+                    {/* Vertical Split Seam + Draggable Circular <> Handle */}
+                    <div
+                      className="absolute top-0 bottom-0 z-30 w-[2px] bg-white shadow-[0_0_10px_rgba(11,31,58,0.7)] pointer-events-none"
+                      style={{ left: `${splitPos}%` }}
+                    >
+                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-white text-[#0B1F3A] shadow-md border border-slate-300 flex items-center justify-center">
+                        <ChevronsLeftRight className="w-3.5 h-3.5" />
+                      </div>
+                    </div>
+
+                    {/* Accessible Full-Area Invisible Range Input for Smooth Dragging */}
+                    <input
+                      type="range"
+                      min={15}
+                      max={85}
+                      value={splitPos}
+                      onChange={(e) => setSplitPos(Number(e.target.value))}
+                      aria-label="Compare Original Cheque and Forensic Heatmap"
+                      className="absolute inset-0 z-40 w-full h-full opacity-0 cursor-ew-resize"
+                    />
+                  </div>
                 </div>
+                {/* Metallic Laptop Base Lip */}
+                <div className="mx-2 h-2 rounded-b-xl bg-gradient-to-r from-slate-300 via-slate-100 to-slate-300 border-x border-b border-slate-400/50 shadow-md" />
               </div>
             </div>
           </div>
@@ -281,31 +287,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* Main Centered Institutional Grid */}
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* 2. Four Accent-Bordered KPI Metric Cards */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        {/* 2. Four Soft-Tinted Accent-Bordered KPI Pill Cards */}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {kpis.map((kpi, idx) => (
             <div
               key={idx}
               title={kpi.title}
-              className={`bg-gradient-to-r ${kpi.tintBg} rounded-2xl border border-[#DCE5F0] border-l-4 ${kpi.accentBorder} px-5 py-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 flex items-center justify-center gap-4`}
+              className={`bg-gradient-to-r ${kpi.tintBg} rounded-2xl border border-[#DCE5F0] border-l-[4px] ${kpi.accentBorder} px-5 py-3.5 shadow-[0_4px_16px_rgba(11,31,58,0.05)] hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 flex items-center justify-center gap-4`}
             >
               <span className="flex-shrink-0">{kpi.icon}</span>
-              <span className="text-2xl sm:text-3xl font-bold font-mono text-[#0B1F3A] tracking-tight">
+              <span className="text-2xl sm:text-[28px] font-extrabold text-[#0B1F3A] tracking-tight tabular-nums">
                 {kpi.value}
               </span>
             </div>
           ))}
         </section>
 
-        {/* 3. Four Photorealistic Visual Feature Cards (Direct 1-Click Access) */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* 3. Four Photorealistic Visual Feature Cards (Exact Reference Frosted Caption Bar) */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {visualModules.map((mod, idx) => (
             <button
               key={idx}
               type="button"
               onClick={mod.action}
-              className="group relative rounded-2xl overflow-hidden border border-[#CFDCEB] bg-[#0B1F3A] shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-200 text-left aspect-[16/10] focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
+              className="group relative rounded-2xl overflow-hidden border border-[#CFDCEB] bg-[#0B1F3A] shadow-[0_6px_20px_rgba(11,31,58,0.09)] hover:shadow-xl hover:-translate-y-1 transition-all duration-200 text-left aspect-[16/9.4] focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
             >
               <img
                 src={mod.image}
@@ -313,18 +319,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />
               {/* Sleek Frosted Dark Navy Caption Bar */}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1F3A]/95 via-[#0B1F3A]/85 to-[#0B1F3A]/70 backdrop-blur-[2px] px-4 py-3 flex items-center justify-between border-t border-white/10">
-                <span className="flex items-center gap-2.5 text-white font-bold text-sm tracking-tight">
-                  {mod.icon}
-                  <span>{mod.title}</span>
+              <div className="absolute inset-x-0 bottom-0 bg-[#172840]/85 backdrop-blur-sm px-4 py-2.5 flex items-center justify-center sm:justify-start gap-2.5 border-t border-white/10">
+                <span className="flex-shrink-0 opacity-90">{mod.icon}</span>
+                <span className="text-white font-semibold text-sm tracking-tight">
+                  {mod.title}
                 </span>
-                <ArrowRight className="w-4 h-4 text-sky-300 opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
               </div>
             </button>
           ))}
         </section>
 
-        {/* 4. Official Trust Badges Horizontal Bar */}
+        {/* 4. Official Trust Badges Horizontal Strip */}
         <section>
           <TrustBadges />
         </section>

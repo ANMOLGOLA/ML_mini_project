@@ -11,12 +11,12 @@ export const TrustBadges: React.FC = () => {
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-[#DCE5F0] shadow-xs px-4 py-3.5">
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-slate-200">
+    <div className="bg-[#F4F7FC] rounded-xl border border-[#DCE5F0] shadow-[0_2px_8px_rgba(11,31,58,0.03)] px-4 py-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-slate-300/70">
         {badges.map((b, i) => (
           <div
             key={i}
-            className="flex items-center justify-center gap-2.5 py-2 lg:py-1 px-3"
+            className="flex items-center justify-center gap-2.5 py-1.5 lg:py-0.5 px-3"
           >
             <span className="flex-shrink-0">{b.icon}</span>
             <span className="font-bold text-sm text-[#0B1F3A] tracking-tight">{b.title}</span>
