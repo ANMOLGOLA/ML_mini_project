@@ -32,7 +32,7 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
       <div className="bg-slate-50/80 px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-2">
           <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-xs font-extrabold text-[#0A2540] uppercase tracking-wide">
+          <span className="text-xs font-extrabold text-[#0B1F3A] uppercase tracking-wide">
             Cheque Canvas & Forensic Spectrum
           </span>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">
@@ -46,7 +46,7 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
             type="button"
             onClick={() => setViewMode('fade')}
             className={`px-2.5 py-1 text-xs font-bold rounded transition ${
-              viewMode === 'fade' ? 'bg-[#0A2540] text-white' : 'text-slate-600 hover:text-slate-900'
+              viewMode === 'fade' ? 'bg-[#0B1F3A] text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <span className="inline-flex items-center gap-1">
@@ -57,7 +57,7 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
             type="button"
             onClick={() => setViewMode('split')}
             className={`px-2.5 py-1 text-xs font-bold rounded transition ${
-              viewMode === 'split' ? 'bg-[#0A2540] text-white' : 'text-slate-600 hover:text-slate-900'
+              viewMode === 'split' ? 'bg-[#0B1F3A] text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <span className="inline-flex items-center gap-1">
@@ -68,7 +68,7 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
             type="button"
             onClick={() => setViewMode('single')}
             className={`px-2.5 py-1 text-xs font-bold rounded transition ${
-              viewMode === 'single' ? 'bg-[#0A2540] text-white' : 'text-slate-600 hover:text-slate-900'
+              viewMode === 'single' ? 'bg-[#0B1F3A] text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <span className="inline-flex items-center gap-1">
@@ -79,7 +79,7 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
             type="button"
             onClick={() => setViewMode('heatmap')}
             className={`px-2.5 py-1 text-xs font-bold rounded transition ${
-              viewMode === 'heatmap' ? 'bg-[#0A2540] text-white' : 'text-slate-600 hover:text-slate-900'
+              viewMode === 'heatmap' ? 'bg-[#0B1F3A] text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <span className="inline-flex items-center gap-1">
@@ -94,7 +94,7 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
             type="checkbox"
             checked={showBoxes}
             onChange={(e) => setShowBoxes(e.target.checked)}
-            className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            className="rounded border-[#DCE5F0] text-blue-600 focus:ring-blue-500"
           />
           <span>Show Crop Anchors</span>
         </label>

@@ -255,15 +255,15 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
   return (
     <div className="space-y-6">
       {/* 1. Bank Branch Presentment Slip Header */}
-      <div className="bg-white rounded-2xl border border-slate-300 p-5 shadow-sm space-y-4 border-t-4 border-t-[#0A2540]">
+      <div className="bg-white rounded-2xl border border-[#DCE5F0] p-5 shadow-sm space-y-4 border-t-4 border-t-[#0B1F3A]">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0A2540] text-amber-400 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-[#0B1F3A] text-amber-400 flex items-center justify-center font-bold">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="font-serif font-bold text-sm text-[#0A2540]">
+                <span className="font-serif font-bold text-sm text-[#0B1F3A]">
                   Cheque Clearing Terminal &bull; Batch #CTS-2026-DEL-B8492
                 </span>
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
@@ -294,7 +294,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                 }}
                 className={`px-3 py-1.5 text-xs font-bold rounded-lg transition ${
                   selectedBank === b.name
-                    ? 'bg-white text-[#0A2540] shadow-sm border border-slate-300'
+                    ? 'bg-white text-[#0B1F3A] shadow-sm border border-[#DCE5F0]'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -367,7 +367,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                 }
               }
             }}
-            className="bg-slate-50 text-xs font-semibold text-slate-800 px-3 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0A2540]"
+            className="bg-slate-50 text-xs font-semibold text-slate-800 px-3 py-1.5 rounded-lg border border-[#DCE5F0] focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
           >
             <option value="">Select Synthetic Sample...</option>
             {samples.slice(0, 60).map((s) => (
@@ -385,7 +385,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-[11px] font-bold uppercase text-slate-600">Cheque Leaf</span>
               {uploadedFile && (
-                <span className="text-[11px] font-mono font-bold text-[#0A2540] bg-white px-2 py-0.5 rounded border border-slate-200 truncate max-w-[150px]">
+                <span className="text-[11px] font-mono font-bold text-[#0B1F3A] bg-white px-2 py-0.5 rounded border border-slate-200 truncate max-w-[150px]">
                   {uploadedFile.name}
                 </span>
               )}
@@ -400,7 +400,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                 <span>Live Camera</span>
               </button>
 
-              <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0A2540] hover:bg-[#123B6B] text-white transition flex items-center gap-1.5 shadow-sm">
+              <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0B1F3A] hover:bg-[#123B6B] text-white transition flex items-center gap-1.5 shadow-sm">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload Leaf</span>
                 <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
@@ -433,7 +433,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
             </div>
 
             <div className="flex items-center gap-1.5">
-              <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-[#0A2540] border border-slate-300 transition flex items-center gap-1.5">
+              <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-[#0B1F3A] border border-[#DCE5F0] transition flex items-center gap-1.5">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{refSignatureFile ? 'Replace Specimen' : 'Upload Specimen'}</span>
                 <input type="file" accept="image/*" onChange={handleRefSignatureUpload} className="hidden" />
@@ -471,7 +471,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
       {isProcessing ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-16 text-center shadow-sm">
           <RefreshCw className="w-10 h-10 text-[#FF9933] animate-spin mx-auto mb-3" />
-          <h4 className="text-base font-extrabold text-[#0A2540]">
+          <h4 className="text-base font-extrabold text-[#0B1F3A]">
             Executing 5-Stage Multi-Threaded Forensic Verification...
           </h4>
           <p className="text-xs text-slate-500 mt-1">
@@ -511,7 +511,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
               />
 
               {/* Official Bank Action & Decision Card */}
-              <div className="bg-white rounded-xl border border-slate-300 p-4 shadow-sm space-y-3">
+              <div className="bg-white rounded-xl border border-[#DCE5F0] p-4 shadow-sm space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">
                     Officer Action Required

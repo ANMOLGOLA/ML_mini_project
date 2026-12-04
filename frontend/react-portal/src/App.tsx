@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Header } from './components/Header';
-import { GazetteTicker } from './components/GazetteTicker';
 import { LandingPage } from './components/LandingPage';
 import { AuditTerminal } from './components/AuditTerminal';
 import { LedgerPage } from './components/LedgerPage';
@@ -13,42 +12,35 @@ export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabKey>('landing');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#0F172A] font-sans antialiased selection:bg-[#FF9933]/20">
-      {/* Authentic Government Header with Integrated Navigation Tabs */}
+    <div className="min-h-screen flex flex-col bg-[#F2F6FB] text-[#0B1F3A] font-sans antialiased selection:bg-[#FF9933]/25">
+      {/* Sovereign Government Header + Integrated Navy Navigation Bar */}
       <Header activeTab={activeTab} onSelectTab={setActiveTab} />
 
-      {/* Official Government Gazette Bulletin Ticker */}
-      <GazetteTicker onNavigateToStandards={() => setActiveTab('standards')} />
-
-      {/* Main Body Content Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {activeTab === 'landing' && (
+      {/* Main Content */}
+      {activeTab === 'landing' ? (
+        <main className="flex-1 w-full">
           <LandingPage
             onLaunchTerminal={() => setActiveTab('terminal')}
             onNavigateToLedger={() => setActiveTab('ledger')}
             onNavigateToStandards={() => setActiveTab('standards')}
             onNavigateToArchitecture={() => setActiveTab('architecture')}
           />
-        )}
+        </main>
+      ) : (
+        <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          {activeTab === 'terminal' && (
+            <AuditTerminal onNavigateToLedger={() => setActiveTab('ledger')} />
+          )}
 
-        {activeTab === 'terminal' && (
-          <AuditTerminal onNavigateToLedger={() => setActiveTab('ledger')} />
-        )}
+          {activeTab === 'ledger' && <LedgerPage />}
 
-        {activeTab === 'ledger' && (
-          <LedgerPage />
-        )}
+          {activeTab === 'standards' && <StandardsPage />}
 
-        {activeTab === 'standards' && (
-          <StandardsPage />
-        )}
+          {activeTab === 'architecture' && <ArchitecturePage />}
+        </main>
+      )}
 
-        {activeTab === 'architecture' && (
-          <ArchitecturePage />
-        )}
-      </main>
-
-      {/* Official Government Footer */}
+      {/* Sovereign Navy Footer with Tricolor Wave */}
       <Footer />
     </div>
   );

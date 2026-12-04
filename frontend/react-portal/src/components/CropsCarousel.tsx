@@ -46,8 +46,8 @@ export const CropsCarousel: React.FC<CropsCarouselProps> = ({ auditResult }) => 
     <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center space-x-2">
-          <div className="w-2.5 h-5 bg-[#0A2540] rounded" />
-          <h4 className="text-sm font-extrabold text-[#0A2540] uppercase tracking-wider">
+          <div className="w-2.5 h-5 bg-[#0B1F3A] rounded" />
+          <h4 className="text-sm font-extrabold text-[#0B1F3A] uppercase tracking-wider">
             Normalized Field Slices & OCR Extraction Crops
           </h4>
         </div>
@@ -60,7 +60,7 @@ export const CropsCarousel: React.FC<CropsCarouselProps> = ({ auditResult }) => 
         {crops.map((crop, idx) => (
           <div
             key={idx}
-            className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between hover:border-slate-300 transition-colors"
+            className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between hover:border-[#DCE5F0] transition-colors"
           >
             <div>
               {/* Header */}

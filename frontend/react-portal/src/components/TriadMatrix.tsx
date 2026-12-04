@@ -20,7 +20,7 @@ export const TriadMatrix: React.FC<TriadMatrixProps> = ({ auditResult }) => {
                 <DollarSign className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs font-black uppercase text-[#0A2540]">1. Amount Reconciler</h4>
+                <h4 className="text-xs font-black uppercase text-[#0B1F3A]">1. Amount Reconciler</h4>
                 <div className="text-[10px] text-slate-500 font-semibold">Indian Word-Figure Parser</div>
               </div>
             </div>
@@ -73,7 +73,7 @@ export const TriadMatrix: React.FC<TriadMatrixProps> = ({ auditResult }) => {
                 <PenTool className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs font-black uppercase text-[#0A2540]">2. Signature Biometrics</h4>
+                <h4 className="text-xs font-black uppercase text-[#0B1F3A]">2. Signature Biometrics</h4>
                 <div className="text-[10px] text-slate-500 font-semibold">Siamese Neural Network</div>
               </div>
             </div>
@@ -130,7 +130,7 @@ export const TriadMatrix: React.FC<TriadMatrixProps> = ({ auditResult }) => {
                 <Flame className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs font-black uppercase text-[#0A2540]">3. Image Forensics</h4>
+                <h4 className="text-xs font-black uppercase text-[#0B1F3A]">3. Image Forensics</h4>
                 <div className="text-[10px] text-slate-500 font-semibold">ELA & Copy-Move Clones</div>
               </div>
             </div>

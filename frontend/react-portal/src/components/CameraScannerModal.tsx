@@ -256,15 +256,15 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl border border-slate-300 shadow-2xl w-full max-w-3xl overflow-hidden border-t-4 border-t-[#0A2540]">
+      <div className="bg-white rounded-2xl border border-[#DCE5F0] shadow-2xl w-full max-w-3xl overflow-hidden border-t-4 border-t-[#0B1F3A]">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-5 py-3.5 bg-slate-50 border-b border-slate-200">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#0A2540] text-amber-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#0B1F3A] text-amber-400 flex items-center justify-center">
               <Camera className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-[#0A2540] leading-tight">
+              <h3 className="text-sm font-extrabold text-[#0B1F3A] leading-tight">
                 Live CTS-2010 Cheque Camera Scanner
               </h3>
               <p className="text-[11px] text-slate-500">
@@ -294,7 +294,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
                 <button
                   onClick={() => startCamera(undefined, facingMode)}
-                  className="px-4 py-2 rounded-lg text-xs font-bold bg-[#0A2540] text-white hover:bg-[#123B6B] transition"
+                  className="px-4 py-2 rounded-lg text-xs font-bold bg-[#0B1F3A] text-white hover:bg-[#123B6B] transition"
                 >
                   Retry Camera
                 </button>
@@ -313,7 +313,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
             </div>
           ) : capturedPreviewUrl ? (
             <div className="space-y-3">
-              <div className="relative rounded-xl overflow-hidden bg-slate-900 border border-slate-300 flex items-center justify-center p-2">
+              <div className="relative rounded-xl overflow-hidden bg-slate-900 border border-[#DCE5F0] flex items-center justify-center p-2">
                 <img
                   src={capturedPreviewUrl}
                   alt="Captured cheque leaf preview"
@@ -325,7 +325,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
               </div>
             </div>
           ) : (
-            <div className="relative w-full aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden border border-slate-300">
+            <div className="relative w-full aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden border border-[#DCE5F0]">
               <video
                 ref={videoRef}
                 autoPlay
@@ -372,7 +372,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
                       type="checkbox"
                       checked={cropToGuide}
                       onChange={(e) => setCropToGuide(e.target.checked)}
-                      className="rounded border-slate-300 text-[#0A2540] focus:ring-[#0A2540]"
+                      className="rounded border-[#DCE5F0] text-[#0B1F3A] focus:ring-[#0B1F3A]"
                     />
                     <span>Auto-crop to CTS-2010 guide frame</span>
                   </label>
@@ -381,7 +381,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
                     <button
                       type="button"
                       onClick={handleSwitchCamera}
-                      className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition flex items-center gap-1.5"
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-[#DCE5F0] transition flex items-center gap-1.5"
                     >
                       <SwitchCamera className="w-3.5 h-3.5" />
                       <span>Switch Camera</span>
@@ -404,7 +404,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
                     type="button"
                     disabled={!isCameraReady}
                     onClick={handleCapturePhoto}
-                    className="px-5 py-2 rounded-lg text-xs font-bold bg-[#0A2540] hover:bg-[#123B6B] disabled:opacity-50 text-white transition flex items-center gap-2 shadow-sm"
+                    className="px-5 py-2 rounded-lg text-xs font-bold bg-[#0B1F3A] hover:bg-[#123B6B] disabled:opacity-50 text-white transition flex items-center gap-2 shadow-sm"
                   >
                     <ScanLine className="w-4 h-4 text-amber-400" />
                     <span>Capture Cheque Photo</span>
@@ -416,7 +416,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
                 <button
                   type="button"
                   onClick={handleRetake}
-                  className="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-[#DCE5F0] transition flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Retake Photo</span>

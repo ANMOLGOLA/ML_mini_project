@@ -82,7 +82,7 @@ export const RiskGauge: React.FC<RiskGaugeProps> = ({ score, riskLevel }) => {
           <text x="168" y="125" fontSize="9" fontWeight="bold" fill="#EF4444">100</text>
 
           {/* Center Pivot */}
-          <circle cx={centerX} cy={centerY} r="7" fill="#0A2540" />
+          <circle cx={centerX} cy={centerY} r="7" fill="#0B1F3A" />
           <circle cx={centerX} cy={centerY} r="3" fill="#FFFFFF" />
 
           {/* Needle */}
@@ -91,7 +91,7 @@ export const RiskGauge: React.FC<RiskGaugeProps> = ({ score, riskLevel }) => {
             y1={centerY}
             x2={needleX}
             y2={needleY}
-            stroke="#0A2540"
+            stroke="#0B1F3A"
             strokeWidth="3.5"
             strokeLinecap="round"
             style={{ transition: 'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)' }}

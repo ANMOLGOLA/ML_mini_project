@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Clock, ShieldCheck, Globe, Home, ScanLine, FileText, BookOpen, Cpu } from 'lucide-react';
+import React from 'react';
+import { Home, ScanLine, Database, BookOpen, Network } from 'lucide-react';
 import type { TabKey } from '../types';
 
 interface HeaderProps {
@@ -8,151 +8,130 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
-  const [sessionSeconds, setSessionSeconds] = useState<number>(892);
-  const [lang, setLang] = useState<'EN' | 'HI'>('EN');
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setSessionSeconds((prev) => (prev > 0 ? prev - 1 : 900));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const formatTimer = (sec: number) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
-
-  const navItems: Array<{ key: TabKey; label: string; icon: React.ReactNode; badge?: string }> = [
+  const navItems: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
     { key: 'landing', label: 'Home', icon: <Home className="w-4 h-4" /> },
-    { key: 'terminal', label: 'Audit Terminal', icon: <ScanLine className="w-4 h-4" />, badge: 'LIVE' },
-    { key: 'ledger', label: 'Clearing Ledger', icon: <FileText className="w-4 h-4" /> },
+    { key: 'terminal', label: 'Audit Terminal', icon: <ScanLine className="w-4 h-4" /> },
+    { key: 'ledger', label: 'Clearing Ledger', icon: <Database className="w-4 h-4" /> },
     { key: 'standards', label: 'CTS Standards', icon: <BookOpen className="w-4 h-4" /> },
-    { key: 'architecture', label: 'Architecture', icon: <Cpu className="w-4 h-4" /> },
+    { key: 'architecture', label: 'Architecture', icon: <Network className="w-4 h-4" /> },
   ];
 
   return (
-    <header className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
-      {/* 1. National Tricolor Top Stripe */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
-
-      {/* 2. Official Gov.in Apex Utility Bar */}
-      <div className="bg-[#071829] text-slate-300 text-xs px-4 md:px-8 py-1.5 flex justify-between items-center border-b border-slate-800">
-        <div className="flex items-center space-x-2 font-bold text-white text-xs">
-          <span>🇮🇳</span>
-          <span>Government of India &bull; Reserve Bank of India</span>
-        </div>
-
-        <div className="flex items-center space-x-4 text-xs">
-          {/* Live Session Timer */}
-          <div className="flex items-center space-x-1 text-amber-300 font-mono font-bold text-xs">
-            <Clock className="w-3.5 h-3.5" />
-            <span>SESSION: {formatTimer(sessionSeconds)}</span>
-          </div>
-
-          <span className="text-slate-600">|</span>
-
-          {/* Bilingual Language Selector */}
-          <div className="flex items-center space-x-1 font-bold text-xs">
-            <Globe className="w-3.5 h-3.5 text-slate-400" />
-            <button
-              onClick={() => setLang('EN')}
-              className={`px-1.5 py-0.5 rounded text-[10px] ${
-                lang === 'EN' ? 'bg-[#FF9933] text-slate-950 font-bold' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              onClick={() => setLang('HI')}
-              className={`px-1.5 py-0.5 rounded text-[10px] ${
-                lang === 'HI' ? 'bg-[#FF9933] text-slate-950 font-bold' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              हिन्दी
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Clean Identity Header (Zero awkward subheadings) */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex flex-wrap justify-between items-center gap-4">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 flex-shrink-0 cursor-pointer" onClick={() => onSelectTab('landing')}>
-            <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm">
-              <circle cx="50" cy="50" r="48" fill="#FFFFFF" stroke="#0A2540" strokeWidth="2.5" />
-              <circle cx="50" cy="50" r="44" fill="#F8FAFC" stroke="#FF9933" strokeWidth="1.2" />
-              <circle cx="50" cy="50" r="28" fill="none" stroke="#003366" strokeWidth="1.8" />
-              <circle cx="50" cy="50" r="4" fill="#003366" />
-              <g stroke="#003366" strokeWidth="1.2">
-                <line x1="50" y1="22" x2="50" y2="78" />
-                <line x1="22" y1="50" x2="78" y2="50" />
-                <line x1="30" y1="30" x2="70" y2="70" />
-                <line x1="30" y1="70" x2="70" y2="30" />
-                <line x1="40" y1="24" x2="60" y2="76" />
-                <line x1="60" y1="24" x2="40" y2="76" />
-                <line x1="24" y1="40" x2="76" y2="60" />
-                <line x1="24" y1="60" x2="76" y2="40" />
-              </g>
-              <path d="M 28 80 Q 50 72 72 80 L 68 85 Q 50 82 32 85 Z" fill="#138808" />
-              <text x="50" y="93" fontSize="7" fontWeight="bold" fill="#0A2540" textAnchor="middle" fontFamily="sans-serif">
-                सत्यमेव जयते
-              </text>
-            </svg>
-          </div>
-
-          <h1
+    <header className="sticky top-0 z-50 shadow-sm">
+      {/* 1. Sovereign White Institutional Identity Bar */}
+      <div className="bg-white border-b border-slate-200/90">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-4">
+          {/* Left: Gov of India Emblem + RBI Seal + Tricolor Accent */}
+          <div
             onClick={() => onSelectTab('landing')}
-            className="text-lg sm:text-xl font-bold text-[#0A2540] tracking-tight cursor-pointer hover:text-[#003366] transition"
+            className="flex items-center gap-3 sm:gap-4 cursor-pointer select-none"
           >
-            National Cheque Truncation & Forensic Audit Portal
-          </h1>
-        </div>
+            {/* Ashoka Emblem + Government of India */}
+            <div className="flex items-center gap-2.5">
+              <svg viewBox="0 0 64 80" className="w-8 h-10 flex-shrink-0" aria-label="State Emblem of India">
+                <g fill="#4B5563" stroke="#1F2937" strokeWidth="1.2">
+                  {/* Crown / Lions silhouette */}
+                  <ellipse cx="32" cy="18" rx="9" ry="10" fill="#6B7280" />
+                  <ellipse cx="21" cy="22" rx="6.5" ry="8.5" fill="#4B5563" />
+                  <ellipse cx="43" cy="22" rx="6.5" ry="8.5" fill="#4B5563" />
+                  <path d="M16 32 Q32 28 48 32 L46 44 Q32 41 18 44 Z" fill="#6B7280" />
+                  {/* Abacus with Ashoka Chakra */}
+                  <rect x="14" y="45" width="36" height="11" rx="2" fill="#E5E7EB" stroke="#374151" />
+                  <circle cx="32" cy="50.5" r="4" fill="none" stroke="#0B1F3A" strokeWidth="1.4" />
+                  <circle cx="32" cy="50.5" r="1" fill="#0B1F3A" />
+                  {/* Lotus Pedestal */}
+                  <path d="M16 57 Q32 68 48 57 L44 65 Q32 71 20 65 Z" fill="#9CA3AF" />
+                </g>
+                <text x="32" y="77" fontSize="6.5" fontWeight="700" fill="#1F2937" textAnchor="middle">
+                  सत्यमेव जयते
+                </text>
+              </svg>
+              <div className="leading-tight">
+                <div className="font-devanagari text-xs font-bold text-[#0B1F3A]">भारत सरकार</div>
+                <div className="text-[11px] font-semibold text-slate-700">Government of India</div>
+              </div>
+            </div>
 
-        {/* Security & Verification Badges */}
-        <div className="flex items-center space-x-2">
-          <span className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">
-            <ShieldCheck className="w-3.5 h-3.5 mr-1 text-blue-600" />
-            GOV.IN
-          </span>
-          <span className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-            <ShieldCheck className="w-3.5 h-3.5 mr-1 text-emerald-600" />
-            CTS-2010
-          </span>
+            <div className="hidden sm:block h-8 w-px bg-slate-200" />
+
+            {/* RBI Circular Seal + Reserve Bank of India */}
+            <div className="hidden sm:flex items-center gap-2.5">
+              <svg viewBox="0 0 64 64" className="w-9 h-9 flex-shrink-0" aria-label="Reserve Bank of India Seal">
+                <circle cx="32" cy="32" r="30" fill="#0B1F3A" stroke="#D97706" strokeWidth="2.5" />
+                <circle cx="32" cy="32" r="24" fill="#FEF3C7" stroke="#B45309" strokeWidth="1.5" />
+                <circle cx="32" cy="32" r="17" fill="#0B1F3A" />
+                {/* Stylized Palm & Emblem motif */}
+                <path d="M32 20 L32 42 M26 24 Q32 19 38 24 M25 28 Q32 24 39 28" stroke="#F59E0B" strokeWidth="2" fill="none" strokeLinecap="round" />
+                <ellipse cx="32" cy="39" rx="7" ry="3.5" fill="#F59E0B" />
+              </svg>
+              <div className="leading-tight">
+                <div className="font-devanagari text-xs font-bold text-[#0B1F3A]">भारतीय रिज़र्व बैंक</div>
+                <div className="text-[11px] font-semibold text-slate-700">Reserve Bank of India</div>
+              </div>
+            </div>
+
+            <div className="hidden md:block h-8 w-px bg-slate-200" />
+
+            {/* Diagonal Tricolor Ribbon Accent */}
+            <div className="hidden md:flex items-center gap-1 -skew-x-12 px-1">
+              <span className="w-1.5 h-8 rounded-sm bg-[#FF9933]" />
+              <span className="w-1 h-8 rounded-sm bg-white border border-slate-200" />
+              <span className="w-1.5 h-8 rounded-sm bg-[#138808]" />
+            </div>
+          </div>
+
+          {/* Center: Portal Title */}
+          <div
+            onClick={() => onSelectTab('landing')}
+            className="text-center cursor-pointer flex-1 min-w-[240px]"
+          >
+            <h1 className="text-base sm:text-lg lg:text-xl font-bold text-[#0B1F3A] tracking-tight leading-snug">
+              National Cheque Truncation &amp; Forensic Audit Portal
+            </h1>
+            <div className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+              RBI CTS-2010
+            </div>
+          </div>
+
+          {/* Right: Crisp Live Indicator */}
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50/80 border border-emerald-200/80">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#16A34A] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#16A34A]" />
+            </span>
+            <span className="text-xs font-bold text-[#0B1F3A]">Live</span>
+          </div>
         </div>
       </div>
 
-      {/* 4. Integrated Header Navigation Tabs */}
-      <div className="bg-[#0A2540] border-t border-slate-800 shadow-inner">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 flex space-x-1 overflow-x-auto py-1">
-          {navItems.map((item) => {
-            const isActive = activeTab === item.key;
-            return (
-              <button
-                key={item.key}
-                onClick={() => onSelectTab(item.key)}
-                className={`flex items-center space-x-2 py-2 px-3.5 rounded-lg text-xs md:text-sm font-semibold transition-all duration-150 whitespace-nowrap relative ${
-                  isActive
-                    ? 'text-white bg-white/15 shadow-sm border border-white/20'
-                    : 'text-slate-300 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                <span className={isActive ? 'text-[#FF9933]' : 'text-slate-400'}>{item.icon}</span>
-                <span>{item.label}</span>
-                {item.badge && (
-                  <span className="ml-1 px-1.5 py-0.2 rounded-full text-[9px] font-bold uppercase bg-[#138808] text-white">
-                    {item.badge}
-                  </span>
-                )}
-                {isActive && (
-                  <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-[#FF9933] rounded-t-full" />
-                )}
-              </button>
-            );
-          })}
+      {/* 2. Deep Sovereign Navy Navigation Bar */}
+      <nav className="bg-[#0B1F3A] border-b border-[#1A355B]">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-start sm:justify-center overflow-x-auto py-2 gap-1 sm:gap-0">
+            {navItems.map((item, idx) => {
+              const isActive = activeTab === item.key;
+              return (
+                <React.Fragment key={item.key}>
+                  {idx > 0 && (
+                    <span className="hidden sm:inline-block h-5 w-px bg-white/15 mx-3 lg:mx-5 flex-shrink-0" />
+                  )}
+                  <button
+                    onClick={() => onSelectTab(item.key)}
+                    className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 ${
+                      isActive
+                        ? 'bg-[#E3EEFA] text-[#0B1F3A] font-bold shadow-sm'
+                        : 'text-slate-100 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    <span className={isActive ? 'text-[#0B1F3A]' : 'text-sky-200'}>{item.icon}</span>
+                    <span>{item.label}</span>
+                  </button>
+                </React.Fragment>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </nav>
     </header>
   );
 };

@@ -91,21 +91,21 @@ export const LedgerPage: React.FC<LedgerPageProps> = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div className="bg-white rounded-2xl border border-[#DCE5F0] p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 uppercase">
+              <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-[#E3EEFA] text-[#0B1F3A] border border-[#C6DAF0] uppercase">
                 RBI CTS-2010 Clearing Ledger
               </span>
               <span className="text-xs text-slate-500 font-mono">SQLite Persistent Store</span>
             </div>
-            <h1 className="text-2xl font-bold text-[#0A2540] mt-1">Audit Ledger & Officer Decisions</h1>
+            <h1 className="text-2xl font-bold text-[#0B1F3A] mt-1">Audit Ledger & Officer Decisions</h1>
           </div>
           <button
             onClick={fetchLedger}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-[#0A2540] hover:bg-[#123B6B] text-white text-sm font-bold rounded-lg shadow-sm transition disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-[#0B1F3A] hover:bg-[#132F56] text-white text-sm font-bold rounded-xl shadow-sm transition disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh Records
@@ -114,23 +114,23 @@ export const LedgerPage: React.FC<LedgerPageProps> = () => {
 
         {/* Stats Strip */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5 pt-5 border-t border-slate-100">
-          <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+          <div className="bg-gradient-to-r from-blue-50/80 via-white to-white rounded-xl p-3.5 border border-[#DCE5F0] border-l-4 border-l-[#2563EB]">
             <div className="text-xs text-slate-500 font-bold uppercase">Total Audited</div>
-            <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{ledger.length}</div>
+            <div className="text-2xl font-bold font-mono text-[#0B1F3A] mt-1">{ledger.length}</div>
           </div>
-          <div className="bg-emerald-50 rounded-xl p-3.5 border border-emerald-200">
+          <div className="bg-gradient-to-r from-emerald-50/80 via-white to-white rounded-xl p-3.5 border border-[#DCE5F0] border-l-4 border-l-[#22C55E]">
             <div className="text-xs text-emerald-700 font-bold uppercase">Cleared / Approved</div>
             <div className="text-2xl font-bold font-mono text-emerald-800 mt-1">
               {ledger.filter((x) => x.status === 'CLEARED').length}
             </div>
           </div>
-          <div className="bg-amber-50 rounded-xl p-3.5 border border-amber-200">
+          <div className="bg-gradient-to-r from-amber-50/80 via-white to-white rounded-xl p-3.5 border border-[#DCE5F0] border-l-4 border-l-[#F59E0B]">
             <div className="text-xs text-amber-700 font-bold uppercase">Hold / Under Review</div>
             <div className="text-2xl font-bold font-mono text-amber-800 mt-1">
               {ledger.filter((x) => x.status === 'UNDER_REVIEW').length}
             </div>
           </div>
-          <div className="bg-red-50 rounded-xl p-3.5 border border-red-200">
+          <div className="bg-gradient-to-r from-red-50/80 via-white to-white rounded-xl p-3.5 border border-[#DCE5F0] border-l-4 border-l-[#EF4444]">
             <div className="text-xs text-red-700 font-bold uppercase">Escalated / Rejected</div>
             <div className="text-2xl font-bold font-mono text-red-800 mt-1">
               {ledger.filter((x) => x.status === 'REJECTED').length}
@@ -140,7 +140,7 @@ export const LedgerPage: React.FC<LedgerPageProps> = () => {
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-[#DCE5F0] p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
           <input
@@ -148,7 +148,7 @@ export const LedgerPage: React.FC<LedgerPageProps> = () => {
             placeholder="Search Cheque ID, Payee, Bank..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0A2540]"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-[#CBD8E6] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
           />
         </div>
 
@@ -160,8 +160,8 @@ export const LedgerPage: React.FC<LedgerPageProps> = () => {
               onClick={() => setFilterStatus(st)}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg transition ${
                 filterStatus === st
-                  ? 'bg-[#0A2540] text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-[#0B1F3A] text-white shadow-sm'
+                  : 'bg-[#F2F6FB] text-[#0B1F3A] hover:bg-[#E3EEFA]'
               }`}
             >
               {st}
@@ -171,10 +171,10 @@ export const LedgerPage: React.FC<LedgerPageProps> = () => {
       </div>
 
       {/* Ledger Table */}
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#DCE5F0] shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
-            <thead className="bg-slate-50 text-slate-700">
+          <table className="min-w-full divide-y divide-[#E5EDF6] text-sm">
+            <thead className="bg-[#F5F8FC] text-[#0B1F3A]">
               <tr>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Audit ID / Cheque</th>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Timestamp</th>
@@ -236,7 +236,7 @@ export const LedgerPage: React.FC<LedgerPageProps> = () => {
                           href={`${API_BASE_URL}/api/download-report/${encodeURIComponent(row.report_path.split('\\').pop()?.split('/').pop() || '')}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-[#003366] hover:text-white hover:bg-[#0A2540] border border-[#003366]/30 rounded-md bg-blue-50/70 transition"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-[#0B1F3A] hover:text-white hover:bg-[#0B1F3A] border border-[#C6DAF0] rounded-lg bg-[#E3EEFA]/70 transition"
                         >
                           <FileText className="w-3.5 h-3.5" /> PDF
                         </a>

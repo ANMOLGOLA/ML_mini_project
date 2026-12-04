@@ -50,7 +50,7 @@ export const VisualPipeline: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
         <div className="flex items-center space-x-2">
           <div className="w-2.5 h-6 bg-[#FF9933] rounded" />
-          <h3 className="text-base font-extrabold text-[#0A2540]">
+          <h3 className="text-base font-extrabold text-[#0B1F3A]">
             5-Stage Automated Forensic Audit Engine
           </h3>
           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 uppercase">
@@ -80,7 +80,7 @@ export const VisualPipeline: React.FC = () => {
               {step.icon}
             </div>
 
-            <h4 className="font-extrabold text-sm text-[#0A2540]">{step.title}</h4>
+            <h4 className="font-extrabold text-sm text-[#0B1F3A]">{step.title}</h4>
             <div className="text-xs font-medium text-slate-600 mt-0.5">{step.detail}</div>
 
             {idx < steps.length - 1 && (
