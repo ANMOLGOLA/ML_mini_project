@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Upload,
   Camera,
@@ -25,10 +25,11 @@ interface AuditTerminalProps {
 }
 
 export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_BASE_URL, onNavigateToLedger = () => {} }) => {
-  const [layoutKey, setLayoutKey] = useState<string>('layout_cts2010_a');
-  const [selectedBank, setSelectedBank] = useState<string>('State Bank of India');
+  const [layoutKey, setLayoutKey] = useState<string>('layout_cts2010_b');
+  const [selectedBank, setSelectedBank] = useState<string>('Punjab National Bank');
   const [samples, setSamples] = useState<SyntheticSample[]>([]);
   const [selectedSampleStr, setSelectedSampleStr] = useState<string>('');
+  const [expectedPayee, setExpectedPayee] = useState<string>('');
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [refSignatureFile, setRefSignatureFile] = useState<File | null>(null);
   const [refSignaturePreview, setRefSignaturePreview] = useState<string | null>(null);
@@ -72,7 +73,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     }
   }, [apiBaseUrl]);
 
-  const executeScenario = useCallback(async (sampleId: string, variant: string, layout: string) => {
+  const executeScenario = useCallback(async (sampleId: string, variant: string, layout: string, positivePayPayee?: string) => {
     setIsProcessing(true);
     setErrorMsg(null);
     setOfficerDecision('PENDING');
@@ -85,6 +86,10 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
       formData.append('cheque_id', sampleId);
       formData.append('layout_key', layout);
       formData.append('bank_name', selectedBank);
+      const activePayee = positivePayPayee !== undefined ? positivePayPayee : expectedPayee;
+      if (activePayee.trim()) {
+        formData.append('expected_payee', activePayee.trim());
+      }
       if (refSignatureFile) {
         formData.append('reference_signature', refSignatureFile);
       }
@@ -108,20 +113,17 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     } finally {
       setIsProcessing(false);
     }
-  }, [apiBaseUrl, selectedBank, refSignatureFile, ensureAuthToken]);
+  }, [apiBaseUrl, selectedBank, refSignatureFile, ensureAuthToken, expectedPayee]);
+
+  const hasInitializedRef = useRef<boolean>(false);
 
   useEffect(() => {
-    let active = true;
-    const init = async () => {
-      await Promise.resolve();
-      if (!active) return;
+    if (hasInitializedRef.current) return;
+    hasInitializedRef.current = true;
+    void Promise.resolve().then(() => {
       void fetchSamples();
-      void executeScenario('CHK_0001', 'clean', 'layout_cts2010_a');
-    };
-    void init();
-    return () => {
-      active = false;
-    };
+      void executeScenario('CHK_0002', 'clean', 'layout_cts2010_b', 'Kavita Deshmukh');
+    });
   }, [fetchSamples, executeScenario]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -153,6 +155,9 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
       formData.append('bank_name', selectedBank);
       formData.append('cheque_id', file.name.replace(/\.[^/.]+$/, ''));
       const activeRef = overrideRefSig !== undefined ? overrideRefSig : refSignatureFile;
+      if (expectedPayee.trim()) {
+        formData.append('expected_payee', expectedPayee.trim());
+      }
       if (activeRef) {
         formData.append('reference_signature', activeRef);
       }
@@ -306,7 +311,8 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
             <button
               onClick={() => {
                 setUploadedFile(null);
-                void executeScenario('CHK_0001', 'clean', layoutKey);
+                setExpectedPayee('Kavita Deshmukh');
+                void executeScenario('CHK_0002', 'clean', 'layout_cts2010_b', 'Kavita Deshmukh');
               }}
               className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition flex items-center gap-1.5"
             >
@@ -316,27 +322,30 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
             <button
               onClick={() => {
                 setUploadedFile(null);
-                void executeScenario('CHK_0001', 'copy_move_patch', layoutKey);
-              }}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
-            >
-              <span className="w-2 h-2 rounded-full bg-red-500" />
-              Copy-Move Alteration
-            </button>
-            <button
-              onClick={() => {
-                setUploadedFile(null);
-                void executeScenario('CHK_0004', 'blur_erasure', layoutKey);
+                setExpectedPayee('Kavita Deshmukh');
+                void executeScenario('CHK_0002', 'payee_alteration', 'layout_cts2010_b', 'Kavita Deshmukh');
               }}
               className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5"
             >
               <span className="w-2 h-2 rounded-full bg-amber-500" />
-              Solvent Erasure
+              Payee Alteration
             </button>
             <button
               onClick={() => {
                 setUploadedFile(null);
-                void executeScenario('CHK_0003', 'amount_alteration', layoutKey);
+                setExpectedPayee('');
+                void executeScenario('CHK_0001', 'copy_move_patch', 'layout_cts2010_a', '');
+              }}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
+            >
+              <span className="w-2 h-2 rounded-full bg-red-500" />
+              Copy-Move Tamper
+            </button>
+            <button
+              onClick={() => {
+                setUploadedFile(null);
+                setExpectedPayee('');
+                void executeScenario('CHK_0003', 'amount_alteration', 'layout_cts2010_a', '');
               }}
               className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
             >
