@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, ScanLine, Database, BookOpen, Network } from 'lucide-react';
+import { Home, ScanLine, Database, BookOpen, Layers, Megaphone } from 'lucide-react';
 import type { TabKey } from '../types';
 
 interface HeaderProps {
@@ -8,12 +8,12 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
-  const navItems: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
+  const navItems: Array<{ key: TabKey; label: string; icon: React.ReactNode; liveBadge?: boolean }> = [
     { key: 'landing', label: 'Home', icon: <Home className="w-4 h-4" /> },
-    { key: 'terminal', label: 'Audit Terminal', icon: <ScanLine className="w-4 h-4" /> },
+    { key: 'terminal', label: 'Audit Terminal', icon: <ScanLine className="w-4 h-4" />, liveBadge: true },
     { key: 'ledger', label: 'Clearing Ledger', icon: <Database className="w-4 h-4" /> },
     { key: 'standards', label: 'CTS Standards', icon: <BookOpen className="w-4 h-4" /> },
-    { key: 'architecture', label: 'Architecture', icon: <Network className="w-4 h-4" /> },
+    { key: 'architecture', label: 'Architecture', icon: <Layers className="w-4 h-4" /> },
   ];
 
   return (
@@ -89,13 +89,13 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
             </div>
           </div>
 
-          {/* Right: Minimal Crisp Live Status */}
-          <div className="flex items-center gap-2 pr-1">
+          {/* Right: Crisp Live System Pill */}
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/90 shadow-xs">
             <span className="relative flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#16A34A] opacity-75" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#16A34A]" />
             </span>
-            <span className="text-sm font-bold text-[#0B1F3A]">Live</span>
+            <span className="text-xs font-bold text-[#0B1F3A]">Live System</span>
           </div>
         </div>
       </div>
@@ -109,11 +109,11 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
               return (
                 <React.Fragment key={item.key}>
                   {idx > 0 && (
-                    <span className="hidden sm:inline-block h-5 w-px bg-white/20 mx-3 lg:mx-6 flex-shrink-0" />
+                    <span className="hidden sm:inline-block h-5 w-px bg-white/20 mx-3 lg:mx-5 flex-shrink-0" />
                   )}
                   <button
                     onClick={() => onSelectTab(item.key)}
-                    className={`flex items-center gap-2 px-4 sm:px-6 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 ${
+                    className={`flex items-center gap-2 px-4 sm:px-5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 ${
                       isActive
                         ? 'bg-[#DCEAFB] text-[#0B1F3A] font-bold shadow-sm'
                         : 'text-slate-100 hover:text-white hover:bg-white/10'
@@ -121,6 +121,11 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
                   >
                     <span className={isActive ? 'text-[#0B1F3A]' : 'text-sky-200'}>{item.icon}</span>
                     <span>{item.label}</span>
+                    {item.liveBadge && (
+                      <span className="ml-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-[#16A34A] text-white shadow-xs">
+                        LIVE
+                      </span>
+                    )}
                   </button>
                 </React.Fragment>
               );
@@ -128,6 +133,28 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
           </div>
         </div>
       </nav>
+
+      {/* 3. Official Gazette Notice Strip */}
+      <div className="bg-white border-b border-[#DCE5F0]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#F97316] text-white font-bold text-[11px] flex-shrink-0 shadow-xs">
+              <Megaphone className="w-3.5 h-3.5" />
+              <span>Gazette Notice</span>
+            </span>
+            <span className="hidden sm:inline-block h-4 w-px bg-slate-300 flex-shrink-0" />
+            <p className="text-slate-700 truncate">
+              <strong className="font-bold text-[#0B1F3A]">RBI CTS-2010:</strong> All member banks shall process cheque images as per prescribed CTS standards.
+            </p>
+          </div>
+          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
+            <span className="h-4 w-px bg-slate-300" />
+            <span className="font-mono text-[11px] font-semibold text-slate-600">
+              RBI/DPSS/CTS/2010/34
+            </span>
+          </div>
+        </div>
+      </div>
     </header>
   );
 };

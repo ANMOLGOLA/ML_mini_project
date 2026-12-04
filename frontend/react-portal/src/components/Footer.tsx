@@ -19,7 +19,7 @@ export const Footer: React.FC = () => {
       <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-center">
         <div className="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-medium text-slate-100">
           <Info className="w-4 h-4 text-sky-300 flex-shrink-0" />
-          <span className="font-semibold text-white">Decision-Support Only</span>
+          <span className="font-semibold text-white">Decision-Support System Only</span>
           <span className="text-slate-400">|</span>
           <span className="text-slate-200">Final decision by a human clearing officer.</span>
         </div>
