@@ -238,21 +238,22 @@ def build_risk_summary(
     breakdown["input_hygiene"] = val_points
     total_score += val_points
 
-    # 1B. Cheque Document Presence / Authenticity Gate (blocks non-cheque photos from getting LOW RISK)
+    # 1B. Cheque Document Presence / Authenticity Gate (guarantees non-cheques are ALWAYS HIGH RISK)
     doc_info = signals.get("document_check")
     doc_points = 0
     is_non_cheque = False
     if doc_info is not None:
         doc_status = doc_info.get("status", "CHEQUE_DETECTED")
         if doc_status == "NOT_A_CHEQUE":
-            doc_points = 60
+            doc_points = 75
             is_non_cheque = True
             missing_checks.append("No valid CTS-2010 bank cheque leaf detected in image.")
             reasons.append(f"NON-CHEQUE DOCUMENT DETECTED (+{doc_points} pts): {doc_info.get('reason', '')}")
         elif doc_status == "UNREADABLE_DOCUMENT":
-            doc_points = 40
+            doc_points = 65
+            is_non_cheque = True
             missing_checks.append("Critical cheque fields missing or unreadable.")
-            reasons.append(f"Unverifiable document (+{doc_points} pts): {doc_info.get('reason', '')}")
+            reasons.append(f"NON-CHEQUE / UNVERIFIABLE DOCUMENT (+{doc_points} pts): {doc_info.get('reason', '')}")
     breakdown["document_authenticity"] = doc_points
     total_score += doc_points
 

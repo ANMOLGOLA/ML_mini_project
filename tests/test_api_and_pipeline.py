@@ -144,5 +144,20 @@ def test_non_cheque_images_flagged_high_risk(isolated_client):
     r2 = client.post("/api/audit", headers=headers, files={"file": ("blank.png", blank_png.tobytes(), "image/png")})
     assert r2.status_code == 200
     body2 = r2.json()
-    assert body2["risk_assessment"]["risk_score"] >= 65
+    assert body2["risk_assessment"]["risk_score"] >= 75
     assert body2["risk_assessment"]["risk_level"] == "HIGH RISK"
+    assert any("NON-CHEQUE" in r for r in body2["risk_assessment"]["reasons"])
+
+    # 3. Bright non-cheque document/screenshot with random text and numbers (no MICR / no currency words)
+    doc = np.full((550, 1200, 3), 248, dtype=np.uint8)
+    cv2.putText(doc, "Quarterly Project Report 2026", (120, 140), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (30, 30, 30), 2)
+    cv2.putText(doc, "Summary of tasks completed this week", (120, 230), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (40, 40, 40), 2)
+    cv2.putText(doc, "Page 14 of 28", (900, 240), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (40, 40, 40), 2)
+    cv2.putText(doc, "Contact: hello@example.com", (250, 495), cv2.FONT_HERSHEY_SIMPLEX, 0.85, (50, 50, 50), 2)
+    _, doc_png = cv2.imencode(".png", doc)
+    r3 = client.post("/api/audit", headers=headers, files={"file": ("doc.png", doc_png.tobytes(), "image/png")})
+    assert r3.status_code == 200
+    body3 = r3.json()
+    assert body3["risk_assessment"]["risk_score"] >= 75
+    assert body3["risk_assessment"]["risk_level"] == "HIGH RISK"
+    assert any("NON-CHEQUE" in r for r in body3["risk_assessment"]["reasons"])

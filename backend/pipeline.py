@@ -67,7 +67,9 @@ def _evaluate_cheque_document_presence(
     ocr_results: Dict[str, Any],
     amt_result: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Verifies whether the uploaded/scanned image actually resembles a readable CTS-2010 cheque."""
+    """Verifies whether the uploaded/scanned image actually resembles a valid CTS-2010 cheque leaf."""
+    import re
+
     fields = ocr_results.get("fields", {})
     core_keys = ("payee", "amount_numbers", "amount_words", "date", "micr_band")
 
@@ -76,10 +78,38 @@ def _evaluate_cheque_document_presence(
         f_info = fields.get(key, {})
         txt = (f_info.get("text") or "").strip()
         conf = float(f_info.get("confidence") or 0.0)
-        # Require at least 2 alphanumeric chars with non-trivial OCR confidence
         alnum_len = sum(ch.isalnum() for ch in txt)
-        if alnum_len >= 2 and conf >= 0.20:
+        if alnum_len >= 2 and conf >= 0.25:
             populated_fields += 1
+
+    # Structural CTS-2010 field proofs (distinguishes real cheques from screenshots, docs, photos)
+    words_norm = amt_result.get("words_normalized")
+    num_norm = amt_result.get("numeric_normalized")
+    amt_num_conf = float(fields.get("amount_numbers", {}).get("confidence") or 0.0)
+    amt_words_txt = (fields.get("amount_words", {}).get("text") or "").strip().lower()
+    payee_txt = (fields.get("payee", {}).get("text") or "").strip()
+    payee_conf = float(fields.get("payee", {}).get("confidence") or 0.0)
+    date_txt = (fields.get("date", {}).get("text") or "").strip()
+    micr_txt = (fields.get("micr_band", {}).get("text") or "").strip()
+
+    has_words_amount = words_norm is not None and float(words_norm) > 0
+    has_numeric_amount = num_norm is not None and float(num_norm) > 0 and amt_num_conf >= 0.25
+
+    # MICR band at bottom of a real CTS-2010 cheque is predominantly digits (>= 6 digits, >= 55% numeric)
+    micr_digits = sum(ch.isdigit() for ch in micr_txt)
+    micr_alnum = sum(ch.isalnum() for ch in micr_txt)
+    has_micr_digits = micr_digits >= 6 and (micr_digits / max(micr_alnum, 1)) >= 0.55
+
+    # Date field in top-right box has >= 4 digits (e.g. DD/MM/YYYY or DDMMYYYY)
+    date_digits = sum(ch.isdigit() for ch in date_txt)
+    has_date_pattern = date_digits >= 4 and bool(re.search(r"\d{2}[/\-\.\s]?\d{2}[/\-\.\s]?\d{2,4}|\d{6,8}", date_txt))
+
+    # Payee field has >= 3 alphabetic chars with decent confidence
+    has_payee_text = sum(ch.isalpha() for ch in payee_txt) >= 3 and payee_conf >= 0.30
+
+    # Currency word cue (even if partially occluded/tampered)
+    currency_cues = ("thousand", "hundred", "lakh", "crore", "rupee", "only", "paise")
+    has_currency_cue = any(w in amt_words_txt for w in currency_cues)
 
     gray = cv2.cvtColor(cleaned_bgr, cv2.COLOR_BGR2GRAY)
     hsv = cv2.cvtColor(cleaned_bgr, cv2.COLOR_BGR2HSV)
@@ -87,34 +117,57 @@ def _evaluate_cheque_document_presence(
     bright_pixel_ratio = float(np.mean(gray > 145))
     mean_saturation = float(np.mean(hsv[:, :, 1]))
 
-    has_valid_amount = amt_result.get("numeric_normalized") is not None or amt_result.get("words_normalized") is not None
+    # Natural photos, dark rooms, colorful posters, dark-mode UI screenshots fail paper appearance
+    is_non_paper_scene = (bright_pixel_ratio < 0.45) or (mean_saturation > 68.0) or (mean_brightness < 115.0)
 
-    # Non-cheque natural scene, dark room, face, desk, blank/unreadable frame
-    is_non_paper_scene = (bright_pixel_ratio < 0.45) or (mean_saturation > 75.0) or (mean_brightness < 110.0)
+    # Count distinct CTS-2010 structural cheque proofs
+    strong_cheque_proofs = sum([
+        has_words_amount or has_currency_cue,
+        has_micr_digits,
+        has_numeric_amount,
+        has_date_pattern,
+    ])
 
-    if populated_fields == 0 or (populated_fields <= 1 and is_non_paper_scene) or (is_non_paper_scene and populated_fields < 3 and not has_valid_amount):
+    # Hard Non-Cheque Gate:
+    # 1. No readable fields at all
+    # 2. Non-paper natural/dark/colorful scene without strong multi-field cheque proof (words/MICR)
+    # 3. Bright non-cheque screenshot/document/photo lacking BOTH currency words AND MICR digits
+    #    unless all 3 of (numeric amount + cheque date + payee) are cleanly present
+    lacks_core_cheque_markers = (not has_words_amount and not has_currency_cue and not has_micr_digits) and not (
+        has_numeric_amount and has_date_pattern and has_payee_text
+    )
+
+    if (
+        populated_fields == 0
+        or (is_non_paper_scene and not ((has_words_amount or has_currency_cue) and has_micr_digits))
+        or lacks_core_cheque_markers
+        or strong_cheque_proofs == 0
+    ):
         return {
             "status": "NOT_A_CHEQUE",
             "populated_fields": populated_fields,
+            "strong_cheque_proofs": strong_cheque_proofs,
             "mean_brightness": round(mean_brightness, 1),
             "bright_pixel_ratio": round(bright_pixel_ratio, 3),
             "mean_saturation": round(mean_saturation, 1),
             "reason": (
-                f"Input does not appear to be a valid CTS-2010 bank cheque leaf "
-                f"({populated_fields}/5 cheque fields readable; paper brightness={mean_brightness:.0f}, "
-                f"saturation={mean_saturation:.0f})."
+                f"Input is not a valid CTS-2010 bank cheque leaf "
+                f"(cheque proofs={strong_cheque_proofs}/4, fields={populated_fields}/5, "
+                f"MICR={'yes' if has_micr_digits else 'no'}, currency_words={'yes' if (has_words_amount or has_currency_cue) else 'no'}, "
+                f"brightness={mean_brightness:.0f}, saturation={mean_saturation:.0f})."
             ),
         }
 
-    if populated_fields == 1 and not has_valid_amount:
+    if populated_fields <= 1 and strong_cheque_proofs <= 1:
         return {
             "status": "UNREADABLE_DOCUMENT",
             "populated_fields": populated_fields,
+            "strong_cheque_proofs": strong_cheque_proofs,
             "mean_brightness": round(mean_brightness, 1),
             "bright_pixel_ratio": round(bright_pixel_ratio, 3),
             "mean_saturation": round(mean_saturation, 1),
             "reason": (
-                f"Only {populated_fields}/5 cheque fields readable and no valid currency amount found — "
+                f"Insufficient CTS-2010 cheque structure ({populated_fields}/5 fields, {strong_cheque_proofs}/4 cheque proofs) — "
                 f"document authenticity cannot be confirmed."
             ),
         }
@@ -122,10 +175,11 @@ def _evaluate_cheque_document_presence(
     return {
         "status": "CHEQUE_DETECTED",
         "populated_fields": populated_fields,
+        "strong_cheque_proofs": strong_cheque_proofs,
         "mean_brightness": round(mean_brightness, 1),
         "bright_pixel_ratio": round(bright_pixel_ratio, 3),
         "mean_saturation": round(mean_saturation, 1),
-        "reason": f"Valid CTS-2010 cheque structure detected ({populated_fields}/5 fields readable).",
+        "reason": f"Valid CTS-2010 cheque structure detected ({populated_fields}/5 fields, {strong_cheque_proofs}/4 proofs).",
     }
 
 
