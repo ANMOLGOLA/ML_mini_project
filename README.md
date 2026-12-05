@@ -16,11 +16,14 @@ pinned: false
 
 ### 100% Offline, Explainable AI Co-Pilot for Multi-Bank Indian Cheque Forensics & Discrepancy Triage
 
+[![Live Portal](https://img.shields.io/badge/Live_Dashboard-Vercel-000000?logo=vercel&logoColor=white)](https://react-portal-kappa.vercel.app/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-2.0.0-009688?logo=fastapi&logoColor=white)](backend/api.py)
 [![React 19 + TS](https://img.shields.io/badge/React_19-TypeScript-61DAFB?logo=react&logoColor=black)](frontend/react-portal)
 [![PyTorch CPU](https://img.shields.io/badge/Inference-100%25_Offline_CPU-EE4C2C?logo=pytorch&logoColor=white)](backend/signature_similarity.py)
 [![Tests](https://img.shields.io/badge/Tests-95%20Passed-2EA44F)](tests/)
+
+**Live Deployed Frontend & Audit Dashboard:** https://react-portal-kappa.vercel.app/
 
 *Catch altered amounts, washed payee names, pasted digits, forged signatures, and non-cheque uploads in under 2 seconds on standard branch-desk CPU hardware—with visual proof, bilingual English & Hindi parsing, encrypted customer biometrics, and zero cloud data leakage.*
 
@@ -197,7 +200,8 @@ python scripts/create_golden_demo.py  # Generates & verifies the 4 Golden Demo s
 ```
 
 ### 3. Launch User Portals
-- **FastAPI + Enterprise React Clearing Portal (Primary):**
+- **Live Deployed Frontend / Clearing Dashboard (Vercel):** https://react-portal-kappa.vercel.app/
+- **FastAPI + Enterprise React Clearing Portal (Local Primary):**
   ```bash
   python run_portal.py
   # Portal UI: http://localhost:8000 | Swagger Docs: http://localhost:8000/docs
