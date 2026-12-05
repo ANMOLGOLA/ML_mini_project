@@ -1,28 +1,28 @@
 {
   "cheque_id": "CHK_0019",
-  "layout_key": "layout_cts2010_a",
-  "bank_name": "APEX NATIONAL BANK",
-  "payee": "Arjun Nambiar",
-  "amount_numeric": 1000000,
-  "amount_numeric_str": "10,00,000/-",
-  "amount_words": "Ten Lakh Only",
-  "date": "18062026",
+  "layout_key": "layout_cts2010_b",
+  "bank_name": "HERITAGE BANK OF INDIA",
+  "payee": "Ananya Verma",
+  "amount_numeric": 500000,
+  "amount_numeric_str": "5,00,000/-",
+  "amount_words": "Five Lakh Only",
+  "date": "26072026",
   "is_tampered": true,
   "tamper_type": "copy_move_patch",
   "tamper_regions": [
     {
       "region": "copy_move",
       "source_bbox": [
-        836,
-        362,
-        896,
-        402
+        800,
+        351,
+        860,
+        391
       ],
       "target_bbox": [
-        716,
-        332,
-        776,
-        372
+        680,
+        321,
+        740,
+        361
       ]
     }
   ],

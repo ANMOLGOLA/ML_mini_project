@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cts-audit-pwa-v1';
+const CACHE_NAME = 'cts-audit-pwa-v4';
 const APP_SHELL = [
   '/',
   '/index.html',

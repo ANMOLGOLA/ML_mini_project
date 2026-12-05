@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { WifiOff } from 'lucide-react';
 import { Header } from './components/Header';
 import { LandingPage } from './components/LandingPage';
 import { AuditTerminal } from './components/AuditTerminal';
@@ -7,7 +8,6 @@ import { StandardsPage } from './components/StandardsPage';
 import { ArchitecturePage } from './components/ArchitecturePage';
 import { Footer } from './components/Footer';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { InstallPromptBanner } from './components/InstallPromptBanner';
 import { usePwaInstall } from './hooks/usePwaInstall';
 import type { TabKey } from './types';
 
@@ -21,45 +21,25 @@ function getInitialTab(): TabKey {
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabKey>(getInitialTab);
-  const [showIosGuide, setShowIosGuide] = useState<boolean>(false);
   const pwa = usePwaInstall();
 
   const handleSelectTab = useCallback((tab: TabKey) => {
     setActiveTab(tab);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }, []);
 
-  const handleHeaderInstall = useCallback(() => {
-    if (pwa.hasNativePrompt) {
-      void pwa.promptInstall();
-    } else if (pwa.isIos) {
-      setShowIosGuide(true);
-    }
-  }, [pwa]);
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#F2F6FB] text-[#0B1F3A] font-sans antialiased selection:bg-[#FF9933]/25">
+    <div className="min-h-screen flex flex-col w-full bg-[#F2F6FB] text-[#0B1F3A] font-sans antialiased selection:bg-[#FF9933]/25">
       {/* Sovereign Government Header + Desktop Navy Navigation Bar */}
-      <Header
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        canInstall={pwa.canInstall}
-        onInstallClick={handleHeaderInstall}
-      />
+      <Header activeTab={activeTab} onSelectTab={handleSelectTab} />
 
-      {/* Offline Bar + PWA Install Prompt Banner */}
-      <InstallPromptBanner
-        canInstall={pwa.canInstall}
-        hasNativePrompt={pwa.hasNativePrompt}
-        isIos={pwa.isIos}
-        isOnline={pwa.isOnline}
-        dismissed={pwa.dismissed && !showIosGuide}
-        onInstall={() => void pwa.promptInstall()}
-        onDismiss={() => {
-          setShowIosGuide(false);
-          pwa.dismiss();
-        }}
-      />
+      {/* Offline Status Bar */}
+      {!pwa.isOnline && (
+        <div className="bg-amber-500 text-white text-xs font-bold px-4 py-1.5 flex items-center justify-center gap-2">
+          <WifiOff className="w-3.5 h-3.5 flex-shrink-0" />
+          <span>Offline mode — cached UI available; live audit requires internet.</span>
+        </div>
+      )}
 
       {/* Main Content */}
       {activeTab === 'landing' ? (
@@ -69,6 +49,14 @@ export const App: React.FC = () => {
             onNavigateToLedger={() => handleSelectTab('ledger')}
             onNavigateToStandards={() => handleSelectTab('standards')}
             onNavigateToArchitecture={() => handleSelectTab('architecture')}
+            pwaInstall={{
+              hasNativePrompt: pwa.hasNativePrompt,
+              isIos: pwa.isIos,
+              isInstalled: pwa.isInstalled,
+              dismissed: pwa.dismissed,
+              onInstall: () => void pwa.promptInstall(),
+              onDismiss: pwa.dismiss,
+            }}
           />
         </main>
       ) : (

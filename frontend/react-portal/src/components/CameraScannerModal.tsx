@@ -255,20 +255,20 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl border border-[#DCE5F0] shadow-2xl w-full max-w-3xl overflow-hidden border-t-4 border-t-[#0B1F3A]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/85 backdrop-blur-sm p-0 sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#DCE5F0] shadow-2xl w-full max-w-3xl max-h-[96dvh] flex flex-col overflow-hidden border-t-4 border-t-[#0B1F3A] safe-bottom">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-slate-50 border-b border-slate-200">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#0B1F3A] text-amber-400 flex items-center justify-center">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex-shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#0B1F3A] text-amber-400 flex items-center justify-center flex-shrink-0">
               <Camera className="w-4 h-4" />
             </div>
-            <div>
-              <h3 className="text-sm font-extrabold text-[#0B1F3A] leading-tight">
+            <div className="min-w-0">
+              <h3 className="text-sm font-extrabold text-[#0B1F3A] leading-tight truncate">
                 Live CTS-2010 Cheque Camera Scanner
               </h3>
-              <p className="text-[11px] text-slate-500">
-                Align the physical cheque leaf inside the frame and capture to run full forensic audit
+              <p className="text-[11px] text-slate-500 truncate">
+                Align physical cheque inside frame &amp; capture for audit
               </p>
             </div>
           </div>
@@ -278,15 +278,15 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
               stopCamera();
               onClose();
             }}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition"
+            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition flex-shrink-0"
             aria-label="Close camera scanner"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5 sm:w-4 sm:h-4" />
           </button>
         </div>
 
         {/* Viewport Area */}
-        <div className="p-5 space-y-4">
+        <div className="p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 overflow-y-auto">
           {cameraError ? (
             <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center space-y-3">
               <AlertCircle className="w-8 h-8 text-red-600 mx-auto" />
@@ -363,10 +363,10 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
           )}
 
           {/* Controls Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 pt-1">
             {!capturedPreviewUrl ? (
               <>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5">
                   <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
                     <input
                       type="checkbox"
@@ -374,29 +374,29 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
                       onChange={(e) => setCropToGuide(e.target.checked)}
                       className="rounded border-[#DCE5F0] text-[#0B1F3A] focus:ring-[#0B1F3A]"
                     />
-                    <span>Auto-crop to CTS-2010 guide frame</span>
+                    <span>Auto-crop guide</span>
                   </label>
 
-                  {devices.length > 1 && (
+                  {isCameraReady && (
                     <button
                       type="button"
                       onClick={handleSwitchCamera}
-                      className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-[#DCE5F0] transition flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-[#DCE5F0] transition flex items-center gap-1.5"
                     >
                       <SwitchCamera className="w-3.5 h-3.5" />
-                      <span>Switch Camera</span>
+                      <span>Flip Camera</span>
                     </button>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="grid grid-cols-2 sm:flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       stopCamera();
                       onClose();
                     }}
-                    className="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+                    className="px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
                   >
                     Cancel
                   </button>
@@ -404,33 +404,33 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
                     type="button"
                     disabled={!isCameraReady}
                     onClick={handleCapturePhoto}
-                    className="px-5 py-2 rounded-lg text-xs font-bold bg-[#0B1F3A] hover:bg-[#123B6B] disabled:opacity-50 text-white transition flex items-center gap-2 shadow-sm"
+                    className="px-4 sm:px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-xs font-bold bg-[#0B1F3A] hover:bg-[#123B6B] disabled:opacity-50 text-white transition flex items-center justify-center gap-2 shadow-sm"
                   >
                     <ScanLine className="w-4 h-4 text-amber-400" />
-                    <span>Capture Cheque Photo</span>
+                    <span>Capture Cheque</span>
                   </button>
                 </div>
               </>
             ) : (
-              <>
+              <div className="grid grid-cols-2 sm:flex sm:w-full sm:justify-between gap-2">
                 <button
                   type="button"
                   onClick={handleRetake}
-                  className="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-[#DCE5F0] transition flex items-center gap-1.5"
+                  className="px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-[#DCE5F0] transition flex items-center justify-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Retake Photo</span>
+                  <span>Retake</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleConfirmScan}
-                  className="px-5 py-2.5 rounded-lg text-xs font-bold bg-[#138808] hover:bg-emerald-700 text-white transition flex items-center gap-2 shadow-sm"
+                  className="px-4 sm:px-5 py-2.5 rounded-xl sm:rounded-lg text-xs font-bold bg-[#138808] hover:bg-emerald-700 text-white transition flex items-center justify-center gap-2 shadow-sm"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Scan &amp; Run Forensic Audit</span>
+                  <span>Run Forensic Audit</span>
                 </button>
-              </>
+              </div>
             )}
           </div>
         </div>

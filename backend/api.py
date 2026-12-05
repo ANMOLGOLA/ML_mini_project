@@ -156,9 +156,38 @@ app.add_middleware(
 
 PORTAL_DIR = PROJECT_ROOT / "frontend" / "react-portal" / "dist"
 PORTAL_DIR.mkdir(parents=True, exist_ok=True)
-REACT_ASSETS = PORTAL_DIR / "assets"
-if REACT_ASSETS.exists():
-    app.mount("/assets", StaticFiles(directory=str(REACT_ASSETS)), name="assets")
+for _sub in ("assets", "images", "icons"):
+    _sub_dir = PORTAL_DIR / _sub
+    if _sub_dir.exists():
+        app.mount(f"/{_sub}", StaticFiles(directory=str(_sub_dir)), name=_sub)
+
+
+@app.get("/manifest.webmanifest")
+async def serve_manifest():
+    f = PORTAL_DIR / "manifest.webmanifest"
+    if not f.exists():
+        raise HTTPException(status_code=404, detail="Manifest not found")
+    return FileResponse(str(f), media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+async def serve_service_worker():
+    f = PORTAL_DIR / "sw.js"
+    if not f.exists():
+        raise HTTPException(status_code=404, detail="Service worker not found")
+    return FileResponse(
+        str(f),
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Service-Worker-Allowed": "/"},
+    )
+
+
+@app.get("/emblem.svg")
+async def serve_emblem():
+    f = PORTAL_DIR / "emblem.svg"
+    if not f.exists():
+        raise HTTPException(status_code=404, detail="Emblem not found")
+    return FileResponse(str(f), media_type="image/svg+xml")
 
 
 class AuthRequest(BaseModel):
@@ -346,6 +375,8 @@ def _extract_reference_signature_from_clean_sample(sample_id: str, layout_key: s
     if not sig_bounds:
         return None
     sig_crop, _ = crop_region(clean_bgr, sig_bounds)
+    if sig_crop is not None and sig_crop.shape[0] > 40:
+        sig_crop = sig_crop[:max(30, int(sig_crop.shape[0] * 0.78)), :].copy()
     return sig_crop
 
 

@@ -129,10 +129,25 @@ class SyntheticChequeGenerator:
             ["ariali.ttf", "calibrii.ttf", "segoepr.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"],
             22,
         )
-        self.font_signature = self._get_font(
-            ["segoesc.ttf", "segoepr.ttf", "SCRIPTBL.TTF", "ariali.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"],
-            30,
-        )
+        self.signature_fonts = {
+            "cursive": self._get_font(
+                ["segoesc.ttf", "SCRIPTBL.TTF", "FREESCPT.TTF", "segoepr.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"],
+                30,
+            ),
+            "print_script": self._get_font(
+                ["segoepr.ttf", "georgiai.ttf", "ariali.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"],
+                26,
+            ),
+            "brush": self._get_font(
+                ["BRUSHSCI.TTF", "KUNSTLER.TTF", "segoesc.ttf", "georgiai.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf"],
+                34,
+            ),
+            "serif_italic": self._get_font(
+                ["georgiai.ttf", "timesi.ttf", "calibrii.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"],
+                27,
+            ),
+        }
+        self.font_signature = self.signature_fonts["cursive"]
         self.font_micr = self._get_font(
             ["consola.ttf", "cour.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "DejaVuSansMono.ttf"],
             22,
@@ -168,33 +183,84 @@ class SyntheticChequeGenerator:
         box: Tuple[int, int, int, int],
         signer_name: Optional[str] = None,
     ):
-        """Draws a realistic handwritten cursive-name signature with natural flourish."""
+        """Draws diverse realistic human signatures across 5 authentic real-world styles."""
         bx, by, bw, bh = box
         sample_signers = [
-            "A. Sharma", "R. K. Gupta", "P. Nair", "K. Deshmukh",
-            "V. Malhotra", "A. Verma", "S. Banerjee", "R. Mehra",
-            "M. Iyer", "D. Chawla", "N. Joshi", "S. Kulkarni",
+            "Aarav Sharma", "Priya Patel", "Vikramaditya Singh", "Ananya Verma",
+            "Rajesh Gupta", "Neha Sundaram", "Kavita Deshmukh", "Rohan Mehra",
+            "Sunita Iyer", "Arjun Nambiar", "Deepak Chawla", "Pooja Malhotra",
         ]
-        sig_text = signer_name or random.choice(sample_signers)
-        ink_color = (18, 32, 95)
+        full_name = (signer_name or random.choice(sample_signers)).strip()
+        parts = full_name.split()
+        first = parts[0] if parts else "Aarav"
+        last = parts[-1] if len(parts) > 1 else "Sharma"
+        initials = f"{first[0]}. {last}"
+        monogram = f"{first[0]}.{last[0]}. {last}" if len(parts) <= 2 else f"{parts[0][0]}.{parts[1][0]}. {last}"
 
-        # Render stylized slanted cursive signature text
-        tx = bx + int(bw * 0.10) + random.randint(-4, 6)
-        ty = by + int(bh * 0.18) + random.randint(-3, 5)
-        draw.text((tx, ty), sig_text, fill=ink_color, font=self.font_signature)
+        # Deterministic per-signer style + realistic pen ink color (blue ballpoint, navy fountain, charcoal gel)
+        name_hash = sum((i + 1) * ord(ch) for i, ch in enumerate(full_name))
+        style = name_hash % 5
+        ink_palette = [
+            (18, 42, 132),   # Royal ballpoint blue
+            (14, 28, 86),    # Deep fountain navy
+            (24, 28, 36),    # Gel pen black
+            (22, 54, 118),   # Classic ink blue
+        ]
+        ink_color = ink_palette[name_hash % len(ink_palette)]
 
-        # Add subtle natural curved flourish underneath the handwritten name
-        flourish_pts = []
-        fx_start = tx + 6
-        fx_end = min(bx + bw - 14, tx + int(bw * 0.72))
-        fy_base = min(by + bh - 28, ty + 38)
-        for step in range(10):
-            t = step / 9.0
-            px = int(fx_start + t * (fx_end - fx_start))
-            py = int(fy_base + math.sin(t * math.pi) * random.uniform(-4.5, 2.5) - t * 3.0)
-            flourish_pts.append((px, py))
-        if len(flourish_pts) >= 2:
-            draw.line(flourish_pts, fill=ink_color, width=2)
+        tx = bx + int(bw * 0.08) + random.randint(-3, 5)
+        ty = by + int(bh * 0.14) + random.randint(-3, 4)
+
+        if style == 0:
+            # Style 0: Full cursive handwritten name + smooth sweeping pen underline
+            draw.text((tx, ty), full_name[:18], fill=ink_color, font=self.signature_fonts["cursive"])
+            fx_start, fx_end = tx + 4, min(bx + bw - 14, tx + int(bw * 0.78))
+            fy_base = min(by + bh - 26, ty + 38)
+            pts = [
+                (int(fx_start + (s / 11.0) * (fx_end - fx_start)), int(fy_base + math.sin((s / 11.0) * math.pi) * -4.0 - (s / 11.0) * 3.0))
+                for s in range(12)
+            ]
+            draw.line(pts, fill=ink_color, width=2)
+
+        elif style == 1:
+            # Style 1: Calligraphic initials + surname + looped capital arc + double dash
+            draw.text((tx + 6, ty + 2), initials, fill=ink_color, font=self.signature_fonts["print_script"])
+            draw.arc([tx - 4, ty - 4, tx + 34, ty + 38], start=110, end=330, fill=ink_color, width=2)
+            fy = min(by + bh - 26, ty + 36)
+            draw.line([(tx + 12, fy), (min(bx + bw - 18, tx + 150), fy - 3)], fill=ink_color, width=2)
+            draw.line([(tx + 28, fy + 5), (min(bx + bw - 30, tx + 110), fy + 3)], fill=ink_color, width=1)
+
+        elif style == 2:
+            # Style 2: Bold brush/executive script monogram + dramatic diagonal slash flourish
+            draw.text((tx + 2, ty - 2), monogram[:16], fill=ink_color, font=self.signature_fonts["brush"])
+            fy = min(by + bh - 25, ty + 40)
+            draw.line([(tx, fy + 2), (min(bx + bw - 14, tx + 175), fy - 8)], fill=ink_color, width=2)
+            draw.ellipse([tx + 46, fy + 2, tx + 50, fy + 6], fill=ink_color)
+            draw.ellipse([tx + 58, fy + 1, tx + 62, fy + 5], fill=ink_color)
+
+        elif style == 3:
+            # Style 3: Neat handwritten print-cursive hybrid (common Indian bank signature)
+            compact = f"{first[:1].upper()}. {last.upper()}" if (name_hash % 2 == 0) else f"{first} {last[0]}."
+            draw.text((tx + 6, ty + 4), compact[:17], fill=ink_color, font=self.signature_fonts["serif_italic"])
+            fy = min(by + bh - 27, ty + 36)
+            draw.line([(tx + 6, fy), (min(bx + bw - 16, tx + 160), fy - 1)], fill=ink_color, width=2)
+
+        else:
+            # Style 4: Authentic calligraphic initial + flowing fountain-pen cursive tail
+            draw.text((tx, ty - 2), first[0].upper(), fill=ink_color, font=self.signature_fonts["brush"])
+            draw.text((tx + 22, ty + 6), last[:10].lower(), fill=ink_color, font=self.signature_fonts["cursive"])
+            # Flowing calligraphic loop + smooth sweeping baseline
+            loop_pts = []
+            cx0 = tx + 20
+            cy0 = min(by + bh - 34, ty + 26)
+            for s in range(28):
+                t = s / 27.0
+                px = int(cx0 + t * min(bw * 0.68, 170) + 6 * math.cos(t * 10.0 + (name_hash % 5)))
+                py = int(cy0 + 9 * math.sin(t * 12.0 + (name_hash % 4)) - t * 6.0)
+                loop_pts.append((px, py))
+            draw.line(loop_pts, fill=ink_color, width=2)
+            fy = min(by + bh - 24, ty + 40)
+            draw.line([(tx + 8, fy), (min(bx + bw - 14, tx + 175), fy - 5)], fill=ink_color, width=2)
 
     def generate_single(
         self,
@@ -276,7 +342,7 @@ class SyntheticChequeGenerator:
         s_cfg = regions["signature"]
         sx, sy, sw, sh = int(s_cfg["x"] * w), int(s_cfg["y"] * h), int(s_cfg["w"] * w), int(s_cfg["h"] * h)
         draw.text((sx + 20, sy + sh - 20), "Authorised Signatory", fill=(80, 80, 80), font=self.font_subtitle)
-        self._draw_simulated_signature(draw, (sx, sy, sw, sh - 25))
+        self._draw_simulated_signature(draw, (sx, sy, sw, sh - 25), signer_name=payee_name)
 
         # Stamp / Bank Clearing Seal Region (if defined in layout)
         if "stamp" in regions:
@@ -443,15 +509,18 @@ class ChequeTamperGenerator:
         draw.rectangle(patch_box, fill=(250, 252, 255))
 
         # Draw a distinctly different forged handwritten signature identity
+        impostor_names = ["M. Kapoor", "S. Kulkarni", "V. Joshi", "R. Banerjee", "T. Menon"]
+        orig_payee = str(meta.get("payee", ""))
+        chosen = next((n for n in impostor_names if n.split()[-1] not in orig_payee), "M. Kapoor")
         impostor_font = ImageFont.load_default()
-        for fname in ["segoesc.ttf", "segoepr.ttf", "ariali.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"]:
+        for fname in ["segoepr.ttf", "segoesc.ttf", "georgiai.ttf", "ariali.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"]:
             try:
                 impostor_font = ImageFont.truetype(fname, 28)
                 break
             except Exception:
                 continue
-        draw.text((sx + int(sw * 0.14), sy + int(sh * 0.18)), "X. Impostor", fill=(12, 16, 68), font=impostor_font)
-        draw.arc([sx + int(sw * 0.10), sy + int(sh * 0.48), sx + int(sw * 0.80), sy + int(sh * 0.72)], start=190, end=350, fill=(12, 16, 68), width=2)
+        draw.text((sx + int(sw * 0.12), sy + int(sh * 0.18)), chosen, fill=(14, 18, 66), font=impostor_font)
+        draw.arc([sx + int(sw * 0.08), sy + int(sh * 0.48), sx + int(sw * 0.78), sy + int(sh * 0.72)], start=190, end=350, fill=(14, 18, 66), width=2)
 
         tampered_meta = json.loads(json.dumps(meta))
         tampered_meta["is_tampered"] = True

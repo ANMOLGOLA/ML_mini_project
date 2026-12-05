@@ -156,7 +156,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     void Promise.resolve().then(() => {
       void fetchSamples();
       void fetchAccounts();
-      void executeScenario('CHK_0002', 'clean', 'layout_cts2010_b', 'Kavita Deshmukh', null);
+      void executeScenario('CHK_0003', 'clean', 'layout_cts2010_a', 'Kavita Deshmukh', null);
     });
   }, [fetchSamples, fetchAccounts, executeScenario]);
 
@@ -347,33 +347,33 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
   return (
     <div className="space-y-6">
       {/* 1. Bank Branch Presentment Slip Header */}
-      <div className="bg-white rounded-2xl border border-[#DCE5F0] p-5 shadow-sm space-y-4 border-t-4 border-t-[#0B1F3A]">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0B1F3A] text-amber-400 flex items-center justify-center font-bold">
+      <div className="bg-white rounded-2xl border border-[#DCE5F0] p-3.5 sm:p-5 shadow-sm space-y-3.5 sm:space-y-4 border-t-4 border-t-[#0B1F3A]">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-start sm:items-center gap-3 min-w-0 w-full md:w-auto">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0B1F3A] text-amber-400 flex items-center justify-center font-bold flex-shrink-0">
               <Building2 className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <span className="font-serif font-bold text-sm text-[#0B1F3A]">
-                  Cheque Clearing Terminal &bull; Batch #CTS-2026-DEL-B8492
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span className="font-serif font-bold text-xs sm:text-sm text-[#0B1F3A] leading-snug break-words">
+                  Cheque Clearing Terminal &bull; #CTS-2026-DEL-B8492
                 </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200 whitespace-nowrap">
                   SPEED CLEARING
                 </span>
               </div>
-              <div className="text-xs text-slate-500 font-mono mt-0.5">
-                Branch: New Delhi Main (00691) &bull; MICR Grid: 110002001 &bull; SAN: 000123
+              <div className="text-[11px] sm:text-xs text-slate-500 font-mono mt-0.5 break-words">
+                Branch: New Delhi Main (00691) &bull; MICR: 110002001
               </div>
             </div>
           </div>
 
           {/* Bank Template Selector */}
-          <div className="flex items-center space-x-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <div className="w-full md:w-auto grid grid-cols-3 md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
             {[
-              { name: 'State Bank of India', key: 'layout_cts2010_a' },
-              { name: 'Punjab National Bank', key: 'layout_cts2010_b' },
-              { name: 'HDFC / ICICI Bank', key: 'layout_cts2010_b' },
+              { name: 'State Bank of India', short: 'SBI', key: 'layout_cts2010_a' },
+              { name: 'Punjab National Bank', short: 'PNB', key: 'layout_cts2010_b' },
+              { name: 'HDFC / ICICI Bank', short: 'HDFC/ICICI', key: 'layout_cts2010_b' },
             ].map((b) => (
               <button
                 key={b.name}
@@ -384,65 +384,66 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                     executeScenario(auditResult.cheque_id, 'clean', b.key);
                   }
                 }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition ${
+                className={`px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg transition text-center whitespace-nowrap ${
                   selectedBank === b.name
                     ? 'bg-white text-[#0B1F3A] shadow-sm border border-[#DCE5F0]'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {b.name}
+                <span className="sm:hidden">{b.short}</span>
+                <span className="hidden sm:inline">{b.name}</span>
               </button>
             ))}
           </div>
         </div>
 
         {/* Row 2: Quick Synthetic Presets & Dropdown */}
-        <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-slate-500 uppercase mr-1">Presets:</span>
+        <div className="pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <span className="col-span-2 sm:col-span-1 text-[11px] font-bold text-slate-500 uppercase">Presets:</span>
             <button
               onClick={() => {
                 setUploadedFile(null);
                 setExpectedPayee('Kavita Deshmukh');
-                void executeScenario('CHK_0002', 'clean', 'layout_cts2010_b', 'Kavita Deshmukh');
+                void executeScenario('CHK_0003', 'clean', 'layout_cts2010_a', 'Kavita Deshmukh');
               }}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition flex items-center gap-1.5"
+              className="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition flex items-center justify-center sm:justify-start gap-1.5"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              Clean Presentment
+              <span className="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0" />
+              <span className="truncate">Clean Presentment</span>
             </button>
             <button
               onClick={() => {
                 setUploadedFile(null);
-                setExpectedPayee('Kavita Deshmukh');
-                void executeScenario('CHK_0002', 'payee_alteration', 'layout_cts2010_b', 'Kavita Deshmukh');
+                setExpectedPayee('Rajesh Kumar Gupta');
+                void executeScenario('CHK_0001', 'payee_alteration', 'layout_cts2010_b', 'Rajesh Kumar Gupta');
               }}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5"
+              className="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center justify-center sm:justify-start gap-1.5"
             >
-              <span className="w-2 h-2 rounded-full bg-amber-500" />
-              Payee Alteration
+              <span className="w-2 h-2 rounded-full bg-amber-500 flex-shrink-0" />
+              <span className="truncate">Payee Alteration</span>
             </button>
             <button
               onClick={() => {
                 setUploadedFile(null);
                 setExpectedPayee('');
-                void executeScenario('CHK_0001', 'copy_move_patch', 'layout_cts2010_a', '');
+                void executeScenario('CHK_0003', 'copy_move_patch', 'layout_cts2010_a', '');
               }}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
+              className="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center justify-center sm:justify-start gap-1.5"
             >
-              <span className="w-2 h-2 rounded-full bg-red-500" />
-              Copy-Move Tamper
+              <span className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0" />
+              <span className="truncate">Copy-Move Tamper</span>
             </button>
             <button
               onClick={() => {
                 setUploadedFile(null);
                 setExpectedPayee('');
-                void executeScenario('CHK_0003', 'amount_alteration', 'layout_cts2010_a', '');
+                void executeScenario('CHK_0001', 'forged_signature', 'layout_cts2010_b', '');
               }}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center gap-1.5"
+              className="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition flex items-center justify-center sm:justify-start gap-1.5"
             >
-              <span className="w-2 h-2 rounded-full bg-red-500" />
-              Amount Forgery
+              <span className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0" />
+              <span className="truncate">Forged Signature</span>
             </button>
           </div>
 
@@ -459,7 +460,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                 }
               }
             }}
-            className="bg-slate-50 text-xs font-semibold text-slate-800 px-3 py-1.5 rounded-lg border border-[#DCE5F0] focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
+            className="w-full lg:w-auto bg-slate-50 text-xs font-semibold text-slate-800 px-3 py-2 sm:py-1.5 rounded-lg border border-[#DCE5F0] focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
           >
             <option value="">Select Synthetic Sample...</option>
             {samples.slice(0, 60).map((s) => (
@@ -472,16 +473,16 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
 
         {/* Row 2B: CBS Account Number Lookup & Customer KYC Biometric Vault */}
         <div className="pt-3 border-t border-slate-100 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 flex-1">
               <span className="text-[11px] font-bold uppercase text-[#0B1F3A] flex items-center gap-1.5">
                 <UserCheck className="w-3.5 h-3.5 text-[#2563EB]" />
                 CBS Account Vault:
               </span>
 
-              <div className="flex items-center gap-1.5">
-                <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
+              <div className="flex items-center gap-1.5 w-full sm:w-auto">
+                <div className="relative flex-1 sm:flex-none">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5 sm:top-2" />
                   <input
                     type="text"
                     placeholder="Account No. (e.g. SBIN0001001)"
@@ -493,14 +494,14 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                         void handleLookupAccount();
                       }
                     }}
-                    className="pl-8 pr-2.5 py-1.5 text-xs font-mono font-bold uppercase bg-white border border-[#CBD8E6] rounded-lg w-52 focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
+                    className="pl-8 pr-2.5 py-2 sm:py-1.5 text-xs font-mono font-bold uppercase bg-white border border-[#CBD8E6] rounded-lg w-full sm:w-52 focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => void handleLookupAccount()}
                   disabled={isLookingUpAccount || !accountSearchInput.trim()}
-                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0B1F3A] hover:bg-[#132F56] text-white transition disabled:opacity-50"
+                  className="px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-bold bg-[#0B1F3A] hover:bg-[#132F56] text-white transition disabled:opacity-50 whitespace-nowrap"
                 >
                   {isLookingUpAccount ? 'Fetching...' : 'Fetch CBS'}
                 </button>
@@ -515,7 +516,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                     handleClearActiveAccount();
                   }
                 }}
-                className="bg-[#F2F6FB] text-xs font-semibold text-[#0B1F3A] px-2.5 py-1.5 rounded-lg border border-[#DCE5F0] focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
+                className="w-full sm:w-auto bg-[#F2F6FB] text-xs font-semibold text-[#0B1F3A] px-2.5 py-2 sm:py-1.5 rounded-lg border border-[#DCE5F0] focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
               >
                 <option value="">Select Enrolled Account ({cbsAccounts.length})...</option>
                 {cbsAccounts.map((acc) => (
@@ -529,7 +530,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
             <button
               type="button"
               onClick={() => setIsEnrollModalOpen(true)}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E3EEFA] hover:bg-[#D2E4F7] text-[#0B1F3A] border border-[#C2D8F0] transition flex items-center gap-1.5"
+              className="w-full lg:w-auto justify-center px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold bg-[#E3EEFA] hover:bg-[#D2E4F7] text-[#0B1F3A] border border-[#C2D8F0] transition flex items-center gap-1.5"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>Enroll New Account</span>
@@ -597,26 +598,26 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
         {/* Row 3: Two-Slot Presentment Capture + Reference Signature Specimen Bar */}
         <div className="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3">
           {/* Slot 1: Cheque Leaf Input */}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-xl border border-slate-200 px-3.5 py-2.5">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-50 rounded-xl border border-slate-200 px-3.5 py-2.5">
+            <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
               <span className="text-[11px] font-bold uppercase text-slate-600">Cheque Leaf</span>
               {uploadedFile && (
-                <span className="text-[11px] font-mono font-bold text-[#0B1F3A] bg-white px-2 py-0.5 rounded border border-slate-200 truncate max-w-[150px]">
+                <span className="text-[11px] font-mono font-bold text-[#0B1F3A] bg-white px-2 py-0.5 rounded border border-slate-200 truncate max-w-[170px]">
                   {uploadedFile.name}
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-2 sm:flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setIsCameraOpen(true)}
-                className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#138808] hover:bg-emerald-700 text-white transition flex items-center gap-1.5 shadow-sm"
+                className="cursor-pointer justify-center px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold bg-[#138808] hover:bg-emerald-700 text-white transition flex items-center gap-1.5 shadow-sm"
               >
                 <Camera className="w-3.5 h-3.5" />
                 <span>Live Camera</span>
               </button>
 
-              <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0B1F3A] hover:bg-[#123B6B] text-white transition flex items-center gap-1.5 shadow-sm">
+              <label className="cursor-pointer justify-center px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold bg-[#0B1F3A] hover:bg-[#123B6B] text-white transition flex items-center gap-1.5 shadow-sm">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload Leaf</span>
                 <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
@@ -625,8 +626,8 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
           </div>
 
           {/* Slot 2: Reference Signature Specimen */}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-xl border border-slate-200 px-3.5 py-2.5">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-50 rounded-xl border border-slate-200 px-3.5 py-2.5">
+            <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
               <span className="text-[11px] font-bold uppercase text-slate-600">Ref. Specimen</span>
               {refSignaturePreview ? (
                 <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5">
@@ -638,7 +639,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                   <span className="text-[10px] font-bold text-emerald-800">Uploaded</span>
                 </div>
               ) : activeAccount ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 truncate">
                   CBS Linked ({activeAccount.account_id})
                 </span>
               ) : !uploadedFile ? (
@@ -653,7 +654,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
             </div>
 
             <div className="flex items-center gap-1.5">
-              <label className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-[#0B1F3A] border border-[#DCE5F0] transition flex items-center gap-1.5">
+              <label className="flex-1 sm:flex-none justify-center cursor-pointer px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-[#0B1F3A] border border-[#DCE5F0] transition flex items-center gap-1.5">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{refSignatureFile ? 'Replace Specimen' : 'Upload Specimen'}</span>
                 <input type="file" accept="image/*" onChange={handleRefSignatureUpload} className="hidden" />
@@ -662,7 +663,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                 <button
                   type="button"
                   onClick={handleClearRefSignature}
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+                  className="px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
                   title="Clear reference signature"
                 >
                   ✕

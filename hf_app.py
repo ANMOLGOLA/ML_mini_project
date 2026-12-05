@@ -46,7 +46,7 @@ if not siamese_weights.exists():
     print("[HF Startup] Training SiameseSignatureNet weights on container startup...", flush=True)
     from backend.train_siamese import train_and_save_model
 
-    train_and_save_model(output_path=siamese_weights, epochs=4, batch_size=32)
+    train_and_save_model(output_path=siamese_weights, epochs=6, batch_size=32)
     print("[HF Startup] Trained Siamese weights ready.", flush=True)
 
 print("[HF Startup] Importing FastAPI backend & initializing SQLite vault...", flush=True)

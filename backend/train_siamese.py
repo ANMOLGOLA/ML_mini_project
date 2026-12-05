@@ -35,47 +35,49 @@ LAST_NAMES = [
     "Srivastava", "Yadav", "Thakur", "Sethi", "Trivedi", "Kaur", "Gill", "Bajaj",
 ]
 
-SCRIPT_FONT_CANDIDATES = [
-    "segoesc.ttf",
-    "segoepr.ttf",
-    "SCRIPTBL.TTF",
-    "ariali.ttf",
-    "calibrii.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+SCRIPT_FONT_FAMILIES = [
+    ["segoesc.ttf", "SCRIPTBL.TTF", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"],
+    ["segoepr.ttf", "ariali.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"],
+    ["BRUSHSCI.TTF", "FREESCPT.TTF", "segoesc.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf"],
+    ["georgiai.ttf", "timesi.ttf", "calibrii.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"],
+    ["arial.ttf", "calibri.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"],
 ]
 
-_CACHED_FONTS: dict[int, ImageFont.ImageFont] = {}
+_CACHED_FONTS: dict[tuple[int, int], ImageFont.ImageFont] = {}
 
 
-def _get_script_font(size: int) -> ImageFont.ImageFont:
-    if size in _CACHED_FONTS:
-        return _CACHED_FONTS[size]
-    for path in SCRIPT_FONT_CANDIDATES:
+def _get_script_font(size: int, family_idx: int = 0) -> ImageFont.ImageFont:
+    key = (family_idx % len(SCRIPT_FONT_FAMILIES), size)
+    if key in _CACHED_FONTS:
+        return _CACHED_FONTS[key]
+    for path in SCRIPT_FONT_FAMILIES[key[0]]:
         try:
             f = ImageFont.truetype(path, size)
-            _CACHED_FONTS[size] = f
+            _CACHED_FONTS[key] = f
             return f
         except Exception:
             continue
     f = ImageFont.load_default()
-    _CACHED_FONTS[size] = f
+    _CACHED_FONTS[key] = f
     return f
 
 
 def _signer_display_name(signer_seed: int) -> str:
-    """Maps a signer ID deterministically to a realistic signature text."""
+    """Maps a signer ID deterministically to a realistic signature text across diverse styles."""
     rng = np.random.default_rng(signer_seed * 131 + 7)
     init1 = FIRST_INITIALS[int(rng.integers(0, len(FIRST_INITIALS)))]
     init2 = FIRST_INITIALS[int(rng.integers(0, len(FIRST_INITIALS)))]
     last = LAST_NAMES[signer_seed % len(LAST_NAMES)]
-    style = signer_seed % 3
+    style = signer_seed % 5
     if style == 0:
         return f"{init1}. {last}"
     if style == 1:
-        return f"{init1}. {init2}. {last}"
-    return f"{last} {init1}."
+        return f"{init1}.{init2}. {last}"
+    if style == 2:
+        return f"{last} {init1}."
+    if style == 3:
+        return f"{init1}. {last.upper()}"
+    return f"{init1}{last.lower()[:6]}"
 
 
 def render_signer_signature(
@@ -83,7 +85,7 @@ def render_signer_signature(
     variation_seed: int = 0,
     is_genuine_variation: bool = True,
 ) -> np.ndarray:
-    """Renders a realistic handwritten cursive-name signature with optional shaded paper."""
+    """Renders realistic signatures across 5 diverse styles (cursive, initials, brush, print-hybrid, calligraphic)."""
     rng_id = np.random.default_rng(signer_seed * 997 + 13)
     rng_var = np.random.default_rng(variation_seed * 7919 + signer_seed * 31)
 
@@ -94,40 +96,43 @@ def render_signer_signature(
     draw = ImageDraw.Draw(pil_img)
 
     sig_name = _signer_display_name(signer_seed)
-    base_font_size = int(rng_id.integers(28, 38))
-    has_underline = bool(rng_id.random() > 0.35)
-    has_initial_loop = bool(rng_id.random() > 0.50)
-    base_slant = float(rng_id.uniform(-0.18, 0.22))
+    base_font_size = int(rng_id.integers(28, 40))
+    has_underline = bool(rng_id.random() > 0.30)
+    has_initial_loop = bool(rng_id.random() > 0.45)
+    base_slant = float(rng_id.uniform(-0.20, 0.24))
 
     if is_genuine_variation and variation_seed != 0:
         font_size = max(22, base_font_size + int(rng_var.integers(-2, 3)))
         dx = int(rng_var.integers(-6, 7))
         dy = int(rng_var.integers(-5, 6))
-        rot_deg = float(rng_var.uniform(-4.5, 4.5))
+        rot_deg = float(rng_var.uniform(-5.0, 5.0))
         slant = base_slant + float(rng_var.uniform(-0.04, 0.04))
-        ink_val = int(rng_var.integers(18, 75))
+        ink_val = int(rng_var.integers(15, 78))
     else:
         font_size, dx, dy, rot_deg, slant, ink_val = base_font_size, 0, 0, 0.0, base_slant, 25
 
-    font = _get_script_font(font_size)
-    tx = 32 + dx
-    ty = 38 + dy
+    font = _get_script_font(font_size, family_idx=signer_seed)
+    tx = 28 + dx
+    ty = 36 + dy
 
-    # Mix 60% handwritten cursive-name signatures + 40% abstract calligraphic stroke signatures
-    if signer_seed % 5 in (0, 1, 2):
+    # 80% diverse real written/script/print/monogram styles + 20% flowing calligraphic executive loops
+    style_bucket = signer_seed % 5
+    if style_bucket in (0, 1, 2, 3):
         draw.text((tx, ty), sig_name, fill=ink_val, font=font)
         if has_initial_loop:
-            draw.arc([tx - 10, ty - 6, tx + 34, ty + 42], start=120, end=340, fill=ink_val, width=2)
+            draw.arc([tx - 10, ty - 6, tx + 36, ty + 44], start=115, end=340, fill=ink_val, width=2)
     else:
+        # Hybrid initial + expressive flowing calligraphic tail
+        draw.text((tx, ty - 2), sig_name[:1], fill=ink_val, font=_get_script_font(font_size + 6, family_idx=2))
         num_loops = int(rng_id.integers(3, 8))
-        base_amp = float(rng_id.uniform(16.0, 34.0))
+        base_amp = float(rng_id.uniform(14.0, 30.0))
         phase = float(rng_id.uniform(0.0, 2.0 * math.pi))
-        span_x = float(rng_id.uniform(150.0, 230.0))
+        span_x = float(rng_id.uniform(140.0, 220.0))
         amp_scale = float(rng_var.uniform(0.94, 1.06)) if variation_seed != 0 else 1.0
         pts_curve = []
         for i in range(80):
             t = i / 79.0
-            px = tx + t * span_x + 9.0 * math.cos(t * num_loops * 2.0 * math.pi + phase)
+            px = tx + 24 + t * span_x + 8.0 * math.cos(t * num_loops * 2.0 * math.pi + phase)
             py = (h * 0.50) + dy + (base_amp * amp_scale) * (
                 math.sin(t * num_loops * 2.0 * math.pi + phase)
                 + 0.4 * math.cos(t * (num_loops + 2) * math.pi + phase)

@@ -29,11 +29,11 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
   return (
     <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
       {/* Top Controls Bar */}
-      <div className="bg-slate-50/80 px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center space-x-2">
+      <div className="bg-slate-50/80 px-3 sm:px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+        <div className="flex items-center flex-wrap gap-2">
           <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           <span className="text-xs font-extrabold text-[#0B1F3A] uppercase tracking-wide">
-            Cheque Canvas & Forensic Spectrum
+            Cheque Canvas &amp; Forensic Spectrum
           </span>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">
             {layoutName}
@@ -41,11 +41,11 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
         </div>
 
         {/* View Mode Pills */}
-        <div className="flex items-center space-x-1 bg-white p-1 rounded-lg border border-slate-200">
+        <div className="flex items-center space-x-1 bg-white p-1 rounded-lg border border-slate-200 overflow-x-auto no-scrollbar max-w-full">
           <button
             type="button"
             onClick={() => setViewMode('fade')}
-            className={`px-2.5 py-1 text-xs font-bold rounded transition ${
+            className={`px-2.5 py-1.5 sm:py-1 text-xs font-bold rounded transition whitespace-nowrap ${
               viewMode === 'fade' ? 'bg-[#0B1F3A] text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -56,7 +56,7 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
           <button
             type="button"
             onClick={() => setViewMode('split')}
-            className={`px-2.5 py-1 text-xs font-bold rounded transition ${
+            className={`px-2.5 py-1.5 sm:py-1 text-xs font-bold rounded transition whitespace-nowrap ${
               viewMode === 'split' ? 'bg-[#0B1F3A] text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -67,7 +67,7 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
           <button
             type="button"
             onClick={() => setViewMode('single')}
-            className={`px-2.5 py-1 text-xs font-bold rounded transition ${
+            className={`px-2.5 py-1.5 sm:py-1 text-xs font-bold rounded transition whitespace-nowrap ${
               viewMode === 'single' ? 'bg-[#0B1F3A] text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -78,7 +78,7 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
           <button
             type="button"
             onClick={() => setViewMode('heatmap')}
-            className={`px-2.5 py-1 text-xs font-bold rounded transition ${
+            className={`px-2.5 py-1.5 sm:py-1 text-xs font-bold rounded transition whitespace-nowrap ${
               viewMode === 'heatmap' ? 'bg-[#0B1F3A] text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -101,7 +101,7 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
       </div>
 
       {/* Main Visual Display */}
-      <div className="p-4 bg-slate-900 flex flex-col items-center justify-center min-h-[320px] relative">
+      <div className="p-2.5 sm:p-4 bg-slate-900 flex flex-col items-center justify-center min-h-[200px] sm:min-h-[320px] relative">
         {viewMode === 'split' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
             <div className="relative rounded-lg overflow-hidden border border-slate-700 bg-black">
@@ -162,7 +162,7 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
                       height: box.height,
                     }}
                   >
-                    <span className="absolute -top-4 left-1 text-[9px] font-black uppercase px-1 rounded bg-black/80 text-white backdrop-blur-sm tracking-wider">
+                    <span className="absolute -top-3.5 sm:-top-4 left-1 text-[7px] sm:text-[9px] font-black uppercase px-1 rounded bg-black/80 text-white backdrop-blur-sm tracking-wider whitespace-nowrap">
                       {box.label}
                     </span>
                   </div>
@@ -190,8 +190,8 @@ export const ChequeVisualizer: React.FC<ChequeVisualizerProps> = ({
       </div>
 
       {/* Visual Spectral Legend Strip */}
-      <div className="bg-slate-50 px-4 py-2 border-t border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
-        <div className="flex items-center space-x-4">
+      <div className="bg-slate-50 px-3 sm:px-4 py-2 border-t border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-[11px] font-bold uppercase text-slate-400">Spectrum Legend:</span>
           <span className="inline-flex items-center text-[11px] font-medium text-blue-700">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-600 mr-1.5" />

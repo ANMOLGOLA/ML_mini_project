@@ -3,7 +3,7 @@ import { Info } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="relative bg-[#0B1F3A] text-slate-200 overflow-hidden mt-4 border-t border-[#1A355B] mb-16 md:mb-0">
+    <footer className="relative bg-[#0B1F3A] text-slate-200 overflow-hidden mt-4 border-t border-[#1A355B] pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
       {/* Bottom-right flowing Indian Tricolor Wave Ribbon */}
       <svg
         viewBox="0 0 420 72"

@@ -11,8 +11,13 @@ createRoot(document.getElementById('root')!).render(
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
-      console.error('SW registration failed:', err)
-    })
+    navigator.serviceWorker
+      .register('/sw.js', { scope: '/' })
+      .then((reg) => {
+        void reg.update()
+      })
+      .catch((err) => {
+        console.error('SW registration failed:', err)
+      })
   })
 }

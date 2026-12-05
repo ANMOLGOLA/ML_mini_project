@@ -208,9 +208,13 @@ def extract_fields(
         if conf > 0:
             confidences.append(conf)
 
-    # Signature crop (for Siamese CNN + SSIM/ORB analysis)
+    # Signature crop (trim bottom 22% to exclude printed "Authorised Signatory / Please sign above" footer)
     if "signature" in regions_cfg:
         sig_crop, sig_bbox = crop_region(image, regions_cfg["signature"])
+        if sig_crop is not None and sig_crop.shape[0] > 40:
+            trim_h = max(30, int(sig_crop.shape[0] * 0.78))
+            sig_crop = sig_crop[:trim_h, :].copy()
+            sig_bbox = (sig_bbox[0], sig_bbox[1], sig_bbox[2], sig_bbox[1] + trim_h)
         results["signature_crop"] = sig_crop
         results["fields"]["signature"] = {
             "bounding_box": sig_bbox,

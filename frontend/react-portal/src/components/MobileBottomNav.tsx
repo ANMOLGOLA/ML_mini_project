@@ -19,7 +19,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ activeTab, onS
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-[#DCE5F0] shadow-[0_-6px_24px_rgba(11,31,58,0.08)] safe-bottom"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#DCE5F0] shadow-[0_-6px_24px_rgba(11,31,58,0.08)] safe-bottom touch-manipulation"
     >
       <div className="grid grid-cols-5 h-16 px-1">
         {items.map((item) => {
