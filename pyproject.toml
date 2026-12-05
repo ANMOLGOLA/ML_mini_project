@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "check-forgery-audit-engine"
+version = "2.0.0"
+description = "100% Offline CPU Autonomous Multi-Bank Check Forgery & Payee Discrepancy Audit Engine (CTS-2010)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Anmol Gola" },
+    { name = "Krishna Agrawal" },
+    { name = "Jai Kumar Vidhani" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

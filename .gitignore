@@ -51,9 +51,12 @@ config/.audit_jwt.secret
 # Generated binary dataset images (keep git repository lean)
 data_synthetic/*.png
 
-# Generated runtime audit PDF reports & heatmaps
+# Generated runtime audit PDF reports, SQLite WAL sidecars & heatmaps
 reports/audit_report_*.pdf
-reports/heatmaps/
+reports/*.db-wal
+reports/*.db-shm
+reports/heatmaps/*
+!reports/heatmaps/.gitkeep
 
 # IDE
 .vscode/
