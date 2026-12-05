@@ -55,8 +55,8 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
   const [isLookingUpAccount, setIsLookingUpAccount] = useState<boolean>(false);
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState<boolean>(false);
 
-  const ensureAuthToken = useCallback(async (): Promise<string | null> => {
-    if (authToken) return authToken;
+  const ensureAuthToken = useCallback(async (forceRefresh = false): Promise<string | null> => {
+    if (authToken && !forceRefresh) return authToken;
     try {
       const res = await fetch(`${apiBaseUrl}/api/auth/token`, {
         method: 'POST',
@@ -74,6 +74,23 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     return null;
   }, [apiBaseUrl, authToken]);
 
+  const fetchWithAuth = useCallback(async (url: string, init: RequestInit = {}): Promise<Response> => {
+    const token = await ensureAuthToken(false);
+    const buildHeaders = (tok: string | null): HeadersInit => ({
+      ...(init.headers || {}),
+      ...(tok ? { Authorization: `Bearer ${tok}` } : {}),
+    });
+    let res = await fetch(url, { ...init, headers: buildHeaders(token) });
+    if (res.status === 401) {
+      // Backend restarted / rotated JWT secret or token expired -> transparently refresh and retry once
+      const freshToken = await ensureAuthToken(true);
+      if (freshToken) {
+        res = await fetch(url, { ...init, headers: buildHeaders(freshToken) });
+      }
+    }
+    return res;
+  }, [ensureAuthToken]);
+
   const fetchSamples = useCallback(async () => {
     try {
       const res = await fetch(`${apiBaseUrl}/api/samples`);
@@ -88,11 +105,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
 
   const fetchAccounts = useCallback(async () => {
     try {
-      const token = await ensureAuthToken();
-      if (!token) return;
-      const res = await fetch(`${apiBaseUrl}/api/accounts`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetchWithAuth(`${apiBaseUrl}/api/accounts`);
       if (res.ok) {
         const data = await res.json();
         setCbsAccounts(data.accounts || []);
@@ -100,7 +113,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     } catch (err) {
       console.error('Failed to fetch CBS accounts:', err);
     }
-  }, [apiBaseUrl, ensureAuthToken]);
+  }, [apiBaseUrl, fetchWithAuth]);
 
   const executeScenario = useCallback(async (sampleId: string, variant: string, layout: string, positivePayPayee?: string, overrideAccountId?: string | null) => {
     setIsProcessing(true);
@@ -127,10 +140,8 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
         formData.append('reference_signature', refSignatureFile);
       }
 
-      const token = await ensureAuthToken();
-      const res = await fetch(`${apiBaseUrl}/api/audit`, {
+      const res = await fetchWithAuth(`${apiBaseUrl}/api/audit`, {
         method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: formData,
       });
 
@@ -146,7 +157,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     } finally {
       setIsProcessing(false);
     }
-  }, [apiBaseUrl, selectedBank, refSignatureFile, ensureAuthToken, expectedPayee, activeAccount]);
+  }, [apiBaseUrl, selectedBank, refSignatureFile, fetchWithAuth, expectedPayee, activeAccount]);
 
   const hasInitializedRef = useRef<boolean>(false);
 
@@ -200,10 +211,8 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
         formData.append('reference_signature', activeRef);
       }
 
-      const token = await ensureAuthToken();
-      const res = await fetch(`${apiBaseUrl}/api/audit`, {
+      const res = await fetchWithAuth(`${apiBaseUrl}/api/audit`, {
         method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: formData,
       });
 
@@ -227,10 +236,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     setIsLookingUpAccount(true);
     setAccountLookupError(null);
     try {
-      const token = await ensureAuthToken();
-      const res = await fetch(`${apiBaseUrl}/api/accounts/${encodeURIComponent(query)}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      });
+      const res = await fetchWithAuth(`${apiBaseUrl}/api/accounts/${encodeURIComponent(query)}`);
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.detail || `Account ${query} not found in CBS vault.`);
@@ -311,13 +317,9 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     try {
       if (auditResult?.check_id) {
         const mapped = decision === 'APPROVED' ? 'approve' : decision === 'REJECTED' ? 'reject' : 'hold';
-        const token = await ensureAuthToken();
-        const res = await fetch(`${apiBaseUrl}/api/checks/${auditResult.check_id}/review`, {
+        const res = await fetchWithAuth(`${apiBaseUrl}/api/checks/${auditResult.check_id}/review`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ decision: mapped }),
         });
         if (!res.ok) {
