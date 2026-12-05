@@ -37,6 +37,7 @@ from backend.database import (
     DEFAULT_DB_PATH,
     enroll_signature_reference,
     fetch_paginated_log,
+    get_account_details,
     get_check_record,
     init_database,
     list_enrolled_accounts,
@@ -60,6 +61,65 @@ from backend.security import (
 from backend.signature_similarity import extract_signature_embedding
 
 
+def _seed_demo_cbs_accounts() -> None:
+    """Idempotently seeds 10 synthetic CBS bank accounts with enrolled Siamese signature embeddings."""
+    try:
+        existing = list_enrolled_accounts(DEFAULT_DB_PATH)
+        if len(existing) >= 10:
+            return
+        manifest_path = PROJECT_ROOT / "data_synthetic" / "dataset_manifest.json"
+        if not manifest_path.exists():
+            return
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        clean_samples = sorted(
+            [s for s in manifest.get("samples", []) if s.get("variant") == "clean"],
+            key=lambda s: s.get("cheque_id", ""),
+        )[:10]
+        bank_catalog = [
+            ("State Bank of India", "New Delhi Main (00691)", "SBIN0000691", "SBIN"),
+            ("Punjab National Bank", "Connaught Place (00420)", "PUNB0004200", "PUNB"),
+            ("HDFC Bank", "Mumbai Fort (00060)", "HDFC0000060", "HDFC"),
+            ("ICICI Bank", "Bandra Kurla Complex (00555)", "ICIC0000555", "ICIC"),
+        ]
+        for idx, sample in enumerate(clean_samples, start=1):
+            cid = sample.get("cheque_id", f"CHK_{idx:04d}")
+            layout_key = sample.get("layout", "layout_cts2010_a")
+            bank_name, branch_name, ifsc, prefix = bank_catalog[(idx - 1) % len(bank_catalog)]
+            acc_id = f"{prefix}00010{idx:02d}"
+            if get_account_details(acc_id, DEFAULT_DB_PATH) is not None:
+                continue
+            meta_file = PROJECT_ROOT / "data_synthetic" / f"{cid}_clean.json"
+            holder = f"Synthetic Holder {idx}"
+            if meta_file.exists():
+                try:
+                    m = json.loads(meta_file.read_text(encoding="utf-8"))
+                    holder = m.get("payee") or m.get("account_holder") or holder
+                except Exception:
+                    pass
+            sig_crop = _extract_reference_signature_from_clean_sample(cid, layout_key)
+            if sig_crop is None:
+                continue
+            emb = extract_signature_embedding(sig_crop)
+            if emb is None:
+                continue
+            preview = ndarray_to_base64_jpeg(sig_crop, quality=80)
+            enroll_signature_reference(
+                account_id=acc_id,
+                holder_name=holder,
+                embedding=emb,
+                enrolled_by="cbs_seed",
+                bank_code=bank_name,
+                branch_name=branch_name,
+                ifsc_code=ifsc,
+                account_type="Current" if idx % 3 == 0 else "Savings",
+                account_status="ACTIVE",
+                specimen_preview=preview,
+                db_path=DEFAULT_DB_PATH,
+            )
+    except Exception:
+        pass
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_database(DEFAULT_DB_PATH)
@@ -67,6 +127,7 @@ async def lifespan(_app: FastAPI):
     if not sample_check.exists():
         build_full_dataset(num_clean=30, output_dir=str(PROJECT_ROOT / "data_synthetic"))
     warmup_models()
+    _seed_demo_cbs_accounts()
     yield
 
 app = FastAPI(
@@ -191,11 +252,14 @@ async def get_sample_image(cheque_id: str, variant: str):
 async def enroll_signature(
     account_id: str = Form(...),
     holder_name: str = Form("Account Holder"),
-    bank_code: str = Form("CTS_INDIA"),
+    bank_code: str = Form("State Bank of India"),
+    branch_name: str = Form("New Delhi Main (00691)"),
+    ifsc_code: str = Form("SBIN0000691"),
+    account_type: str = Form("Savings"),
     file: UploadFile = File(...),
     user: Dict[str, Any] = Depends(require_role("admin")),
 ):
-    """Admin-only: Enrolls a specimen signature as an encrypted 128-d Siamese embedding."""
+    """Admin-only: Enrolls a customer account + specimen signature as an encrypted 128-d Siamese embedding."""
     contents = await file.read()
     if len(contents) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Signature image exceeds 10 MB upload limit.")
@@ -208,12 +272,25 @@ async def enroll_signature(
     if emb is None:
         raise HTTPException(status_code=422, detail="Insufficient ink strokes detected in specimen signature.")
 
+    # Compact preview thumbnail for clearing officer visual confirmation (max 320px wide)
+    ph, pw = bgr.shape[:2]
+    if pw > 320:
+        thumb = cv2.resize(bgr, (320, max(1, int(ph * 320 / pw))), interpolation=cv2.INTER_AREA)
+    else:
+        thumb = bgr
+    preview_b64 = ndarray_to_base64_jpeg(thumb, quality=80)
+
     rec = enroll_signature_reference(
-        account_id=account_id.strip(),
+        account_id=account_id.strip().upper(),
         holder_name=holder_name.strip(),
         embedding=emb,
         enrolled_by=user.get("sub", "admin"),
         bank_code=bank_code.strip(),
+        branch_name=branch_name.strip(),
+        ifsc_code=ifsc_code.strip().upper(),
+        account_type=account_type.strip(),
+        account_status="ACTIVE",
+        specimen_preview=preview_b64,
         db_path=DEFAULT_DB_PATH,
     )
     return {
@@ -221,6 +298,12 @@ async def enroll_signature(
         "ref_id": rec["ref_id"],
         "account_id": rec["account_id"],
         "holder_name": rec["holder_name"],
+        "bank_code": rec["bank_code"],
+        "branch_name": rec["branch_name"],
+        "ifsc_code": rec["ifsc_code"],
+        "account_type": rec["account_type"],
+        "account_status": rec["account_status"],
+        "specimen_preview": rec["specimen_preview"],
         "embedding_sha256": rec["embedding_sha256"],
         "created_at": rec["created_at"],
     }
@@ -229,6 +312,18 @@ async def enroll_signature(
 @app.get("/api/accounts")
 async def get_accounts(user: Dict[str, Any] = Depends(require_role("auditor", "admin"))):
     return {"accounts": list_enrolled_accounts(DEFAULT_DB_PATH)}
+
+
+@app.get("/api/accounts/{account_id}")
+async def lookup_account(
+    account_id: str,
+    user: Dict[str, Any] = Depends(require_role("auditor", "admin")),
+):
+    """CBS Account Lookup: Returns customer KYC details and registered specimen preview."""
+    acc = get_account_details(account_id, DEFAULT_DB_PATH)
+    if acc is None:
+        raise HTTPException(status_code=404, detail=f"Account '{account_id}' not found in CBS vault.")
+    return acc
 
 
 def _extract_reference_signature_from_clean_sample(sample_id: str, layout_key: str) -> Optional[np.ndarray]:

@@ -156,11 +156,23 @@ def init_database(db_path: Path = DEFAULT_DB_PATH) -> None:
             """
         )
         conn.commit()
-        # Safe migration for existing DBs missing reviewer_notes column
+        # Safe migration for existing DBs missing reviewer_notes or CBS Account metadata columns
         cols = {r["name"] for r in conn.execute("PRAGMA table_info(AuditResult)").fetchall()}
         if "reviewer_notes" not in cols:
             conn.execute("ALTER TABLE AuditResult ADD COLUMN reviewer_notes TEXT;")
-            conn.commit()
+
+        acc_cols = {r["name"] for r in conn.execute("PRAGMA table_info(Account)").fetchall()}
+        acc_migrations = {
+            "branch_name": "TEXT NOT NULL DEFAULT 'New Delhi Main (00691)'",
+            "ifsc_code": "TEXT NOT NULL DEFAULT 'SBIN0000691'",
+            "account_type": "TEXT NOT NULL DEFAULT 'Savings'",
+            "account_status": "TEXT NOT NULL DEFAULT 'ACTIVE'",
+            "specimen_preview": "TEXT NOT NULL DEFAULT ''",
+        }
+        for col_name, col_def in acc_migrations.items():
+            if col_name not in acc_cols:
+                conn.execute(f"ALTER TABLE Account ADD COLUMN {col_name} {col_def};")
+        conn.commit()
 
 
 def _utc_now() -> str:
@@ -171,9 +183,14 @@ def upsert_account(
     account_id: str,
     holder_name: str,
     bank_code: str = "CTS_INDIA",
+    branch_name: str = "New Delhi Main (00691)",
+    ifsc_code: str = "SBIN0000691",
+    account_type: str = "Savings",
+    account_status: str = "ACTIVE",
+    specimen_preview: str = "",
     db_path: Path = DEFAULT_DB_PATH,
 ) -> str:
-    """Ensures an Account exists and returns account_id."""
+    """Ensures an Account exists (updating CBS metadata if re-enrolled) and returns account_id."""
     init_database(db_path)
     with _connect(db_path) as conn:
         existing = conn.execute(
@@ -181,10 +198,50 @@ def upsert_account(
         ).fetchone()
         if not existing:
             conn.execute(
-                "INSERT INTO Account (account_id, holder_name, bank_code, created_at) VALUES (?, ?, ?, ?)",
-                (account_id, holder_name, bank_code, _utc_now()),
+                """
+                INSERT INTO Account (
+                    account_id, holder_name, bank_code, branch_name,
+                    ifsc_code, account_type, account_status, specimen_preview, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    account_id,
+                    holder_name,
+                    bank_code,
+                    branch_name,
+                    ifsc_code,
+                    account_type,
+                    account_status,
+                    specimen_preview,
+                    _utc_now(),
+                ),
             )
-            conn.commit()
+        else:
+            conn.execute(
+                """
+                UPDATE Account
+                SET holder_name = ?,
+                    bank_code = ?,
+                    branch_name = ?,
+                    ifsc_code = ?,
+                    account_type = ?,
+                    account_status = ?,
+                    specimen_preview = CASE WHEN ? != '' THEN ? ELSE specimen_preview END
+                WHERE account_id = ?
+                """,
+                (
+                    holder_name,
+                    bank_code,
+                    branch_name,
+                    ifsc_code,
+                    account_type,
+                    account_status,
+                    specimen_preview,
+                    specimen_preview,
+                    account_id,
+                ),
+            )
+        conn.commit()
     return account_id
 
 
@@ -194,11 +251,26 @@ def enroll_signature_reference(
     embedding: np.ndarray,
     enrolled_by: str = "admin",
     bank_code: str = "CTS_INDIA",
+    branch_name: str = "New Delhi Main (00691)",
+    ifsc_code: str = "SBIN0000691",
+    account_type: str = "Savings",
+    account_status: str = "ACTIVE",
+    specimen_preview: str = "",
     db_path: Path = DEFAULT_DB_PATH,
 ) -> Dict[str, Any]:
-    """Stores an encrypted 128-d signature embedding in SignatureRef (zero plaintext images)."""
+    """Stores an encrypted 128-d signature embedding in SignatureRef plus CBS account profile."""
     init_database(db_path)
-    upsert_account(account_id=account_id, holder_name=holder_name, bank_code=bank_code, db_path=db_path)
+    upsert_account(
+        account_id=account_id,
+        holder_name=holder_name,
+        bank_code=bank_code,
+        branch_name=branch_name,
+        ifsc_code=ifsc_code,
+        account_type=account_type,
+        account_status=account_status,
+        specimen_preview=specimen_preview,
+        db_path=db_path,
+    )
     emb_arr = np.asarray(embedding, dtype=np.float32).ravel()
     emb_enc = encrypt_embedding(emb_arr)
     emb_hash = sha256_bytes(emb_arr.tobytes())
@@ -219,6 +291,12 @@ def enroll_signature_reference(
         "ref_id": ref_id,
         "account_id": account_id,
         "holder_name": holder_name,
+        "bank_code": bank_code,
+        "branch_name": branch_name,
+        "ifsc_code": ifsc_code,
+        "account_type": account_type,
+        "account_status": account_status,
+        "specimen_preview": specimen_preview,
         "embedding_sha256": emb_hash,
         "enrolled_by": enrolled_by,
         "created_at": created_at,
@@ -257,21 +335,54 @@ def get_latest_signature_embedding(
 
 
 def list_enrolled_accounts(db_path: Path = DEFAULT_DB_PATH) -> List[Dict[str, Any]]:
-    """Lists accounts with their enrolled signature reference count."""
+    """Lists CBS accounts with metadata, signature reference count, and specimen preview."""
     init_database(db_path)
     with _connect(db_path) as conn:
         rows = conn.execute(
             """
-            SELECT a.account_id, a.holder_name, a.bank_code, a.created_at,
+            SELECT a.account_id, a.holder_name, a.bank_code, a.branch_name,
+                   a.ifsc_code, a.account_type, a.account_status, a.specimen_preview,
+                   a.created_at,
                    COUNT(s.ref_id) AS ref_count,
                    MAX(s.created_at) AS last_enrolled_at
             FROM Account a
             LEFT JOIN SignatureRef s ON s.account_id = a.account_id
             GROUP BY a.account_id
-            ORDER BY a.created_at DESC
+            ORDER BY a.account_id ASC
             """
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def get_account_details(account_id: str, db_path: Path = DEFAULT_DB_PATH) -> Optional[Dict[str, Any]]:
+    """Looks up a single CBS account by account_id (case-insensitive) with biometric status."""
+    init_database(db_path)
+    norm_id = account_id.strip()
+    if not norm_id:
+        return None
+    with _connect(db_path) as conn:
+        row = conn.execute(
+            """
+            SELECT a.account_id, a.holder_name, a.bank_code, a.branch_name,
+                   a.ifsc_code, a.account_type, a.account_status, a.specimen_preview,
+                   a.created_at,
+                   COUNT(s.ref_id) AS ref_count,
+                   MAX(s.created_at) AS last_enrolled_at,
+                   (SELECT sr.embedding_sha256 FROM SignatureRef sr
+                    WHERE sr.account_id = a.account_id
+                    ORDER BY sr.created_at DESC LIMIT 1) AS embedding_sha256
+            FROM Account a
+            LEFT JOIN SignatureRef s ON s.account_id = a.account_id
+            WHERE UPPER(a.account_id) = UPPER(?)
+            GROUP BY a.account_id
+            """,
+            (norm_id,),
+        ).fetchone()
+    if not row:
+        return None
+    rec = dict(row)
+    rec["has_signature"] = int(rec.get("ref_count") or 0) > 0
+    return rec
 
 
 def save_check_audit(

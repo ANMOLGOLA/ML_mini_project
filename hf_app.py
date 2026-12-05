@@ -51,9 +51,10 @@ if not siamese_weights.exists():
 
 print("[HF Startup] Importing FastAPI backend & initializing SQLite vault...", flush=True)
 from backend.database import DEFAULT_DB_PATH, init_database
-from backend.api import app as fastapi_app
+from backend.api import app as fastapi_app, _seed_demo_cbs_accounts
 
 init_database(DEFAULT_DB_PATH)
+_seed_demo_cbs_accounts()
 
 with gr.Blocks(title="National CTS-2010 Audit API") as demo:
     gr.Markdown(

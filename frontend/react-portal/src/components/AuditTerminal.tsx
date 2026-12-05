@@ -9,15 +9,20 @@ import {
   CheckCircle2,
   AlertOctagon,
   Clock,
-  Building2
+  Building2,
+  Search,
+  UserCheck,
+  UserPlus,
+  X,
 } from 'lucide-react';
 import { ChequeVisualizer } from './ChequeVisualizer';
 import { RiskGauge } from './RiskGauge';
 import { TriadMatrix } from './TriadMatrix';
 import { CropsCarousel } from './CropsCarousel';
 import { CameraScannerModal } from './CameraScannerModal';
+import { AccountEnrollModal } from './AccountEnrollModal';
 import { API_BASE_URL } from '../config';
-import type { SyntheticSample, AuditResponse } from '../types';
+import type { SyntheticSample, AuditResponse, BankAccountProfile } from '../types';
 
 interface AuditTerminalProps {
   apiBaseUrl?: string;
@@ -41,6 +46,14 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [isSavingDecision, setIsSavingDecision] = useState<boolean>(false);
   const [decisionSavedMsg, setDecisionSavedMsg] = useState<string | null>(null);
+
+  // CBS Account Number Lookup & Biometric Vault State
+  const [cbsAccounts, setCbsAccounts] = useState<BankAccountProfile[]>([]);
+  const [accountSearchInput, setAccountSearchInput] = useState<string>('');
+  const [activeAccount, setActiveAccount] = useState<BankAccountProfile | null>(null);
+  const [accountLookupError, setAccountLookupError] = useState<string | null>(null);
+  const [isLookingUpAccount, setIsLookingUpAccount] = useState<boolean>(false);
+  const [isEnrollModalOpen, setIsEnrollModalOpen] = useState<boolean>(false);
 
   const ensureAuthToken = useCallback(async (): Promise<string | null> => {
     if (authToken) return authToken;
@@ -73,7 +86,23 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     }
   }, [apiBaseUrl]);
 
-  const executeScenario = useCallback(async (sampleId: string, variant: string, layout: string, positivePayPayee?: string) => {
+  const fetchAccounts = useCallback(async () => {
+    try {
+      const token = await ensureAuthToken();
+      if (!token) return;
+      const res = await fetch(`${apiBaseUrl}/api/accounts`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCbsAccounts(data.accounts || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch CBS accounts:', err);
+    }
+  }, [apiBaseUrl, ensureAuthToken]);
+
+  const executeScenario = useCallback(async (sampleId: string, variant: string, layout: string, positivePayPayee?: string, overrideAccountId?: string | null) => {
     setIsProcessing(true);
     setErrorMsg(null);
     setOfficerDecision('PENDING');
@@ -86,6 +115,10 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
       formData.append('cheque_id', sampleId);
       formData.append('layout_key', layout);
       formData.append('bank_name', selectedBank);
+      const effectiveAccId = overrideAccountId !== undefined ? overrideAccountId : activeAccount?.account_id;
+      if (effectiveAccId) {
+        formData.append('account_id', effectiveAccId);
+      }
       const activePayee = positivePayPayee !== undefined ? positivePayPayee : expectedPayee;
       if (activePayee.trim()) {
         formData.append('expected_payee', activePayee.trim());
@@ -113,7 +146,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     } finally {
       setIsProcessing(false);
     }
-  }, [apiBaseUrl, selectedBank, refSignatureFile, ensureAuthToken, expectedPayee]);
+  }, [apiBaseUrl, selectedBank, refSignatureFile, ensureAuthToken, expectedPayee, activeAccount]);
 
   const hasInitializedRef = useRef<boolean>(false);
 
@@ -122,9 +155,10 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     hasInitializedRef.current = true;
     void Promise.resolve().then(() => {
       void fetchSamples();
-      void executeScenario('CHK_0002', 'clean', 'layout_cts2010_b', 'Kavita Deshmukh');
+      void fetchAccounts();
+      void executeScenario('CHK_0002', 'clean', 'layout_cts2010_b', 'Kavita Deshmukh', null);
     });
-  }, [fetchSamples, executeScenario]);
+  }, [fetchSamples, fetchAccounts, executeScenario]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -142,7 +176,7 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
     processUploadedFile(file);
   };
 
-  const processUploadedFile = async (file: File, overrideRefSig?: File | null) => {
+  const processUploadedFile = async (file: File, overrideRefSig?: File | null, overrideAccountId?: string | null) => {
     setIsProcessing(true);
     setErrorMsg(null);
     setOfficerDecision('PENDING');
@@ -155,6 +189,10 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
       formData.append('bank_name', selectedBank);
       formData.append('cheque_id', file.name.replace(/\.[^/.]+$/, ''));
       const activeRef = overrideRefSig !== undefined ? overrideRefSig : refSignatureFile;
+      const effectiveAccId = overrideAccountId !== undefined ? overrideAccountId : activeAccount?.account_id;
+      if (effectiveAccId) {
+        formData.append('account_id', effectiveAccId);
+      }
       if (expectedPayee.trim()) {
         formData.append('expected_payee', expectedPayee.trim());
       }
@@ -180,6 +218,60 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
       setErrorMsg(err.message || 'Failed to process uploaded cheque');
     } finally {
       setIsProcessing(false);
+    }
+  };
+
+  const handleLookupAccount = async (targetAccountId?: string) => {
+    const query = (targetAccountId ?? accountSearchInput).trim().toUpperCase();
+    if (!query) return;
+    setIsLookingUpAccount(true);
+    setAccountLookupError(null);
+    try {
+      const token = await ensureAuthToken();
+      const res = await fetch(`${apiBaseUrl}/api/accounts/${encodeURIComponent(query)}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || `Account ${query} not found in CBS vault.`);
+      }
+      const profile: BankAccountProfile = await res.json();
+      setActiveAccount(profile);
+      setAccountSearchInput(profile.account_id);
+      if (profile.bank_code) {
+        setSelectedBank(profile.bank_code);
+      }
+      // Clear manual file override so enrolled CBS biometric embedding is used cleanly
+      if (refSignatureFile) {
+        setRefSignatureFile(null);
+        setRefSignaturePreview(null);
+      }
+      if (uploadedFile) {
+        void processUploadedFile(uploadedFile, null, profile.account_id);
+      }
+    } catch (err: unknown) {
+      setAccountLookupError(err instanceof Error ? err.message : 'CBS account lookup failed');
+    } finally {
+      setIsLookingUpAccount(false);
+    }
+  };
+
+  const handleClearActiveAccount = () => {
+    setActiveAccount(null);
+    setAccountSearchInput('');
+    setAccountLookupError(null);
+    if (uploadedFile) {
+      void processUploadedFile(uploadedFile, refSignatureFile, null);
+    }
+  };
+
+  const handleAccountEnrolled = (profile: BankAccountProfile) => {
+    setActiveAccount(profile);
+    setAccountSearchInput(profile.account_id);
+    setAccountLookupError(null);
+    void fetchAccounts();
+    if (uploadedFile) {
+      void processUploadedFile(uploadedFile, null, profile.account_id);
     }
   };
 
@@ -378,6 +470,130 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
           </select>
         </div>
 
+        {/* Row 2B: CBS Account Number Lookup & Customer KYC Biometric Vault */}
+        <div className="pt-3 border-t border-slate-100 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+              <span className="text-[11px] font-bold uppercase text-[#0B1F3A] flex items-center gap-1.5">
+                <UserCheck className="w-3.5 h-3.5 text-[#2563EB]" />
+                CBS Account Vault:
+              </span>
+
+              <div className="flex items-center gap-1.5">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
+                  <input
+                    type="text"
+                    placeholder="Account No. (e.g. SBIN0001001)"
+                    value={accountSearchInput}
+                    onChange={(e) => setAccountSearchInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        void handleLookupAccount();
+                      }
+                    }}
+                    className="pl-8 pr-2.5 py-1.5 text-xs font-mono font-bold uppercase bg-white border border-[#CBD8E6] rounded-lg w-52 focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleLookupAccount()}
+                  disabled={isLookingUpAccount || !accountSearchInput.trim()}
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0B1F3A] hover:bg-[#132F56] text-white transition disabled:opacity-50"
+                >
+                  {isLookingUpAccount ? 'Fetching...' : 'Fetch CBS'}
+                </button>
+              </div>
+
+              <select
+                value={activeAccount?.account_id || ''}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    void handleLookupAccount(e.target.value);
+                  } else {
+                    handleClearActiveAccount();
+                  }
+                }}
+                className="bg-[#F2F6FB] text-xs font-semibold text-[#0B1F3A] px-2.5 py-1.5 rounded-lg border border-[#DCE5F0] focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
+              >
+                <option value="">Select Enrolled Account ({cbsAccounts.length})...</option>
+                {cbsAccounts.map((acc) => (
+                  <option key={acc.account_id} value={acc.account_id}>
+                    {acc.account_id} &bull; {acc.holder_name} ({acc.bank_code})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsEnrollModalOpen(true)}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E3EEFA] hover:bg-[#D2E4F7] text-[#0B1F3A] border border-[#C2D8F0] transition flex items-center gap-1.5"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>Enroll New Account</span>
+            </button>
+          </div>
+
+          {accountLookupError && (
+            <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs font-semibold text-amber-900 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+              <span>{accountLookupError}</span>
+            </div>
+          )}
+
+          {/* Active CBS Customer KYC & Registered Signature Card */}
+          {activeAccount && (
+            <div className="bg-gradient-to-r from-[#EEF5FE] via-white to-[#F7FAFE] rounded-xl border border-[#C6DAF0] border-l-4 border-l-[#2563EB] px-4 py-3 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-xs font-extrabold text-white bg-[#0B1F3A] px-2.5 py-0.5 rounded">
+                    A/C {activeAccount.account_id}
+                  </span>
+                  <span className="text-sm font-extrabold text-[#0B1F3A]">
+                    {activeAccount.holder_name}
+                  </span>
+                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    {activeAccount.account_status || 'ACTIVE'} &bull; BIOMETRIC ENROLLED
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-600 font-medium flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <span><strong>Bank:</strong> {activeAccount.bank_code}</span>
+                  <span><strong>Branch:</strong> {activeAccount.branch_name}</span>
+                  <span className="font-mono"><strong>IFSC:</strong> {activeAccount.ifsc_code}</span>
+                  <span><strong>Type:</strong> {activeAccount.account_type}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                {activeAccount.specimen_preview && (
+                  <div className="flex items-center gap-2 bg-white rounded-lg border border-[#DCE5F0] px-2.5 py-1.5 shadow-xs">
+                    <div className="text-[10px] font-bold uppercase text-slate-500 leading-tight">
+                      Registered
+                      <br />
+                      Specimen
+                    </div>
+                    <img
+                      src={activeAccount.specimen_preview}
+                      alt={`Registered signature for ${activeAccount.holder_name}`}
+                      className="h-9 w-24 object-contain bg-slate-50 rounded border border-slate-200"
+                    />
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={handleClearActiveAccount}
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50 border border-transparent hover:border-red-200 transition"
+                  title="Unlink CBS account"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Row 3: Two-Slot Presentment Capture + Reference Signature Specimen Bar */}
         <div className="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3">
           {/* Slot 1: Cheque Leaf Input */}
@@ -421,6 +637,10 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
                   />
                   <span className="text-[10px] font-bold text-emerald-800">Uploaded</span>
                 </div>
+              ) : activeAccount ? (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300">
+                  CBS Linked ({activeAccount.account_id})
+                </span>
               ) : !uploadedFile ? (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
                   Vault Auto-Matched
@@ -457,6 +677,13 @@ export const AuditTerminal: React.FC<AuditTerminalProps> = ({ apiBaseUrl = API_B
         isOpen={isCameraOpen}
         onClose={() => setIsCameraOpen(false)}
         onCaptureComplete={handleCameraCapture}
+      />
+
+      <AccountEnrollModal
+        isOpen={isEnrollModalOpen}
+        apiBaseUrl={apiBaseUrl}
+        onClose={() => setIsEnrollModalOpen(false)}
+        onEnrolled={handleAccountEnrolled}
       />
 
       {/* Error Message */}

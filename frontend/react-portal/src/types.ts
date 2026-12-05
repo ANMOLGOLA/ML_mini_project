@@ -119,4 +119,20 @@ export interface LedgerItem {
   officer_name?: string;
 }
 
+export interface BankAccountProfile {
+  account_id: string;
+  holder_name: string;
+  bank_code: string;
+  branch_name: string;
+  ifsc_code: string;
+  account_type: string;
+  account_status: string;
+  specimen_preview?: string;
+  ref_count?: number;
+  has_signature?: boolean;
+  embedding_sha256?: string;
+  created_at?: string;
+  last_enrolled_at?: string;
+}
+
 export type LedgerRecord = LedgerItem;
