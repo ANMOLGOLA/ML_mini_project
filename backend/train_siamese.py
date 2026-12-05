@@ -36,11 +36,11 @@ LAST_NAMES = [
 ]
 
 SCRIPT_FONT_FAMILIES = [
-    ["segoesc.ttf", "SCRIPTBL.TTF", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"],
-    ["segoepr.ttf", "ariali.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"],
-    ["BRUSHSCI.TTF", "FREESCPT.TTF", "segoesc.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf"],
-    ["georgiai.ttf", "timesi.ttf", "calibrii.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"],
-    ["arial.ttf", "calibri.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"],
+    ["segoesc.ttf", "SCRIPTBL.TTF", "/usr/share/fonts/truetype/freefont/FreeSerifItalic.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"],
+    ["segoepr.ttf", "ariali.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSans-Italic.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"],
+    ["BRUSHSCI.TTF", "FREESCPT.TTF", "segoesc.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSerif-BoldItalic.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf"],
+    ["georgiai.ttf", "timesi.ttf", "calibrii.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSerif-Italic.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"],
+    ["arial.ttf", "calibri.ttf", "/usr/share/fonts/truetype/freefont/FreeSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"],
 ]
 
 _CACHED_FONTS: dict[tuple[int, int], ImageFont.ImageFont] = {}

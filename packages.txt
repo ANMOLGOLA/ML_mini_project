@@ -1,4 +1,6 @@
 libgl1
 libglib2.0-0
 fonts-dejavu-core
+fonts-freefont-ttf
+fonts-liberation2
 tesseract-ocr

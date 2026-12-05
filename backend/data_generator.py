@@ -131,19 +131,37 @@ class SyntheticChequeGenerator:
         )
         self.signature_fonts = {
             "cursive": self._get_font(
-                ["segoesc.ttf", "SCRIPTBL.TTF", "FREESCPT.TTF", "segoepr.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"],
+                [
+                    "segoesc.ttf", "SCRIPTBL.TTF", "FREESCPT.TTF", "segoepr.ttf",
+                    "/usr/share/fonts/truetype/freefont/FreeSerifItalic.ttf",
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
+                ],
                 30,
             ),
             "print_script": self._get_font(
-                ["segoepr.ttf", "georgiai.ttf", "ariali.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"],
+                [
+                    "segoepr.ttf", "georgiai.ttf", "ariali.ttf",
+                    "/usr/share/fonts/truetype/liberation2/LiberationSans-Italic.ttf",
+                    "/usr/share/fonts/truetype/freefont/FreeSansOblique.ttf",
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",
+                ],
                 26,
             ),
             "brush": self._get_font(
-                ["BRUSHSCI.TTF", "KUNSTLER.TTF", "segoesc.ttf", "georgiai.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf"],
+                [
+                    "BRUSHSCI.TTF", "KUNSTLER.TTF", "segoesc.ttf", "georgiai.ttf",
+                    "/usr/share/fonts/truetype/liberation2/LiberationSerif-BoldItalic.ttf",
+                    "/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf",
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf",
+                ],
                 34,
             ),
             "serif_italic": self._get_font(
-                ["georgiai.ttf", "timesi.ttf", "calibrii.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"],
+                [
+                    "georgiai.ttf", "timesi.ttf", "calibrii.ttf",
+                    "/usr/share/fonts/truetype/liberation2/LiberationSerif-Italic.ttf",
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
+                ],
                 27,
             ),
         }

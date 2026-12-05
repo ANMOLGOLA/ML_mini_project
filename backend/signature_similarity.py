@@ -248,7 +248,7 @@ def compute_siamese_similarity(norm_img1: np.ndarray, norm_img2: np.ndarray) -> 
 def compare_signature_embedding(
     sample_crop: Optional[Union[np.ndarray, Image.Image]],
     reference_embedding: Optional[np.ndarray],
-    siamese_threshold: float = 0.78,
+    siamese_threshold: float = 0.85,
 ) -> Dict[str, Any]:
     """Compares a cheque signature crop against an enrolled decrypted 128-d embedding."""
     if reference_embedding is None:
@@ -312,8 +312,8 @@ def compare_signature(
     sample_crop: Optional[Union[np.ndarray, Image.Image]],
     reference_crop: Optional[Union[np.ndarray, Image.Image]],
     method: str = "combined",
-    baseline_threshold: float = 0.65,
-    siamese_threshold: float = 0.78,
+    baseline_threshold: float = 0.72,
+    siamese_threshold: float = 0.85,
 ) -> Dict[str, Any]:
     """Compares a cheque signature image crop against a reference signature image crop."""
     if reference_crop is None:
